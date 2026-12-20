@@ -1,0 +1,361 @@
+<!doctype html><html lang=fr><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><meta name=viewport content="width=device-width,initial-scale=1"><title>Qennel / OP-1</title>
+<style>
+*{box-sizing:border-box}body{background:#e7e7e4;color:#202222;margin:0;font:15px Helvetica Neue,Arial,sans-serif}main{max-width:1000px;margin:auto;padding:3vh 4vw}header,.line,nav,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}header{border-bottom:2px solid;padding-bottom:16px}b{font-size:21px;letter-spacing:-1px}small,code,footer,label{font:12px ui-monospace,monospace;color:#494d50}button,input,select{font:inherit;padding:11px 15px;border:0;border-radius:7px;background:#fff;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover:enabled{box-shadow:0 0 0 2px #202222}button:disabled{opacity:.45;cursor:default}.primary{background:#124fce;color:white}.black{background:#212326;color:white}.danger{border:1px solid #87380f;color:#712b04;background:#fff6e9}.hero{display:flex;align-items:center;justify-content:space-between;padding:38px 0;gap:24px}h1{font-size:clamp(39px,6vw,72px);letter-spacing:-.065em;margin:0 0 12px;line-height:1}p{line-height:1.45;margin:10px 0 20px}.device{width:39%;transform:rotate(-5deg);filter:drop-shadow(0 10px 6px #0002)}#drop{background:#f6f6f3;border:1px dashed #767877;border-radius:11px;padding:19px}#drop.over{outline:3px solid #124fce}#note{padding:15px 0;line-height:1.45;white-space:pre-line}#note.err{font-weight:bold;color:#793300}progress{width:100%}nav{border-top:2px solid;padding:18px 0}h2{letter-spacing:-.05em;margin:0;font-size:26px}.grow{flex:1;min-width:135px;overflow-wrap:anywhere}.row{border-top:1px solid #b7b8b5;padding:15px 0}.row strong{display:block;font-size:18px;margin-bottom:4px}.badge{background:#d1dcf7;color:#123989;padding:6px 9px;border-radius:4px;font:12px monospace}.tile{width:38px;height:38px;display:grid;place-items:center;color:white;background:#252729;border-radius:8px;font:13px monospace}footer{border-top:1px solid;padding:18px 0;margin-top:25px}dialog{border:0;border-radius:16px;width:min(430px,94vw);padding:28px}dialog::backdrop{background:#1119}#question{white-space:pre-line;overflow-wrap:anywhere}#empty{text-align:center;padding:36px 8px;background:#ffffff61;border-radius:10px}#empty p{margin:8px auto 16px}#light{display:inline-block;width:11px;height:11px;border-radius:50%;background:#898c8c;margin-right:7px}#light.on{background:#124fce}#count{color:#124fce}button{font-weight:500}input{width:180px}[hidden]{display:none!important}@media(max-width:680px){.device{display:none}.hero{padding:25px 0}.row .grow,nav h2{flex-basis:75%}.row button{flex:auto}button,input,select{padding:11px}nav input{flex:1;min-width:110px}}
+input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:#124fce;padding:0;margin:0}.row.marked{background:#dce6ff;box-shadow:inset 4px 0 #124fce;padding-inline:10px}.row.marked strong{font-weight:800}#batch{position:sticky;top:0;z-index:1;background:#e7e7e4;padding:10px 0;border-top:1px solid #aaa}#question{max-height:50vh;overflow:auto}#batch label{display:flex;align-items:center;gap:9px;cursor:pointer;font:14px Helvetica Neue,Arial,sans-serif}
+</style>
+<main><header><b>Qennel<span style="color:#124fce">.</span></b><small>OP–1 OG / HUNDEKRAFT</small><small><i id=light></i><span id=mode>Hors ligne</span></small></header>
+<section class=hero><div><h1>Mes plugins</h1><p>Branche l’OP-1 en USB, allumé en mode normal.</p><div class=line><button id=connect class=primary>Connecter l’OP-1</button><button id=demo>Démo</button><button id=verify hidden>Vérifier</button></div></div>
+<svg class=device viewBox="0 0 360 144" aria-hidden=true><defs><pattern id=g width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#333"/></pattern><pattern id=k width="27" height="56" patternUnits="userSpaceOnUse"><rect x="1" y="2" width="25" height="52" rx="5" fill="white" stroke="#bbb"/></pattern><pattern id=t width="18" height="20" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="16" height="16" rx="4" fill="#fafafa" stroke="#aaa"/><circle cx="9" cy="9" r="2"/></pattern></defs>
+<rect width="360" height="143" rx="11" fill="#c0c1c1"/><rect width="360" height="139" rx="11" fill="#f6f6f4"/><rect x="10" y="9" width="40" height="39" fill="url(#g)"/><rect x="60" y="8" width="91" height="42" rx="3" fill="#151619"/><text x="105" y="36" text-anchor="middle" font-family="monospace" font-size="22" fill="#fff">.knl</text><g stroke="#0002" stroke-width="3"><circle cx="181" cy="29" r="16" fill="#007ad9"/><circle cx="230" cy="29" r="16" fill="#31ba83"/><circle cx="279" cy="29" r="16" fill="white"/><circle cx="328" cy="29" r="16" fill="#ff622f"/></g><rect x="9" y="60" width="342" height="19" fill="url(#t)"/><g transform="translate(18 80)"><rect width="324" height="56" fill="url(#k)"/><path stroke="#303130" stroke-width="17" d="M27 1v29M54 1v29M108 1v29M135 1v29M162 1v29M216 1v29M243 1v29M297 1v29"/></g></svg></section>
+<div id=drop class=line><input id=file type=file accept=".knl" hidden><button id=pick class=black>＋ Choisir un .knl</button><div class=grow id=review>ou glisse ton fichier ici</div><button id=send class=primary disabled>Installer</button></div>
+<div id=note role=status>CoreMIDI · Connecte un seul OP-1 ou explore la démo.</div><progress hidden id=progress max=100></progress>
+<nav><h2 class=grow>Inventaire <span id=count></span></h2><input id=search type=search placeholder="Rechercher…" aria-label="Rechercher"><select id=filter aria-label="Filtrer"><option>Tous</option><option>Supprimables</option><option>Désactivés</option><option>Intégrés</option></select></nav>
+<div id=batch class=line hidden><label class=grow><input type=checkbox id=all>Tout cocher à l’écran</label><small id=summary aria-live=polite></small><button id=clear>Désélectionner</button><button id=remove class=danger>Désinstaller</button></div><div id=rows></div><footer><span id=core>CoreMIDI / SysEx</span><span>Qennel 1.1 · Local · Sans réseau</span></footer>
+<dialog id=modal><h2 id=title></h2><p id=question></p><form method=dialog class=line><button value=no autofocus>Annuler</button><button id=yes value=yes class=black>Confirmer</button></form></dialog></main>
+<script>
+// Kennel USB SysEx framing, as documented by Hundekraft's Workshop.
+// https://github.com/Hundekraft/op1-workshop/blob/main/op1push.js
+const header = [240, 0, 32, 118, 125];
+const command = {hello: 1, begin: 2, data: 3, end: 4, commit: 5, abort: 6, list: 7};
+const decoder = new TextDecoder();
+const encoder = new TextEncoder();
+const empty = new Uint8Array();
+const $ = id => document.getElementById(id);
+const fileInput = $('file'), connect = $('connect'), send = $('send'), verify = $('verify');
+const review = $('review'), progress = $('progress'), status = $('status');
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function requireThat(ok, message) {
+  if (!ok) throw new Error(message);
+}
+function word(value) {
+  return [value & 255, value >>> 8 & 255, value >>> 16 & 255, value >>> 24];
+}
+function readWord(bytes, offset = 0) {
+  requireThat(bytes.length >= offset + 4, 'Réponse MIDI incomplète.');
+  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
+}
+function crc32(bytes, zeroAt = -4) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    crc ^= i >= zeroAt && i < zeroAt + 4 ? 0 : bytes[i];
+    for (let bit = 0; bit < 8; bit++) crc = crc >>> 1 ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function describePlugin(filename, bytes) {
+  requireThat(/\.knl$/i.test(filename), 'Choisis un fichier .knl.');
+  requireThat(bytes.length <= 1048576 && bytes.length % 4 === 0, 'KNL incomplet ou supérieur à 1 Mio.');
+  let offset = 0;
+  if (bytes[0] === 60) {
+    const end = bytes.indexOf(0);
+    requireThat(end !== -1, 'En-tête SVG incomplet.');
+    offset = end + 1;
+    while (bytes[offset] === 75 && bytes[offset + 1] === 86) {
+      const size = readWord(bytes, offset + 4);
+      requireThat(bytes[offset + 3] === 0 && size >= 10 && offset + size <= bytes.length &&
+        bytes[offset + size - 1] === 0, 'Bloc SVG invalide.');
+      offset += size;
+    }
+    requireThat(!/\d\.\d{5,}/.test(decoder.decode(bytes.subarray(0, offset))),
+      'Le SVG dépasse quatre décimales, ce que le lecteur R246 ne prend pas en charge.');
+    offset = Math.ceil(offset / 4) * 4;
+  }
+  requireThat(offset + 144 <= bytes.length && decoder.decode(bytes.subarray(offset, offset + 4)) === 'KNPL',
+    'Le fichier ne contient pas un en-tête Kennel valide.');
+  const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const headerSize = data.getUint16(offset + 6, true);
+  const kind = bytes[offset + 18];
+  requireThat(data.getUint16(offset + 4, true) === 1 && data.getUint16(offset + 16, true) === 1 &&
+    headerSize >= 144 && offset + headerSize <= bytes.length && readWord(bytes, offset + 8) === bytes.length &&
+    kind >= 1 && kind <= 3 && bytes[offset + 19] <= 31, 'Format ou version KNL incompatible.');
+  const digest = readWord(bytes, offset + 12);
+  requireThat(crc32(bytes, offset + 12) === digest, 'Le CRC du plugin ne correspond pas au fichier.');
+  const field = bytes.subarray(offset + 20, offset + 36);
+  const terminator = field.indexOf(0);
+  requireThat(terminator > 0, 'Nom de plugin invalide.');
+  const name = decoder.decode(field.subarray(0, terminator));
+  const id = name === 'drum+' ? 'drumplus' : name.replaceAll(' ', '_');
+  requireThat(/^[a-z0-9_-]{1,15}$/.test(id), 'Nom de plugin incompatible avec Kennel.');
+  return {name, path: 'plugins/' + id + '.knl', digest, bytes, fileCrc: crc32(bytes)};
+}
+function pack(bytes) {
+  const out = [];
+  for (let start = 0; start < bytes.length; start += 7) {
+    let mask = 0;
+    const maskIndex = out.length;
+    out.push(0);
+    for (let i = 0; i < 7 && start + i < bytes.length; i++) {
+      const byte = bytes[start + i];
+      mask |= (byte >>> 7) << i;
+      out.push(byte & 127);
+    }
+    out[maskIndex] = mask;
+  }
+  return out;
+}
+function unpack(bytes) {
+  const out = [];
+  for (let start = 0; start < bytes.length; start += 8) {
+    for (let i = 1; i <= 7 && start + i < bytes.length; i++)
+      out.push(bytes[start + i] | (bytes[start] >>> (i - 1) & 1) << 7);
+  }
+  return Uint8Array.from(out);
+}
+
+let access, input, output, pending, plugin, inventory, sent;
+let sequence = Math.floor(Math.random() * 16384);
+let busy = false;
+const bridge=body=>window.webkit.messageHandlers.midi.postMessage(body)
+function lostDevice(){if(!mock){offline=true;if(!busy)msg('OP-1 débranché. Rebranche-le puis actualise.');render()}}
+async function setPorts(){
+ requireThat(await bridge('connect'),'Branche un seul OP-1 original en USB, allumé en mode normal.')
+}
+function receiveMIDI(raw){
+ const bytes=Uint8Array.from(raw)
+    if (!pending || bytes.length < 11 || !header.every((byte, index) => bytes[index] === byte) ||
+        bytes[5] !== (pending.cmd | 64) || (bytes[6] | bytes[7] << 7) !== pending.sequence ||
+        bytes[bytes.length - 1] !== 247) return;
+    const reply = unpack(bytes.subarray(8, -1));
+    pending.resolve({code: reply[0], data: reply.subarray(1)});
+}
+async function ask(cmd, payload = empty, tries = 3) {
+  sequence = (sequence + 1) & 16383;
+  const packet = Uint8Array.from([...header, cmd, sequence & 127, sequence >>> 7, ...pack(payload), 247]);
+  requireThat(packet.length <= 96, 'Message USB trop long.');
+  for (let attempt = 0; attempt < tries; attempt++) {
+    let timeout;
+    try {
+      const result = await new Promise((resolve,reject) => {
+        pending = {cmd, sequence, resolve};
+        timeout = setTimeout(() => resolve(null), 4000);
+        bridge(Array.from(packet)).catch(reject);
+      });
+      if (result) return result;
+    } finally {
+      clearTimeout(timeout);
+      pending = null;
+    }
+  }
+  throw new Error('L’OP-1 ne répond plus à la commande MIDI ' + cmd + '.');
+}
+function expectOK(reply, step) {
+  requireThat(reply.code === 0, step + ' · refus de l’OP-1 (' + reply.code + ').');
+  return reply.data;
+}
+async function readInventory() {
+  await setPorts();
+  const hello = expectOK(await ask(command.hello), 'Connexion');
+  requireThat(readWord(hello) === 1 && (hello[4] & 3) === 3, 'Cet OP-1 ne propose pas le transfert USB de plugins Kennel.');
+  let bytes, offset = 0;
+  do {
+    const chunk = expectOK(await ask(command.list, word(offset)), 'Inventaire');
+    const total = readWord(chunk);
+    if (!bytes) {
+      requireThat(total > 0 && total <= 262144, 'Taille d’inventaire inattendue.');
+      bytes = new Uint8Array(total);
+    }
+    requireThat(total === bytes.length && chunk.length > 4 && offset + chunk.length - 4 <= total, 'Inventaire incomplet.');
+    bytes.set(chunk.subarray(4), offset);
+    offset += chunk.length - 4;
+  } while (offset < bytes.length);
+  const [head, ...lines] = decoder.decode(bytes).trimEnd().split('\n');
+  const core = head.match(/^kennel-inventory 1\tcore [\da-f]+ [\da-f]+ ([\da-f]+)/i)?.[1];
+  requireThat(core, 'L’inventaire Kennel ne décrit pas le firmware chargé.');
+  return {core, rows: lines.filter(Boolean).map(line => line.split('\t'))};
+}
+let mock=false,offline=false
+const msg=(s,e=false)=>{$('note').textContent=s;$('note').className=e?'err':''}
+const canRemove=r=>r[2]!=='builtin'&&/^(plugins|content)\/[\w-]+\.(knl|op1p)$/.test(r[3])&&r[1]!=='settings'
+const validName=n=>/^[A-Za-z0-9 ._:-]+$/.test(n)&&n!=='settings'
+const size=n=>Math.ceil(n/1024)+' Ko'
+function node(tag,s,c=''){let el=document.createElement(tag);el.textContent=s;el.className=c;return el}
+const selected=new Set()
+let visible=[]
+$('clear').onclick=()=>{selected.clear();render()}
+$('all').onchange=e=>{for(const path of visible)if(e.target.checked)selected.add(path);else selected.delete(path);render()}
+$('remove').onclick=()=>{
+ const targets=inventory.rows.filter(r=>selected.has(r[3]))
+ if(targets.length)action('del',targets[0],'Désinstaller',targets)
+}
+function render(){
+ const locked=busy||!!sent
+ $('mode').textContent=mock?'Démo · simulation':inventory&&!offline?'Connecté':'Hors ligne'
+ $('light').className=inventory&&!offline?'on':''
+ connect.textContent=inventory&&!mock?'Actualiser':'Connecter l’OP-1'
+ connect.disabled=$('demo').disabled=$('pick').disabled=locked
+ $('demo').textContent=mock?'Quitter la démo':'Démo'
+ verify.hidden=!sent;verify.disabled=busy
+ let same=inventory?.rows.find(r=>r[3]===plugin?.path)
+ review.textContent=plugin?plugin.path+' · '+size(plugin.bytes.length)+' · CRC '+plugin.digest.toString(16):'ou glisse ton fichier ici'
+ send.disabled=locked||!inventory||!plugin||offline
+ send.textContent=same?'Remplacer':'Installer'
+ $('core').textContent=inventory?'Core CRC / '+inventory.core:'CoreMIDI / SysEx'
+ const box=$('rows'),q=$('search').value.trim().toLowerCase(),f=$('filter').selectedIndex
+ box.replaceChildren();let count=0
+ visible=[]
+ if(!inventory||offline)selected.clear()
+ const allowed=new Set(inventory?.rows.filter(canRemove).map(r=>r[3])||[])
+ for(const path of selected)if(!allowed.has(path))selected.delete(path)
+ for(const r of inventory?.rows||[]){
+ const [kind,name,src,path,version,author,len,crc,state,claims,reason]=r,off=inventory.off?.includes(name)
+ if(!r.slice(0,6).join(' ').toLowerCase().includes(q)||![true,canRemove(r),off,src==='builtin'][f])continue
+ count++
+ const row=node('div','','row'),info=node('div','','grow')
+ if(canRemove(r)){
+ visible.push(path)
+ const cb=node('input','')
+ cb.type='checkbox';cb.checked=selected.has(path);cb.disabled=locked||offline;cb.title='Sélectionner '+name;cb.ariaLabel=cb.title
+ if(cb.checked)row.className+=' marked'
+ cb.onchange=()=>{if(cb.checked)selected.add(path);else selected.delete(path);render()}
+ row.append(cb)
+ }
+ info.append(node('strong',name),node('small',[src==='builtin'?'Intégré':path,version,author,+len?size(len):'',reason].filter(Boolean).join(' · ')))
+ row.append(node('span',({synth:'SYN',feature:'FTR',fx:'FX'})[kind]||'KNL','tile'),info,node('span',off?'Désactivé':state==='loaded'?'Chargé':state||'Inconnu','badge'))
+ function button(label,type){let b=node('button',label,type==='del'?'danger':'');b.disabled=locked||offline;b.onclick=()=>action(type,r,label);row.append(b)}
+ if(!selected.size&&inventory.off&&validName(name))button(off?'Activer':'Désactiver','toggle')
+ if(!selected.size&&canRemove(r))button('Supprimer','del')
+ box.append(row)
+ }
+ const n=selected.size,v=visible.filter(p=>selected.has(p)).length
+ $('batch').hidden=!allowed.size
+ $('all').disabled=locked||offline||!visible.length
+ $('all').checked=!!v&&v===visible.length
+ $('all').indeterminate=!!v&&v<visible.length
+ $('remove').disabled=$('clear').disabled=locked||offline||!n
+ $('clear').hidden=!n
+ $('remove').textContent='Désinstaller ('+n+')'
+ $('summary').textContent=n>v?(n-v)+' hors filtre':''
+ if(n)send.disabled=true
+ $('count').textContent=inventory?count+' / '+inventory.rows.length:''
+ if(!count){let d=node('div','');d.id='empty';d.append(node('strong',inventory?'Aucun résultat':'Aucun OP-1 connecté'),node('p',inventory?'Vérifie les filtres ou actualise la liste.':'Connecte ton OP-1 pour afficher ses plugins ou essaie la démo.'));box.append(d)}
+}
+async function run(fn){
+ if(busy)return
+ busy=true;render()
+ try{await fn()}catch(e){msg(e.message,true)}finally{busy=false;progress.hidden=true;render()}
+}
+async function readOff(){
+ let bytes=[],total
+ do{
+ let p=expectOK(await ask(8,[0,bytes.length&255,bytes.length>>8]),'Lecture des réglages')
+ total=readWord(p);requireThat(total<=1023&&p.length>=4&&(p.length>4||!total),'Liste invalide')
+ bytes.push(...p.slice(4))
+ }while(bytes.length<total)
+ requireThat(bytes.length===total,'Liste tronquée')
+ return decoder.decode(Uint8Array.from(bytes)).split(',').filter(Boolean)
+}
+async function scan(){
+ let inv=await readInventory()
+ requireThat(inv.rows.every(r=>r.length>=9),'Inventaire incomplet')
+ try{inv.off=await readOff()}catch{inv.off=null}
+ offline=false;return inv
+}
+async function writeOff(names){
+ let data=encoder.encode(names.join(','))
+ requireThat(data.length<=1023&&names.every(n=>/^[A-Za-z0-9 ._:-]+$/.test(n)),'Liste incompatible.')
+ let i=0
+ do{let chunk=data.slice(i,i+64);expectOK(await ask(9,[i&255,i>>8,data.length&255,data.length>>8,...chunk],1),'Réglages');i+=chunk.length}while(i<data.length)
+ requireThat((await readOff()).join(',')===names.join(','),'Réglage à vérifier.')
+}
+connect.onclick=()=>run(async()=>{
+ inventory=null;mock=false;msg('Connexion USB…')
+ inventory=await scan();msg(inventory.off?'Inventaire lu sur l’OP-1.':'Réglages indisponibles. Activation et désactivation masquées.')
+})
+$('demo').onclick=()=>{
+ selected.clear();mock=!mock;offline=false;plugin=null;$('filter').selectedIndex=0;$('search').value=''
+ inventory=mock?{core:'DÉMO',off:[],rows:['chordmaster','keyview','tanpura','settings'].map((n,i)=>[i===2?'synth':'feature',n,i===3?'builtin':'file',i===3?'':'plugins/'+n+'.knl','','',i?'':'295120','','loaded'])}:null
+ msg(mock?'Simulation uniquement. Aucun message MIDI ne sera envoyé.':'Démo fermée. Connecte ton OP-1.');render()
+}
+$('search').oninput=$('filter').onchange=render
+$('pick').onclick=()=>fileInput.click()
+function choose(f){if(!f||sent)return;run(async()=>{plugin=null;requireThat(f.size<=1048576,'Fichier trop volumineux.');plugin=describePlugin(f.name,new Uint8Array(await f.arrayBuffer()));msg('Fichier validé. '+(inventory?'Vérifie la destination.':'Connecte ton OP-1.'))})}
+fileInput.onchange=()=>{choose(fileInput.files[0]);fileInput.value=''}
+window.ondragover=e=>{e.preventDefault();$('drop').classList.add('over')}
+window.ondragleave=()=>$('drop').classList.remove('over')
+window.ondrop=e=>{e.preventDefault();window.ondragleave();choose(e.dataTransfer.files[0])}
+function confirmAction(title,body){
+ $('title').textContent=(mock?'Démo · ':'')+title;$('question').textContent=body
+ let d=$('modal');d.returnValue='no';d.showModal();return new Promise(resolve=>d.onclose=()=>resolve(d.returnValue==='yes'))
+}
+send.onclick=()=>action('put',null,send.textContent)
+function action(type,r,label,targets=[r]){run(async()=>{
+ const paths=type==='del'?targets.map(x=>x[3]):[],many=paths.length>1
+ if(paths.length)requireThat(new Set(paths).size===paths.length&&targets.every(x=>inventory.rows.includes(x)&&canRemove(x)),'Sélection invalide.')
+ const put=type==='put',del=type==='del',toggle=type==='toggle',name=put?plugin.name:r[1],path=put?plugin.path:r[3],off=inventory.off?.includes(name)
+ if(put)requireThat(!inventory.rows.some(x=>(x[1]===name&&x[3]!==path)||(x[3]===path&&!canRemove(x))),'Nom déjà utilisé ou protégé. Vérifie l’inventaire.')
+ if(del)requireThat(canRemove(r),'Fichier protégé.')
+ const next=toggle?(off?inventory.off.filter(n=>n!==name):inventory.off.concat(name)):null
+ const warning=toggle?'Ce réglage est enregistré immédiatement, même si tu annules le redémarrage avec T2.':del?'Le fichier sera effacé après T1. Garde une copie du .knl pour le réinstaller.':(label==='Remplacer'?'La version en place sera écrasée. ':'')+'Installe uniquement des plugins de confiance.'+(off?' Ce plugin restera désactivé.':'')
+ if(many){
+ if(!await confirmAction('Désinstaller '+paths.length+' plugins ?',paths.join('\n')+'\n\nTous ces fichiers seront supprimés après une seule confirmation T1. Garde une copie pour les réinstaller.'))return
+ }else if(!await confirmAction(label+' '+name+' ?', (path||'Intégré')+'\n\n'+warning))return
+ if(mock){
+ if(toggle)inventory.off=next
+ else{inventory.rows=inventory.rows.filter(x=>del?!paths.includes(x[3]):x[3]!==path);if(put)inventory.rows.unshift(['knl',name,'file',path,'','',plugin.bytes.length,'','loaded'])}
+ msg('Démo · '+(many?paths.length+' plugins':name)+' · modification simulée.');return
+ }
+ msg('Contrôle de l’inventaire…')
+ const before=inventory;inventory=await scan()
+ requireThat(JSON.stringify(before)===JSON.stringify(inventory),'Inventaire modifié. Vérifie la liste puis recommence.')
+ let staging=false
+ try{
+ if(toggle){requireThat(validName(name),'Réglage protégé.');await writeOff(next)}
+ else{
+ expectOK(await ask(command.abort,empty,1),'Initialisation');staging=true
+ if(del){
+ for(const [index,target] of paths.entries()){
+ msg('Préparation '+(index+1)+' / '+paths.length+' · '+target)
+ expectOK(await ask(10,[...encoder.encode(target),0],1),'Suppression de '+target)
+ }
+ }
+ else{
+ progress.hidden=false;progress.value=0;msg('Envoi de '+name+'…')
+    expectOK(await ask(command.begin, [...word(plugin.bytes.length), ...word(plugin.fileCrc), ...encoder.encode(plugin.path), 0], 1),
+      'Ouverture du fichier');
+    for (let offset = 0; offset < plugin.bytes.length;) {
+      const chunk = plugin.bytes.subarray(offset, offset + 64);
+      const ack = await ask(command.data, [...word(offset), ...chunk]);
+      requireThat((ack.code === 0 || ack.code === 5) && readWord(ack.data) === offset + chunk.length,
+        'Confirmation MIDI incohérente. Le transfert est interrompu.');
+      offset += chunk.length;
+      progress.value = offset / plugin.bytes.length * 100;
+    }
+    expectOK(await ask(command.end, empty, 1), 'Vérification du fichier reçu');
+ }}
+ staging=false;sent={type,path,paths,name:many?paths.length+' plugins':name,next,core:before.core}
+ progress.hidden=true;render()
+ let asked=false
+ for(;;){
+ let res
+ try{res=await ask(toggle?11:5,empty,1)}catch{break}
+ if(res.code===0)break
+ if(res.code===2&&asked){sent=null;if(toggle)inventory.off=next;msg(toggle?'Redémarrage annulé. Réglage sauvegardé pour le prochain démarrage.':'Annulé sur l’OP-1.');return}
+ if(res.code!==9){sent=null;inventory=null;throw Error('Refus OP-1 ('+res.code+'). Reconnecte pour vérifier.'+(toggle?' Le réglage est enregistré.':''))}
+ asked=true;msg('Sur l’OP-1, T1 pour redémarrer ou T2 pour annuler'+(toggle?' le redémarrage. Le réglage est déjà enregistré.':'.'));await wait(400)
+ }
+ msg('Attends le retour de l’écran Tape. Vérification en cours…')
+ for(let i=0;i<10;i++){await wait(1200);try{if(await check())return}catch{}}
+ msg('Résultat incertain. Termine la confirmation sur l’OP-1 puis clique sur Vérifier.',true)
+ }catch(e){
+ if(staging)try{expectOK(await ask(6,empty,1),'Annulation')}catch{inventory=null;throw Error('Envoi interrompu. Annulation non vérifiée. Contrôle l’OP-1 avant de continuer.')}
+ if(toggle)inventory=null
+ throw e
+ }
+})}
+async function check(manual=false){
+ const inv=await scan(),s=sent,found=inv.rows.find(r=>r[3]===s.path)
+ const remaining=s.paths.filter(p=>inv.rows.some(row=>row[3]===p))
+ const ok=inv.core===s.core&&(s.type==='del'?!remaining.length:s.type==='toggle'?inv.off?.join(',')===s.next.join(','):found&&+found[6]===plugin.bytes.length&&parseInt(found[7],16)===plugin.digest&&(found[8]==='loaded'||inv.off?.includes(s.name)))
+ if(!ok&&!manual)return false
+ inventory=inv;sent=null
+ if(s.type==='del'&&s.paths.length>1){
+ msg(ok?s.name+' désinstallés et vérifiés.':remaining.length?'Fichiers encore présents : '+remaining.join(', '):'Firmware différent. Vérifie la liste.',!ok)
+ return true
+ }
+ msg(ok?s.name+' · '+(s.type==='del'?'fichier supprimé, absence vérifiée.':s.type==='toggle'?'réglage enregistré et vérifié. Il prend effet au démarrage.':'installation vérifiée.'):s.name+' · modification non confirmée. Vérifie la liste et l’écran de l’OP-1.',!ok)
+ return true
+}
+verify.onclick=()=>run(()=>check(true))
+render()
+</script></html>
