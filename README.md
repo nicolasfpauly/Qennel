@@ -20,11 +20,12 @@ Choose **Démo** to explore a simulated inventory without sending MIDI. For a li
 - Drop a trusted `.knl` file onto the window to inspect it before installing or replacing it.
 - Choose **Désactiver** to keep a plugin on disk. The setting is saved immediately and takes effect on restart, even if you cancel the restart.
 - Tick individual files or select all visible files. Selections persist across searches. Review every path in **Désinstaller** before confirming the batch. Built-ins are protected.
+- To uninstall and install in one operation, tick the files to remove and drop the new `.knl` into the window. The combined action shows the full plan; a matching destination is replaced rather than deleted twice. Remove the queued file to uninstall only. All changes are staged in one session.
 - Press **T1** on the device to apply file changes and restart, or **T2** to cancel. Keep copies of files you may want to reinstall.
 
 ## Verification
 
-Run `node test.cjs` with Node.js 18+ to simulate batch removal, filtering and an aborted transfer. Hardware verification is still pending. Back up your OP-1 before testing.
+Run `node test.cjs` with Node.js 18+ to simulate batch removal, filtering, combined replacement/removal, cancellation and an aborted transfer. Hardware verification is still pending. Back up your OP-1 before testing.
 
 ## Credits
 
