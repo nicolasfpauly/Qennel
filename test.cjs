@@ -2,6 +2,14 @@ const fs=require('fs'),window=globalThis,els={},document={createElement:()=>({ap
 const html=fs.readFileSync('Qennel.html','utf8')
 const assert=require('assert')
 eval(html.split('<script>')[1].split('</script>')[0].replace('setTimeout(resolve, ms)','setTimeout(resolve, 0)')+'\n;('+ (async()=>{
+// CoreMIDI reconnect diagnostics, retrying only incomplete enumeration.
+let midiReplies=[{ok:false,retry:true,message:'Ports incomplets'},{ok:true,message:'OP-1 MIDI'}]
+window.webkit={messageHandlers:{midi:{postMessage:async body=>{assert.equal(body,'connect');return midiReplies.shift()}}}}
+await setPorts();assert.equal(midiReplies.length,0);assert.equal(offline,false)
+midiReplies=[{ok:false,retry:false,message:'Ports ambigus'}]
+await assert.rejects(setPorts(),/Ports ambigus/);assert.equal(offline,true)
+midiReplies=[{ok:false,retry:false,message:'Aucun OP-1 original'}]
+await assert.rejects(setPorts(),/Aucun OP-1 original/)
 $('demo').onclick()
 assert.equal(visible.length,3)
 $('all').onchange({target:{checked:true}})
