@@ -10,7 +10,7 @@ input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:#124fce;
 <div id=drop class=line><input id=file type=file accept=".knl" hidden><button id=pick class=black>＋ Choisir un .knl</button><div class=grow id=review>ou glisse ton fichier ici</div><button id=discard hidden>Retirer le fichier</button><button id=send class=primary disabled>Installer</button></div>
 <div id=note role=status>CoreMIDI · Connecte un seul OP-1 ou explore la démo.</div><progress hidden id=progress max=100></progress>
 <nav><h2 class=grow>Inventaire <span id=count></span></h2><input id=search type=search placeholder="Rechercher…" aria-label="Rechercher"><select id=filter aria-label="Filtrer"><option>Tous</option><option>Supprimables</option><option>Désactivés</option><option>Intégrés</option></select></nav>
-<div id=batch class=line hidden><label class=grow><input type=checkbox id=all>Tout cocher à l’écran</label><small id=summary aria-live=polite></small><button id=clear>Désélectionner</button><button id=remove class=danger>Désinstaller</button></div><div id=rows></div><footer><span id=core>CoreMIDI / SysEx</span><span>Qennel 1.2 · Local · Sans réseau</span></footer>
+<div id=batch class=line hidden><label class=grow><input type=checkbox id=all>Tout cocher à l’écran</label><small id=summary aria-live=polite></small><button id=clear>Désélectionner</button><button id=remove class=danger>Désinstaller</button></div><div id=rows></div><footer><span id=core>CoreMIDI / SysEx</span><span>Qennel 1.3 · Local · Sans réseau</span></footer>
 <dialog id=modal><h2 id=title></h2><p id=question></p><form method=dialog class=line><button value=no autofocus>Annuler</button><button id=yes value=yes class=black>Confirmer</button></form></dialog></main>
 <script>
 // Kennel USB SysEx framing, as documented by Hundekraft's Workshop.
@@ -109,7 +109,15 @@ let busy = false;
 const bridge=body=>window.webkit.messageHandlers.midi.postMessage(body)
 function lostDevice(){if(!mock){offline=true;if(!busy)msg('OP-1 débranché. Rebranche-le puis actualise.');render()}}
 async function setPorts(){
- requireThat(await bridge('connect'),'Branche un seul OP-1 original en USB, allumé en mode normal.')
+ let result;
+ for(let attempt=0;attempt<4;attempt++){
+   result=await bridge('connect');
+   if(result===true||result?.ok){offline=false;return;}
+   if(!result?.retry)break;
+   if(attempt<3)await wait(400);
+ }
+ offline=true;
+ throw Error(result?.message||'Branche un seul OP-1 original en USB, allumé en mode normal.');
 }
 function receiveMIDI(raw){
  const bytes=Uint8Array.from(raw)
@@ -145,7 +153,11 @@ function expectOK(reply, step) {
 }
 async function readInventory() {
   await setPorts();
-  const hello = expectOK(await ask(command.hello), 'Connexion');
+  let response;
+  try {response=await ask(command.hello)}catch(e){
+    throw Error('Ports MIDI trouvés, mais le firmware ne répond pas au protocole Kennel. Vérifie le mode USB normal et la version HK.\n'+e.message);
+  }
+  const hello=expectOK(response,'Connexion');
   requireThat(readWord(hello) === 1 && (hello[4] & 3) === 3, 'Cet OP-1 ne propose pas le transfert USB de plugins Kennel.');
   let bytes, offset = 0;
   do {
