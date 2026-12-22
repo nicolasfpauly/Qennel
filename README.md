@@ -23,6 +23,10 @@ Choose **Démo** to explore a simulated inventory without sending MIDI. For a li
 - To uninstall and install in one operation, tick the files to remove and drop the new `.knl` into the window. The combined action shows the full plan; a matching destination is replaced rather than deleted twice. Remove the queued file to uninstall only. All changes are staged in one session.
 - Press **T1** on the device to apply file changes and restart, or **T2** to cancel. Keep copies of files you may want to reinstall.
 
+## MIDI connection troubleshooting
+
+Qennel 1.3 reads CoreMIDI endpoint, entity and device names/model, accepts common OP-1 port names, rejects OP-1 field and ambiguous port pairs, and reconnects the source after a restart. If discovery fails, the interface lists online MIDI input and output labels. If USB MIDI is detected but HELLO times out, check that the OP-1 is in normal mode with compatible Kennel firmware (not USB host or disk mode).
+
 ## Verification
 
 Run `node test.cjs` with Node.js 18+ to simulate batch removal, filtering, combined replacement/removal, cancellation and an aborted transfer. Hardware verification is still pending. Back up your OP-1 before testing.
