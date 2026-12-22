@@ -1,0 +1,23 @@
+name: Build Qennel for macOS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test browser and transaction logic
+        run: node test.cjs
+      - name: Compile, sign locally and test native MIDI selection
+        run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Qennel-macOS
+          path: build/Qennel.zip
+          if-no-files-found: error
+          retention-days: 30
