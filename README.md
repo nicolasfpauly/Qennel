@@ -1,8 +1,8 @@
-# Qennel 2.2.6 · Developer Preview
+# Qennel 2.2.10 · Developer Preview
 
 Manage plugins on the original Teenage Engineering OP-1 running compatible Hundekraft firmware. Qennel runs offline on Apple Silicon Macs with macOS 13 or later. The interface is in English.
 
-[Download Qennel 2.2.6 for Apple Silicon](https://github.com/nicolasfpauly/Qennel/releases/tag/v2.2.6) · [Screenshots and quick start](https://nicolasfpauly.github.io/Qennel/)
+[Download Qennel 2.2.10 for Apple Silicon](https://github.com/nicolasfpauly/Qennel/releases/tag/v2.2.10) · [Screenshots and quick start](https://nicolasfpauly.github.io/Qennel/)
 
 Choose **Qennel → settings → appearance** to follow macOS or select light or dark. Use **demo** to browse plugins and audition presets without connecting an OP-1.
 
@@ -21,7 +21,8 @@ Unzip Qennel.zip and move Qennel.app to Applications. The build uses Swift, AppK
 
 Choose **demo** to explore a simulated inventory without sending MIDI. For a live connection, plug in one original OP-1 over USB in normal mode and choose **connect op-1**.
 
-- Drop a trusted `.knl` file onto the window to inspect it before installing or replacing it.
+- Double-click a trusted `.knl` file in Finder or drop it onto Qennel to add it to the queue. Review the queue before installing. Opening a file does not send it to the OP-1.
+- Look for the two circles and blue **knl** label in Finder. If the icon still shows a question mark after updating Qennel, relaunch Finder.
 - Choose **disable** to keep a plugin on disk. The setting is saved immediately and takes effect on restart, even if you cancel the restart.
 - Tick individual files or select all visible files. Selections persist across searches. Review every path in **uninstall** before confirming the batch. Built-ins are protected.
 - To uninstall and install in one operation, tick the files to remove and drop the new `.knl` into the window. The combined action shows the full plan; a matching destination is replaced rather than deleted twice. Remove the queued file to uninstall only. All changes are staged in one session.
