@@ -1,0 +1,8 @@
+Qennel 1.5.0 bêta 1 · Mac Apple Silicon, macOS 13+
+1. Quitte Qennel. Dans le Terminal ouvert dans ce dossier, lance bash "Installer Qennel.command"
+2. Sélectionne ton Qennel actuel. Le script compile et teste la nouvelle app avec les outils Apple, puis conserve l’ancienne à côté. Si tu préfères tester séparément, lance sh build.sh et ouvre build/Qennel.zip.
+3. OP-1 OG sous HK 3.4 bêta 25, USB normal. Installe capture.knl dans Qennel puis redémarre l’OP-1.
+4. Ferme les logiciels de routage MIDI, désactive MIDI Thru. Les canaux 15 et 16 transportent des données de pression polyphonique.
+5. Actualise Qennel, ouvre l’écran voulu sur l’OP-1, clique sur Screenshot et choisis où enregistrer le PNG. Commence par un écran de synthé simple.
+6. Si le bouton manque, vérifie que le titre de Qennel indique 1.5.0-beta1. En cas de problème, quitte l’app et remets la copie de sauvegarde à son emplacement initial sous le nom Qennel.app.
+Bêta non testée sur matériel. Certains écrans exclusifs et les notifications tardives peuvent échapper à la capture. Le KNL réserve 156 Kio environ.
