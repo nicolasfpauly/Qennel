@@ -1,123 +1,147 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>qennel. — hundekraft for the original op-1 on mac</title>
-<meta name="description" content="Browse plugins, audition 500 synth presets and manage your original OP-1 running Hundekraft. Download Qennel for Apple Silicon Macs.">
+<title>qennel · hundekraft for the original op-1</title>
+<meta name="description" content="Manage plugins, audition presets and capture the screen of an original OP-1 running Hundekraft. Download Qennel for Apple Silicon Macs.">
 <meta property="og:image" content="https://nicolasfpauly.github.io/Qennel/presets.jpg">
+<link rel="stylesheet" href="field-guide.css">
 <style>
-@font-face{font-family:inter;src:url(Inter-Regular.ttf);font-display:swap}
-@font-face{font-family:inter;src:url(Inter-SemiBold.ttf);font-weight:600;font-display:swap}
-@font-face{font-family:plex;src:url(IBMPlexMono-Regular.ttf);font-display:swap}
 *{box-sizing:border-box}
-:root{--ink:#202224;--blue:#174bc5;--line:#bdbfc0;--paper:#f3f4f3}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 inter,Helvetica,Arial,sans-serif;letter-spacing:-.025em}
-a,button{color:inherit;text-decoration:none}button{cursor:pointer;border:none;background:none;padding:0;font:inherit;letter-spacing:inherit}
-a:hover,button:hover{color:var(--blue)}:focus-visible{outline:3px solid #e25226;outline-offset:4px}
-main,header,footer{width:min(89%,1376px);margin:auto}
-header,footer,nav,.row,.dots,.download{display:flex;align-items:center}
-header,footer,.row{justify-content:space-between}
-header{height:78px;border-bottom:1px solid var(--line)}
-nav{gap:clamp(14px,3vw,46px);font-weight:600;font-size:15px}
-nav span,footer span,h1 span{color:var(--blue)}
-.dots{gap:8px}.dots i,.lights i{background:var(--blue);border-radius:50%;width:16px;height:16px}
-.dots i:nth-child(2){background:white}.dots i:nth-child(3){background:#078363}.dots i:last-child{background:#db5029}
-.hero{display:grid;grid-template-columns:43% 57%;align-items:center;padding:clamp(55px,6vw,104px) 0 clamp(60px,7vw,120px)}
-h1,h2,p,figure{margin:0}
-h1{font-size:clamp(85px,11.1vw,174px);letter-spacing:-.085em;line-height:.95;margin-left:-.047em;font-weight:600}
-.hero p{font-size:clamp(19px,1.8vw,28px);line-height:1.21;letter-spacing:-.045em;margin:26px 0 32px;max-width:19em}
-.download{width:max-content;background:var(--blue);color:white;padding:15px 21px;gap:24px;border-radius:7px;font-weight:600;letter-spacing:-.025em}
-.download:hover{color:white;background:var(--ink)}
-small,.mono{font:13px/1.5 plex,monospace;letter-spacing:-.02em;color:#575b60}
-small{display:block;margin-top:12px}
-.instrument{width:100%;display:block;filter:drop-shadow(0 10px 8px #12172114)}
-.gallery{border-top:1px solid var(--line)}
-.row{min-height:75px;gap:14px}.tabs{display:flex;gap:clamp(16px,3vw,45px)}
-.tabs button{height:75px;border-top:4px solid transparent;border-bottom:4px solid transparent;color:#565b60;font-weight:600}
-.tabs button[aria-pressed=true]{border-bottom-color:var(--blue);color:var(--ink)}
-.zoom{font-size:14px;font-weight:600}.zoom b{font-size:19px;margin-left:6px}
-.stage{padding:5.7% 7%;background:#dfe1e3;border-radius:12px}
-.shot{position:relative;display:block;width:100%;cursor:zoom-in;border-radius:1.25%/2.15%;overflow:hidden;box-shadow:0 18px 44px #20232925,0 1px 4px #2023291a}
+:root{--paper:#e0e1e2;--ink:#252627;--muted:#505254;--rule:#b5b6b7;scroll-padding-top:95px}
+body{margin:0;background:var(--paper);color:var(--ink);font:clamp(18px,1.52vw,23px)/1.28 te,Arial,sans-serif;letter-spacing:-.012em}
+main,.bar,footer{width:min(90%,1390px);margin:auto}
+h1,h2,h3,p,figure{margin:0;font-weight:400}
+a,button{color:inherit;text-decoration:none}
+button{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;cursor:pointer}
+a:hover,button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+:focus-visible{outline:2px solid #1346bd;outline-offset:5px}
+header{background:var(--paper);position:sticky;top:0;z-index:4;border-bottom:1px solid var(--rule)}
+.bar,.bar a,.title,.row,.download,footer,footer a{display:flex;align-items:center}
+.bar{height:68px;gap:30px;font-size:18px}
+.bar a,footer a{gap:10px}
+.brand{font-weight:500;margin-right:auto}
+svg{fill:none;stroke:currentColor;stroke-width:1.25;width:23px;height:23px;flex:none}
+.brand svg{width:37px;height:28px}
+.title,.row,footer{justify-content:space-between;gap:1em}
+.title{padding:clamp(40px,6vw,88px) 0 clamp(32px,5vw,78px)}
+h1{font-size:clamp(62px,7vw,110px);line-height:1;letter-spacing:-.055em}
+.title p,.meta{text-align:right;color:#3e4042}
+h2{font-size:clamp(46px,5vw,78px);line-height:1.04;letter-spacing:-.052em}
+.download{gap:.28em;width:fit-content}
+.download svg{width:.74em;height:.74em;stroke-width:1.35}
+.meta,.tools,footer{font-size:.9em;color:var(--muted)}
+.hardware{display:block;width:90%;height:auto;margin:3.5em auto 4em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5em 6%}
+.grid article{border-top:1px solid var(--rule)}
+h3,.feature{font-size:1.26em;letter-spacing:-.022em}
+h3,.feature,.line{display:grid;grid-template-columns:2.25em 1fr;align-items:baseline}
+h3,.feature{padding:.7em 0 .52em}
+.line{font-size:.95em;padding:.16em 0;grid-template-columns:3em 1fr}
+.num{color:var(--muted)}
+section{margin-top:6.6em}
+.tools{display:flex;align-items:center;gap:1.25em}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3%;margin:2em 0 1.55em}
+.feature{border-top:1px solid var(--rule);text-align:left;color:var(--muted)}
+.feature[aria-pressed=true]{border-top-color:var(--ink);color:var(--ink)}
+.feature[aria-pressed=true] span:last-child{text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1px}
+.shot{position:relative;display:block;width:100%;cursor:zoom-in;border-radius:1.25%/2.15%;overflow:hidden}
 .shot img{width:100%;display:block;height:auto}
 .lights{position:absolute;top:.55%;left:.46%;width:6.9%;height:5.55%;background:#f4f4f4;display:flex;align-items:center;justify-content:center;gap:10%}
-.lights i{width:17%;height:auto;aspect-ratio:1;background:#fa6058}.lights i:nth-child(2){background:#febc2f}.lights i:last-child{background:#2bc840}
-figcaption{display:flex;gap:20px;justify-content:space-between;padding-top:16px;color:#52565a;font-size:14px}
-.features{margin:100px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
-.features article,.install{border-top:1px solid var(--line);padding-top:22px}
-h2{font-size:clamp(28px,3vw,48px);letter-spacing:-.055em;line-height:1.12;font-weight:600}
-.features h2{margin:26px 0 15px}.features p,.install p{max-width:36em;color:#535659;line-height:1.5}
-.install{display:grid;grid-template-columns:43% 57%;padding-bottom:74px}
-.install p+p{margin-top:15px}.install a{color:var(--blue);font-weight:600}
-footer{border-top:1px solid var(--line);padding:28px 0 42px;gap:14px;flex-wrap:wrap}footer strong{font-size:24px;letter-spacing:-.065em}
-dialog{border:none;padding:0;background:transparent;max-width:96vw;max-height:96vh;overflow:auto}dialog::backdrop{background:#121416d9}
-dialog .shot{width:min(95vw,154vh);cursor:zoom-out}dialog>button:first-child{color:#fff;display:block;margin:0 0 10px auto}
-@media(max-width:780px){
-header{height:61px}nav{font-size:14px}.dots i{width:12px;height:12px}.dots{gap:5px}
-.hero{grid-template-columns:1fr;padding:44px 0 40px;gap:36px}.hero p{margin:18px 0 24px;font-size:21px}h1{font-size:clamp(86px,22vw,134px)}
-.download{font-size:15px;padding:13px 17px}small,.mono{font-size:12px}
-.row,.tabs button{height:58px;min-height:0}.row{font-size:14px}.zoom{font-size:0}.zoom b{margin:0}
-.stage{padding:4%;border-radius:6px}.shot{box-shadow:0 3px 12px #20232926}
-figcaption{display:block;font-size:13px}figcaption span{display:block;margin-top:7px}
-.features,.install{display:block;margin:56px 0 0}.features article{margin-bottom:34px;padding-top:15px}.features h2{margin:12px 0}.install h2{margin-bottom:18px}
-.install{padding-bottom:45px}dialog .shot{width:1050px}dialog>button:first-child{position:sticky;left:0;margin-left:0}
+.lights i{border-radius:50%;width:17%;aspect-ratio:1;background:#fa6058}.lights i:nth-child(2){background:#febc2f}.lights i:last-child{background:#2bc840}
+figcaption{display:flex;justify-content:space-between;gap:1em;padding:1em 0;font-size:.94em}
+figcaption span+span{color:var(--muted);white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3%;margin:2.4em 0 3em}
+.steps p{border-top:1px solid var(--rule);padding-top:.8em}
+.steps strong{font-weight:500;display:block;margin-bottom:.65em}
+aside{border-left:1px solid var(--ink);padding-left:1em;max-width:46em;color:#404244}
+footer{border-top:1px solid var(--rule);padding:1.3em 0 3em;margin-top:6em;flex-wrap:wrap}
+dialog{border:0;background:none;max-width:96vw;max-height:96vh;padding:0;overflow:auto}
+dialog::backdrop{background:#18191af2}dialog .shot{width:min(95vw,150vh);cursor:zoom-out}
+dialog>button:first-child{color:white;display:block;margin:0 0 12px auto}
+@media(max-width:960px){.steps{grid-template-columns:1fr 1fr;gap:2em 5%}.bar{gap:18px}.grid{column-gap:5%}}
+@media(max-width:680px){
+ body{font-size:clamp(16px,4.35vw,18px)}.bar{height:57px;font-size:16px;gap:15px}.bar a{gap:6px}.bar svg{width:19px}.brand svg{width:29px}
+ h1{font-size:14vw}h2{font-size:8.6vw}.title{padding:44px 0 36px}.title p{font-size:.9em}
+ .hardware{width:100%;margin:2.6em auto 3em}.row{align-items:baseline;flex-wrap:wrap;gap:.7em}
+ .meta{font-size:.87em;text-align:left}.meta br{display:none}.meta br:after{content:' '}
+ .grid{gap:1.8em 5%}h3{font-size:1.13em;grid-template-columns:1.5em 1fr}.line{font-size:.93em;grid-template-columns:2em 1fr}
+ section{margin-top:4.5em}.tabs{gap:4%;margin:1.6em 0 1em;grid-template-columns:1fr 1fr 1.27fr}
+ .feature{font-size:.98em;display:block}.feature span:first-child{margin-right:.28em}
+ figcaption{display:block}figcaption span{display:block}figcaption span+span{margin-top:.5em}
+ .steps{margin-top:1.8em}.steps strong{margin-bottom:.4em}footer{margin-top:4em}
+ dialog .shot{width:990px}dialog>button:first-child{position:sticky;left:0;margin-left:0}
 }
-</style></head><body>
-<header><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><nav><a href="https://hk-original-guide-nfp-34.nicolasfpauly.chatgpt.site/">field guide <span>↗</span></a><a href="https://github.com/nicolasfpauly/Qennel">github <span>↗</span></a></nav></header>
+@media(max-width:370px){.bar a:not(.brand) svg{display:none}.feature .num{display:none}.grid{grid-template-columns:1fr}}
+</style></head>
+<body id="top">
+<header><div class="bar">
+<a class="brand" href="#top"><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</a>
+<a href="https://hk-original-guide-nfp-34.nicolasfpauly.chatgpt.site/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h3m3 0h14M2 12h3m3 0h14M2 19h3m3 0h14"/></svg>field guide</a>
+<a href="https://github.com/nicolasfpauly/Qennel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg>github</a>
+</div></header>
 <main>
-<section class="hero">
-<div><h1>qennel<span>.</span></h1>
-<p>plugins and presets for the original op-1 running hundekraft.</p>
-<a class="download" href="https://github.com/nicolasfpauly/Qennel/releases/download/v2.2.3/Qennel-2.2.3-macOS-arm64.zip">download for mac
-<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M2 13v5h16v-5"/></svg></a>
-<small>v2.2.3 · apple silicon · macos 13+ · 5.53 mb</small></div>
-<svg class="instrument" viewBox="0 0 930 347" role="img" aria-label="original op-1 showing the selected plugin">
-<defs><pattern id="mesh" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.75" fill="#303338"/></pattern></defs>
-<rect x="2" y="6" width="926" height="340" rx="21" fill="#a8aaac"/>
-<rect x="2" y="1" width="926" height="338" rx="21" fill="#dcdee0" stroke="#adafb0"/>
-<rect x="21" y="19" width="240" height="107" rx="9" fill="#17191a"/>
-<image id="oled" href="clipeditor.png" x="40" y="22" width="202" height="101"/>
-<rect x="781" y="20" width="126" height="105" rx="6" fill="url(#mesh)"/>
-<g id="hardware"></g></svg>
+<div class="title"><h1>qennel</h1><p>op-1 original<br>hundekraft 3.4</p></div>
+<div class="row"><h2><a class="download" href="https://github.com/nicolasfpauly/Qennel/releases/download/v2.2.3/Qennel-2.2.3-macOS-arm64.zip">download for mac<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v16M4 9l8 8 8-8M2 22h20"/></svg></a></h2>
+<p class="meta">v2.2.3 · 5.53 mb <br>apple silicon · macos 13+</p></div>
+<img class="hardware" src="op-1.svg" width="8283" height="3083" alt="original op-1 from the hundekraft field guide">
+<div class="grid">
+<article><h3><span class="num">1.</span><a href="#screens">screens</a></h3>
+<a class="line" href="#plugins"><span class="num">1.1</span>plugin library</a>
+<a class="line" href="#presets"><span class="num">1.2</span>synth presets</a>
+<a class="line" href="#sequencers"><span class="num">1.3</span>sequencers</a></article>
+<article><h3><span class="num">2.</span><a href="#start">getting started</a></h3>
+<a class="line" href="#install"><span class="num">2.1</span>install qennel</a>
+<a class="line" href="#demo"><span class="num">2.2</span>demo mode</a>
+<a class="line" href="#usb"><span class="num">2.3</span>connect your op-1</a><a class="line" href="#sync"><span class="num">2.4</span>send presets</a></article>
+</div>
+<section id="screens">
+<div class="row"><h2>1. screens</h2><div class="tools"><button id="zoom">enlarge</button><a href="#top">back to top</a></div></div>
+<div class="tabs" role="group" aria-label="screens">
+<button class="feature" aria-pressed="true"><span class="num">1.1</span><span>plugins</span></button>
+<button class="feature" aria-pressed="false"><span class="num">1.2</span><span>presets</span></button>
+<button class="feature" aria-pressed="false"><span class="num">1.3</span><span>sequencers</span></button>
+</div>
+<figure><button class="shot" aria-label="enlarge screenshot"><img id="screen" width="2418" height="1412" src="plugins.jpg" alt="clip editor in the plugin library"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span></button>
+<figcaption aria-live="polite"><span id="caption">check plugin versions, inspect a screen and open the corresponding guide.</span><span>demo mode</span></figcaption></figure>
 </section>
-<figure class="gallery"><div class="row"><div class="tabs" role="group" aria-label="app screenshots"><button aria-pressed="true">plugins</button><button aria-pressed="false">presets</button><button aria-pressed="false">sequencers</button></div><button class="zoom" aria-label="enlarge screenshot">enlarge <b>⤢</b></button></div>
-<div class="stage"><button class="shot" aria-label="open screenshot"><img id="screen" width="2418" height="1412" src="plugins.jpg" alt="plugin library with clip editor selected"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span></button></div>
-<figcaption aria-live="polite"><span id="caption">inspect a plugin, check its version and open its guide.</span><span class="mono" id="count">01 / 03 · demo mode</span></figcaption></figure>
-<section class="features">
-<article><span class="mono">01 / library</span><h2>plugins</h2><p>group plugins by category, origin, size or status. select several at once and review every change before it reaches your op-1.</p></article>
-<article><span class="mono">02 / sound</span><h2>presets</h2><p>audition 500 workshop presets with ↑ and ↓. generate sounds for a synth, then select only the presets your op-1 is missing.</p></article>
-<article><span class="mono">03 / display</span><h2>capture</h2><p>save the screen of your op-1 as a 320 × 160 png. keep a visual record of a patch or share a sequencer pattern.</p></article>
+<section id="start">
+<div class="row"><h2>2. getting started</h2><a class="tools" href="#top">back to top</a></div>
+<div class="steps">
+<p id="install"><strong>2.1 install qennel</strong>unzip the download and move qennel.app to applications on your mac.</p>
+<p id="demo"><strong>2.2 demo mode</strong>choose demo to explore the plugin library and audition 500 workshop presets without an instrument.</p>
+<p id="usb"><strong>2.3 connect your op-1</strong>connect the original op-1 running compatible hundekraft firmware over usb in normal mode. choose connect op-1.</p>
+<p id="sync"><strong>2.4 send presets</strong>choose refresh, then select missing to find presets for installed synths. review the list before sending.</p>
+</div>
+<aside>developer preview · this build is locally signed and has not been notarised by apple. live preset transfers and firmware flashing still need hardware testing. back up your op-1 first.</aside>
 </section>
-<section class="install"><h2>getting started</h2><div><p>unzip the download and move qennel.app to applications. choose demo to explore without an instrument, or connect your original op-1 over usb in normal mode with compatible hundekraft firmware.</p>
-<p>this developer preview is locally signed and has not been notarised by apple. live preset transfers and firmware flashing still need hardware testing. back up your instrument first.</p>
-<p><a href="https://github.com/nicolasfpauly/Qennel/releases/tag/v2.2.3">release notes ↗</a></p></div></section>
-</main><footer><strong>qennel<span>.</span></strong><small>an independent project by nicolas franck pauly</small><a href="https://hundekraft.github.io/op1-workshop/beta/">hundekraft workshop ↗</a></footer>
+</main>
+<footer><a href="https://github.com/nicolasfpauly/Qennel/releases/tag/v2.2.3">release notes ↗</a><span>qennel · nicolas franck pauly</span><a href="#top">back to top ↑</a></footer>
 <dialog aria-label="enlarged screenshot"><button>close ×</button></dialog>
 <script>
-const $=id=>document.getElementById(id)
-let drawing=''
-function key(x,y,w,h,c,label,ink='#272a2c'){
-drawing+='<rect x="'+x+'" y="'+(y+3)+'" width="'+w+'" height="'+h+'" rx="6" fill="#93979a"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="'+c+'" stroke="#afb1b3"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" fill="'+ink+'" text-anchor="middle" font-family="plex,monospace" font-size="15">'+label+'</text>'
-}
-;['#929697','#164ac9','#fff','#008063','#e55226'].forEach((c,i)=>{
- const x=[313,423,518,613,708][i]
- drawing+='<g transform="translate('+x+' 70)"><circle r="36" cy="5" fill="#aaacae"/><circle r="35" fill="'+c+'" stroke="#0002"/><circle r="29" fill="none" stroke="#0002"/><path d="M0 -31v12" transform="rotate('+[-35,34,-52,20,60][i]+')" stroke="'+(i===2?'#292b2c':'white')+'" stroke-width="3"/></g>'
-})
-const labels=['◉','▸','■','◀','▶','∿','◴','▤','☰','1','2','3','4','◆','✂','↑','↓','◎','●']
-labels.forEach((l,i)=>key(21+i*47,140,40,38,i===0?'#303235':'#f3f4f4',l,i===0?'#eb663e':'#25282a'))
-for(let i=0;i<17;i++)key(21+i*52.4,247,47,68,i<2?'#aeb1b4':'#fafbfb',i===0?'−':i===1?'+':'')
-for(let i=0;i<16;i++)key(47+i*52.4,193,47,45,[0,1,4,8,11,15].includes(i)?'#c1c4c6':'#393b3e',i===0?'←':i===1?'→':'')
-$('hardware').innerHTML=drawing
-const modes=[['plugins','clipeditor','inspect a plugin, check its version and open its guide.','plugin library with clip editor selected'],['presets','wavetable','audition warm pad and check which wavetable presets are already installed.','wavetable preset inventory and warm pad controls'],['qatsi','qatsi','group plugins by category and explore the qatsi sequencer.','qatsi sequencer and grouped plugin list']]
-const buttons=[...document.querySelectorAll('.tabs button')]
+const modes=[
+ ['plugins','plugins','clip editor in the plugin library','check plugin versions, inspect a screen and open the corresponding guide.'],
+ ['presets','presets','warm pad in the wavetable preset library','use ↑ and ↓ to audition presets. press space to play or stop.'],
+ ['sequencers','qatsi','the qatsi sequencer in the grouped plugin list','group plugins by category to find sequencers such as qatsi.']
+]
+const buttons=[...document.querySelectorAll('.feature')],screenImage=document.querySelector('#screen')
 function select(i){
- const [app,device,caption,alt]=modes[i]
- buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)))
- $('screen').src=app+'.jpg';$('screen').alt=alt;$('caption').textContent=caption;$('oled').setAttribute('href',device+'.png');$('count').textContent='0'+(i+1)+' / 03 · demo mode'
+ buttons.forEach((button,n)=>button.setAttribute('aria-pressed',String(i===n)))
+ const [,file,alt,caption]=modes[i]
+ screenImage.src=file+'.jpg';screenImage.alt=alt
+ document.querySelector('#caption').textContent=caption
 }
-buttons.forEach((b,i)=>b.onclick=()=>select(i))
+buttons.forEach((button,i)=>button.onclick=()=>{select(i);history.replaceState(null,'','#'+modes[i][0])})
+function route(){
+ const i=modes.findIndex(m=>'#'+m[0]===location.hash)
+ if(i>=0){select(i);document.querySelector('#screens').scrollIntoView()}
+}
+document.querySelectorAll('.grid a').forEach(a=>a.onclick=()=>{if(location.hash===a.hash)route()})
+window.addEventListener('hashchange',route);route()
 const dialog=document.querySelector('dialog'),shot=document.querySelector('.shot')
-shot.onclick=document.querySelector('.zoom').onclick=()=>{
+shot.onclick=document.querySelector('#zoom').onclick=()=>{
  const zoom=shot.cloneNode(true);zoom.querySelector('img').removeAttribute('id');zoom.setAttribute('aria-label','close screenshot')
  dialog.querySelector('.shot')?.remove();dialog.append(zoom);dialog.showModal();dialog.scrollLeft=0
 }
 dialog.onclick=()=>dialog.close()
-</script></body></html>
+</script>
+</body></html>
