@@ -4,10 +4,27 @@
 <key>CFBundleIdentifier</key><string>design.nfp.Qennel</string>
 <key>CFBundleExecutable</key><string>Qennel</string>
 <key>CFBundleIconFile</key><string>Qennel.icns</string>
-<key>CFBundleShortVersionString</key><string>2.2.6</string>
-<key>CFBundleVersion</key><string>47</string>
+<key>CFBundleShortVersionString</key><string>2.2.10</string>
+<key>CFBundleVersion</key><string>52</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSPrincipalClass</key><string>NSApplication</string>
+<key>CFBundleDocumentTypes</key><array><dict>
+ <key>CFBundleTypeIconFile</key><string>KNL.icns</string>
+ <key>CFBundleTypeName</key><string>Hundekraft plugin</string>
+ <key>CFBundleTypeRole</key><string>Viewer</string>
+ <key>LSHandlerRank</key><string>Owner</string>
+ <key>LSItemContentTypes</key><array><string>design.nfp.hundekraft.knl</string></array>
+</dict></array>
+<key>UTExportedTypeDeclarations</key><array><dict>
+ <key>UTTypeIdentifier</key><string>design.nfp.hundekraft.knl</string>
+ <key>UTTypeIconFile</key><string>KNL</string>
+ <key>UTTypeIcons</key><dict><key>UTTypeIconBadgeName</key><string>KNLBadge</string><key>UTTypeIconText</key><string>knl</string></dict>
+ <key>UTTypeDescription</key><string>Hundekraft plugin</string>
+ <key>UTTypeConformsTo</key><array><string>public.data</string></array>
+ <key>UTTypeTagSpecification</key><dict>
+  <key>public.filename-extension</key><array><string>knl</string></array>
+ </dict>
+</dict></array>
 </dict></plist>

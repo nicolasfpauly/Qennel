@@ -3,7 +3,7 @@ body{
  --ink:#252627;--paper:#e0e1e2;--line:#b5b6b7;--grey:#4d5053;--fine:#c7c9ca;
  --blue:#1747ac;--focus:#f4f4f3;
  background:var(--paper);color:var(--ink);font-family:te,inter,-apple-system,sans-serif;
- font-synthesis:none;letter-spacing:-.012em
+ font-synthesis:none;--tracking:.01em
 }
 button,select,dialog,.search{border-radius:3px}
 button,select{font-size:14px;background:var(--focus);font-weight:400}
@@ -12,20 +12,20 @@ button:hover:enabled,select:hover:enabled{box-shadow:none;color:var(--blue)}
 .black:hover:enabled,.primary:hover:enabled,#batch button:hover:enabled,#drop button:hover:enabled{color:white;background:var(--blue)}
 button:focus-visible,select:focus-visible{outline-width:1.5px}
 header{background:var(--paper)}
-.brand{font-size:18px;font-weight:500;letter-spacing:-.012em;gap:8px;width:calc(var(--side) + var(--pad) - 98px)}
+.brand{gap:8px;width:calc(var(--side) + var(--pad) - 98px)}
 .brand svg{width:32px;height:23px;fill:none;stroke:currentColor;stroke-width:1.25}
-nav button,.connection button,#demo{font-size:15px;color:var(--ink);font-weight:400}
-nav button.active{font-weight:500;color:var(--ink)}
+.brand,nav button,.connection button,#demo{font-size:15px;color:var(--ink);font-weight:400}
+nav button.active{font-weight:400;color:var(--ink)}
 nav button.active:after{background:currentColor;height:1.5px}
-nav button:hover:enabled,.connection button:hover:enabled,#oplug:hover,.page a:hover{text-decoration:underline;text-underline-offset:4px}
+nav button:not(.active):hover:enabled,.connection button:hover:enabled,#oplug:hover,.page a:hover{text-decoration:underline;text-underline-offset:4px}
 #demo,.connection .plain{background:none;padding:0}
 .dots{display:none}
 aside small,#link small,#crumb,#patchPanel .line .mono,.page>small,#core,.num,#count,#patchCount,.search small{
- font:400 13px/1.28 te,inter,sans-serif;letter-spacing:-.012em;color:var(--grey)
+ font:400 13px/1.28 te,inter,sans-serif;color:var(--grey)
 }
 aside button,#origins button,#oplug{font-size:15px;font-weight:400}
 aside button,.head button,.categoryOrder{border-radius:0}
-aside .active{background:none;color:var(--ink);font-weight:500}
+aside .active{background:none;color:var(--ink);font-weight:400}
 aside .active span:nth-child(2){text-decoration:underline;text-underline-offset:4px}
 aside .active svg,aside button:hover:enabled svg{color:var(--blue)}
 aside .active .num{color:var(--ink)}
@@ -43,7 +43,7 @@ h1{font-size:clamp(29px,2.65vw,40px);min-width:0;white-space:nowrap;text-overflo
 .search:focus-within{box-shadow:none;border-bottom-color:var(--blue)}
 .search input{background:none;font-size:14px;color:var(--ink)}
 .search input::placeholder{color:var(--grey)}
-#pick,#generateSound{padding:0 5px;background:none;color:var(--ink);font-size:15px;font-weight:500}
+#pick,#generateSound{padding:0 5px;background:none;color:var(--ink);font-size:15px;font-weight:400}
 #pick:hover:enabled,#generateSound:hover:enabled{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
 .row,.groupTitle{border-bottom-color:var(--fine)}
 .row:hover{background:#ffffff4a}
@@ -95,10 +95,10 @@ input[type=checkbox]{accent-color:var(--blue)}
 @media(max-width:1100px){
  #inspect,#patchPanel{top:0;box-shadow:-4px 0 12px #2526270a}
  .brand{width:112px}
- nav button,.connection button,#demo{font-size:14px}
+ .brand,nav button,.connection button,#demo{font-size:14px}
 }
 @media(max-width:910px){
- .brand{width:100px;font-size:16px;gap:6px}.brand svg{width:27px}
+ .brand{width:100px;gap:6px}.brand svg{width:27px}
  aside .active{background:var(--focus)}
  .connection{gap:10px}nav{gap:13px}
  .toolbar h1{font-size:24px}
@@ -109,7 +109,11 @@ input[type=checkbox]{accent-color:var(--blue)}
 h1{padding-bottom:.25em}
 .toolbar h1{margin-bottom:-.25em}
 .page h1{margin-bottom:calc(30px - .25em)}
-.table .row,.table .head button,.groupTitle,.row .name{letter-spacing:.01em}
+/* Resolve em at each label’s own size. Titles above keep their tighter tracking. */
+:where(body,body *){letter-spacing:var(--tracking)}
+body,.brand,button,input,select,.mono,small,#count,#core,.num,.version,.bytes,pre{letter-spacing:var(--tracking)}
+#itemStatus,#itemLinks a,.guideLinks a{font-weight:400}
+nav button.active:hover:enabled{text-decoration:none}
 :root{color-scheme:light dark}
 @media(prefers-color-scheme:dark){
  body{--paper:#202224;--ink:#f3f4f4;--line:#575b60;--fine:#43474b;--grey:#bbc0c5;--focus:#36393e;--blue:#90bcff}

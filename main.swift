@@ -121,6 +121,43 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
     var win:NSWindow!
     var view:WKWebView!
     let headerGap=HeaderDragArea(frame:.zero)
+    // Launch Services can deliver documents before the web view exists.
+    private var finderURLs = [URL]()
+    private var pageReady = false
+    private var deliveringFile = false
+    func application(_ application:NSApplication, open urls:[URL]) {
+        guard !server else { return }
+        finderURLs.append(contentsOf:urls)
+        win?.deminiaturize(nil)
+        win?.makeKeyAndOrderFront(nil)
+        application.activate(ignoringOtherApps:true)
+        deliverNextFile()
+    }
+    func webView(_ webView:WKWebView, didFinish navigation:WKNavigation!) {
+        pageReady = true
+        deliverNextFile()
+    }
+    private func deliverNextFile() {
+        guard pageReady, !deliveringFile, !finderURLs.isEmpty else {return}
+        deliveringFile = true
+        let url = finderURLs.removeFirst()
+        DispatchQueue.global(qos:.userInitiated).async {
+            let payload: String?
+            if url.isFileURL && url.pathExtension.lowercased()=="knl",
+               let data=try? regular(url,1048576), data.count<=1048576 {
+                payload=data.base64EncodedString()
+            } else { payload=nil }
+            DispatchQueue.main.async {
+                self.view.callAsyncJavaScript("return await queueFinderPlugin(filename, payload)",
+                   arguments:["filename":url.lastPathComponent,"payload":payload ?? ""],
+                   in:nil,in:.page) { result in
+                    self.deliveringFile=false
+                    if case .failure(let error)=result { NSApp.presentError(error) }
+                    self.deliverNextFile()
+                }
+            }
+        }
+    }
     // Preserve AppKit controls, hover states and full-screen transitions.
     private func alignWindowButtons() {
         guard !win.styleMask.contains(.fullScreen) else {return}

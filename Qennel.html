@@ -189,7 +189,7 @@ button.name:hover{box-shadow:none}
 <div class=line><button id=applyKn>prepare transfer 1.0.3</button><button id=rollbackKn>roll back to 1.0.2</button><button id=markValid>mark hardware verified</button></div>
 <small id=root></small><div class=line><button id=folder>builds folder…</button><button id=compile>rebuild 4.9.0…</button><button id=backupFolder>back up plugins…</button><button id=restoreFolder>restore plugins…</button><button id=reveal>logs and backups</button></div></section>
 <section id=capture class=page hidden><h1>capture</h1><p>capture the op-1 display at its native resolution.</p><button id=shot class=black>capture screen</button><div id=preview hidden><canvas id=screen></canvas><button id=saveShot class=black>save png…</button> <button id=closeShot>close</button></div></section>
-<section id=developer class=page hidden><h1>developer</h1><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button></div><p id=devNote></p><pre id=deviceLog></pre><small>qennel 2.2.6 · apple silicon</small></section>
+<section id=developer class=page hidden><h1>developer</h1><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button></div><p id=devNote></p><pre id=deviceLog></pre><small>qennel 2.2.10 · apple silicon</small></section>
 <div id=drop class=line hidden><div class=grow id=review></div><button id=discard>clear</button><button id=send>install</button></div><div id=note hidden role=status></div><progress hidden id=progress max=100></progress><button id=verify hidden>verify</button>
 <dialog id=modal><h2 id=title></h2><p id=question></p><div id=restoreList hidden style="max-height:40vh;overflow:auto"></div><form method=dialog class=line><button value=no autofocus>cancel</button><button id=yes value=yes class=black>confirm</button></form></dialog>
 
@@ -707,10 +707,28 @@ $('demo').onclick=()=>{
 $('search').oninput=$('filter').onchange=render
 $('pick').onclick=()=>fileInput.click()
 $('discard').onclick=()=>{if(!busy&&!sent){plugin=null;render()}}
+async function queueFinderPlugin(filename,payload){
+ if(sent||busy||window.fwLocked||$('modal').open){
+   msg(filename+' · operation in progress. open this file again when finished.',true)
+   return false
+ }
+ tab('plugins')
+ try{
+   requireThat(payload,'cannot read this file. choose a .knl up to 1 mib.')
+   const item=describePlugin(filename,Uint8Array.from(atob(payload),c=>c.charCodeAt(0)))
+   const queue=plugin||[]
+   requireThat(!queue.some(p=>p.overlay),'finish or clear the firmware install first.')
+   requireThat(!queue.some(p=>p.path===item.path||p.name===item.name),item.name+' is already queued.')
+   requireThat(queue.length<128,'queue full. maximum 128 plugins.')
+   plugin=[...queue,item]
+   render()
+   msg(item.name+' added · '+plugin.length+' queued'+(mock?' · demo only':!inventory||offline?' · connect your op-1.':''))
+   return true
+ }catch(e){msg(filename+' · '+e.message,true);return false}
+}
 function choose(files,target=null){
  if(!files.length||sent||busy||window.fwLocked)return
  return run(async()=>{
-   plugin=null
    requireThat(files.length<=128,'select up to 128 files.')
    const list=[],paths=new Set(),names=new Set()
    for(const f of files){
@@ -926,7 +944,7 @@ async function rpc(line){
  if(req.id===undefined)return ''
  id=req.id
  const {method,params}=req
- if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'2.2.6'}})
+ if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'2.2.10'}})
  if(method==='ping')return result({})
  const tools=Object.keys(operations).map(name=>({name,description:operations[name],inputSchema:{type:'object',properties:byId.includes(name)?{id:{type:'string',pattern:'^[0-9a-f]{64}$'}}:{},required:byId.includes(name)?['id']:[],additionalProperties:false},annotations:{readOnlyHint:!['prepare_flash','install_plugin','register_firmware_build'].includes(name)}}))
  if(method==='tools/list')return result({tools})

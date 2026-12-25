@@ -2,6 +2,24 @@ const fs=require('fs'),window=globalThis,els={},document={createElement:()=>({ap
 const html=fs.readFileSync('Qennel.html','utf8')
 const assert=require('assert')
 eval(html.split('<script>')[1].split('</script>')[0].replace('setTimeout(resolve, ms)','setTimeout(resolve, 0)')+'\n;('+ (async()=>{
+// Finder deliveries append without sending MIDI or discarding prior entries.
+function finderFixture(name){
+ const b=Buffer.alloc(144)
+ b.write('KNPL');b.writeUInt16LE(1,4);b.writeUInt16LE(144,6);b.writeUInt32LE(144,8)
+ b.writeUInt16LE(2,16);b[18]=1;b.write(name,20);b.writeUInt32LE(crc32(b,12)>>>0,12)
+ return b.toString('base64')
+}
+assert(await queueFinderPlugin('first.knl',finderFixture('first')))
+assert(await queueFinderPlugin('second.KNL',finderFixture('second')))
+assert(!await queueFinderPlugin('renamed.knl',finderFixture('first')))
+assert(!await queueFinderPlugin('broken.knl','AAAA'))
+assert(!await queueFinderPlugin('oversize.knl',''))
+assert.deepEqual(plugin.map(p=>p.name),['first','second'])
+assert(send.disabled)
+busy=true;assert(!await queueFinderPlugin('third.knl',finderFixture('third')));busy=false
+assert.equal(plugin.length,2)
+$('discard').onclick();assert.equal(plugin,null)
+console.log('Finder queue OK')
 // CoreMIDI reconnect diagnostics, retrying only incomplete enumeration.
 let midiReplies=[{ok:false,retry:true,message:'Ports incomplets'},{ok:true,message:'OP-1 MIDI'}]
 window.webkit={messageHandlers:{midi:{postMessage:async body=>{assert.equal(body,'connect');return midiReplies.shift()}}}}
