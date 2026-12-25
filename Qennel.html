@@ -161,8 +161,9 @@ button.name:hover{box-shadow:none}
 #patchPanel .guideLinks{display:flex;justify-content:space-between;gap:10px;margin:18px 0 4px}
 .guideLinks a{font-size:13px;font-weight:500;text-decoration:none;color:var(--blue)}
 .guideLinks a:hover{text-decoration:underline}
+/*guide-ui*/
 </style>
-<header><div class=brand>qennel<b>.</b></div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=firmware>firmware</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button></nav>
+<header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=firmware>firmware</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button></nav>
 <div class=connection><button id=demo hidden>demo</button><button id=connect class=plain></button><span id=mode class=mono></span><div class=dots><i></i><i></i><i></i><i></i></div></div></header>
 <section id=plugins><aside><a id=oplug href="https://oplug1.dev/" aria-label="open oplug in browser" title="open oplug in browser"><span>oplug</span>↗</a><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small><div></div></div></aside>
 <article><div class=toolbar><h1 id=heading>all plugins</h1><span id=count></span><label class=search><span id=magnify></span><input id=search type=search autocorrect="off" spellcheck="false" autocomplete=off autocapitalize=none placeholder="search plugins" aria-label="search plugins"><small>⌘ f</small></label><select id=filter aria-label="filter"><option>filter</option><option>loaded</option><option>disabled</option><option>failed</option><option>skipped</option><option>removable</option></select><button id=pick class=black>+ install knl</button><input id=file hidden type=file multiple accept=".knl"></div>
@@ -188,7 +189,7 @@ button.name:hover{box-shadow:none}
 <div class=line><button id=applyKn>prepare transfer 1.0.3</button><button id=rollbackKn>roll back to 1.0.2</button><button id=markValid>mark hardware verified</button></div>
 <small id=root></small><div class=line><button id=folder>builds folder…</button><button id=compile>rebuild 4.9.0…</button><button id=backupFolder>back up plugins…</button><button id=restoreFolder>restore plugins…</button><button id=reveal>logs and backups</button></div></section>
 <section id=capture class=page hidden><h1>capture</h1><p>capture the op-1 display at its native resolution.</p><button id=shot class=black>capture screen</button><div id=preview hidden><canvas id=screen></canvas><button id=saveShot class=black>save png…</button> <button id=closeShot>close</button></div></section>
-<section id=developer class=page hidden><h1>developer</h1><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button></div><p id=devNote></p><pre id=deviceLog></pre><small>qennel 2.2.3 · apple silicon</small></section>
+<section id=developer class=page hidden><h1>developer</h1><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button></div><p id=devNote></p><pre id=deviceLog></pre><small>qennel 2.2.6 · apple silicon</small></section>
 <div id=drop class=line hidden><div class=grow id=review></div><button id=discard>clear</button><button id=send>install</button></div><div id=note hidden role=status></div><progress hidden id=progress max=100></progress><button id=verify hidden>verify</button>
 <dialog id=modal><h2 id=title></h2><p id=question></p><div id=restoreList hidden style="max-height:40vh;overflow:auto"></div><form method=dialog class=line><button value=no autofocus>cancel</button><button id=yes value=yes class=black>confirm</button></form></dialog>
 
@@ -626,7 +627,7 @@ function drawTable(locked,batch){
  $('drop').hidden=!plugin
  $('usb').textContent=mock?'demo / simulation':inventory&&!offline?'op-1   /   usb midi':'op-1   /   offline'
  $('link').title=inventory?.usage?'plugin memory · '+inventory.usage+'%':'';if(browserUI)$('link').style.setProperty('--meter',mock?'68%':inventory&&!offline?String(inventory.usage||0)+'%':'0%')
- if(!shown.length){let d=node('div','');d.id='empty';d.append(node('strong',inventory?'no results':'connect your op-1'),node('p',inventory?'try a different search or filter.':'use usb in normal mode with compatible hundekraft firmware.'))
+ if(!shown.length){let d=node('div','');d.id='empty';if(!inventory)d.className='hasDevice';d.append(node('strong',inventory?'no results':'connect your op-1'),node('p',inventory?'try a different search or filter.':'use usb in normal mode with compatible hundekraft firmware.'))
  const button=(label,fn)=>{let b=node('button',label);b.disabled=locked;b.onclick=fn;d.append(b)}
  if(!inventory){button('connect op-1',()=>connect.click());button('try demo',()=>$('demo').click())}else button('reset filters',()=>{resetFilters();render()});box.append(d)}
 }
@@ -925,7 +926,7 @@ async function rpc(line){
  if(req.id===undefined)return ''
  id=req.id
  const {method,params}=req
- if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'2.2.3'}})
+ if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'2.2.6'}})
  if(method==='ping')return result({})
  const tools=Object.keys(operations).map(name=>({name,description:operations[name],inputSchema:{type:'object',properties:byId.includes(name)?{id:{type:'string',pattern:'^[0-9a-f]{64}$'}}:{},required:byId.includes(name)?['id']:[],additionalProperties:false},annotations:{readOnlyHint:!['prepare_flash','install_plugin','register_firmware_build'].includes(name)}}))
  if(method==='tools/list')return result({tools})

@@ -287,6 +287,20 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         }
         decisionHandler(action.request.url?.absoluteString == "about:blank" ? .allow:.cancel)
     }
+    private let appearanceMenu = NSMenu(title:"appearance")
+    @objc private func chooseAppearance(_ item:NSMenuItem) {
+        UserDefaults.standard.set(item.title,forKey:"qennelAppearance")
+        applyAppearance()
+    }
+    private func applyAppearance() {
+        let mode = UserDefaults.standard.string(forKey:"qennelAppearance") ?? "system"
+        switch mode {
+        case "dark": NSApp.appearance = NSAppearance(named:.darkAqua)
+        case "light": NSApp.appearance = NSAppearance(named:.aqua)
+        default: NSApp.appearance = nil
+        }
+        for item in appearanceMenu.items { item.state = item.title == mode ? .on : .off }
+    }
     func applicationDidFinishLaunching(_ notification:Notification){
         let menu=NSMenu()
         for (name,items) in [("Qennel",[("quit qennel","terminate:","q"),("close","performClose:","w")]),("edit",[("cut","cut:","x"),("copy","copy:","c"),("paste","paste:","v"),("select all","selectAll:","a")])]{
@@ -294,7 +308,17 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             menu.addItem(withTitle:name,action:nil,keyEquivalent:"").submenu=sub
             for (label,action,key) in items {sub.addItem(withTitle:label,action:NSSelectorFromString(action),keyEquivalent:key)}
         }
+        let settings=NSMenu(title:"settings")
+        settings.addItem(withTitle:"appearance",action:nil,keyEquivalent:"").submenu=appearanceMenu
+        for choice in ["system","light","dark"] {
+            appearanceMenu.addItem(withTitle:choice,action:#selector(chooseAppearance(_:)),keyEquivalent:"").target=self
+        }
+        if let appMenu=menu.items.first?.submenu {
+            appMenu.insertItem(withTitle:"settings",action:nil,keyEquivalent:"",at:0).submenu=settings
+            appMenu.insertItem(.separator(),at:1)
+        }
         NSApp.mainMenu=menu
+        applyAppearance()
         let cfg=WKWebViewConfiguration()
         cfg.websiteDataStore = .nonPersistent()
         cfg.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"midi")
@@ -322,7 +346,11 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         win.titleVisibility = .hidden
         win.titlebarAppearsTransparent = true
         win.titlebarSeparatorStyle = .none
-        win.backgroundColor = NSColor(srgbRed:243/255,green:244/255,blue:243/255,alpha:1)
+        win.backgroundColor = NSColor(name:nil) { appearance in
+            appearance.bestMatch(from:[.darkAqua,.aqua]) == .darkAqua
+                ? NSColor(srgbRed:32/255,green:34/255,blue:36/255,alpha:1)
+                : NSColor(srgbRed:224/255,green:225/255,blue:226/255,alpha:1)
+        }
         let shell=NSView(frame:win.contentView!.bounds)
         win.contentView=shell
         view.frame=shell.bounds
@@ -341,7 +369,13 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
                 css += "@font-face{font-family:\(family);font-weight:\(weight);src:url(data:font/ttf;base64,\(data.base64EncodedString()))}"
             }
         }
-        view.loadHTMLString(html.replacingOccurrences(of:"/*fonts*/",with:css),baseURL:nil)
+        let resources=Bundle.main.resourceURL!
+        let faces=try! String(contentsOf:resources.appendingPathComponent("field-guide.css"),encoding:.utf8)
+        let guide=try! String(contentsOf:resources.appendingPathComponent("guide-ui.css"),encoding:.utf8)
+        let hardware=try! Data(contentsOf:resources.appendingPathComponent("op-1.svg"))
+        let artwork=":root{--op1-art:url(data:image/svg+xml;base64,\(hardware.base64EncodedString()))}"
+        view.loadHTMLString(html.replacingOccurrences(of:"/*fonts*/",with:css+faces)
+            .replacingOccurrences(of:"/*guide-ui*/",with:artwork+guide),baseURL:nil)
         if server {return}
         if ["waiting","copying","ejecting"].contains(lib.status["phase"] as? String ?? "") {try? lib.record("interrupted",lib.status["id"] as? String ?? "")}
         Timer.scheduledTimer(withTimeInterval:1,repeats:true){[weak self] _ in self?.monitor()}

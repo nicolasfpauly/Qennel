@@ -1,0 +1,126 @@
+/* Field Guide: a single grey surface, light type and hairline dividers. */
+body{
+ --ink:#252627;--paper:#e0e1e2;--line:#b5b6b7;--grey:#4d5053;--fine:#c7c9ca;
+ --blue:#1747ac;--focus:#f4f4f3;
+ background:var(--paper);color:var(--ink);font-family:te,inter,-apple-system,sans-serif;
+ font-synthesis:none;letter-spacing:-.012em
+}
+button,select,dialog,.search{border-radius:3px}
+button,select{font-size:14px;background:var(--focus);font-weight:400}
+button:hover:enabled,select:hover:enabled{box-shadow:none;color:var(--blue)}
+.black,.primary{background:var(--ink);color:white}
+.black:hover:enabled,.primary:hover:enabled,#batch button:hover:enabled,#drop button:hover:enabled{color:white;background:var(--blue)}
+button:focus-visible,select:focus-visible{outline-width:1.5px}
+header{background:var(--paper)}
+.brand{font-size:18px;font-weight:500;letter-spacing:-.012em;gap:8px;width:calc(var(--side) + var(--pad) - 98px)}
+.brand svg{width:32px;height:23px;fill:none;stroke:currentColor;stroke-width:1.25}
+nav button,.connection button,#demo{font-size:15px;color:var(--ink);font-weight:400}
+nav button.active{font-weight:500;color:var(--ink)}
+nav button.active:after{background:currentColor;height:1.5px}
+nav button:hover:enabled,.connection button:hover:enabled,#oplug:hover,.page a:hover{text-decoration:underline;text-underline-offset:4px}
+#demo,.connection .plain{background:none;padding:0}
+.dots{display:none}
+aside small,#link small,#crumb,#patchPanel .line .mono,.page>small,#core,.num,#count,#patchCount,.search small{
+ font:400 13px/1.28 te,inter,sans-serif;letter-spacing:-.012em;color:var(--grey)
+}
+aside button,#origins button,#oplug{font-size:15px;font-weight:400}
+aside button,.head button,.categoryOrder{border-radius:0}
+aside .active{background:none;color:var(--ink);font-weight:500}
+aside .active span:nth-child(2){text-decoration:underline;text-underline-offset:4px}
+aside .active svg,aside button:hover:enabled svg{color:var(--blue)}
+aside .active .num{color:var(--ink)}
+aside button:hover:enabled{background:#ffffff45}
+aside small{margin-bottom:11px}
+#oplug{color:var(--ink)}
+#link div,#link div:before{height:2px;border-radius:0}
+#link small{margin-bottom:8px}
+h1,#empty strong,#itemTitle,#patchPanel h2,dialog h2{
+ font-weight:400;letter-spacing:-.052em;line-height:1.06;color:var(--ink)
+}
+h1{font-size:clamp(29px,2.65vw,40px);min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#count,#patchCount{font-size:14px;margin:0 auto 10px 0}
+.search,#filter{background:none;border-radius:0;border-bottom:1px solid var(--line);padding:0 4px}
+.search:focus-within{box-shadow:none;border-bottom-color:var(--blue)}
+.search input{background:none;font-size:14px;color:var(--ink)}
+.search input::placeholder{color:var(--grey)}
+#pick,#generateSound{padding:0 5px;background:none;color:var(--ink);font-size:15px;font-weight:500}
+#pick:hover:enabled,#generateSound:hover:enabled{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.row,.groupTitle{border-bottom-color:var(--fine)}
+.row:hover{background:#ffffff4a}
+.row.marked,#patchRows .row:has(input:checked){background:#cdd8e9}
+.head,.head:hover{background:var(--paper);border-color:var(--line);align-items:center}
+.head button,.head span,#presets .head button,#presets .head span{font-size:13px;font-weight:400;color:var(--grey)}
+.head button:hover:enabled{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.groupTitle{color:#535659;font-size:15px}
+.name,.state,#presets .row .name{font-weight:400;font-size:15px}
+.row .version,.row .bytes,#presets .row .mono{font-size:12px}
+input[type=checkbox]{accent-color:var(--blue)}
+#inspect,#patchPanel,dialog{background:var(--paper);box-shadow:none}
+#inspect,#patchPanel{padding:22px}
+#itemTitle,#patchPanel h2{font-size:32px}
+#inspect #crumb,#inspect #itemInfo dd,#patchPanel label .mono{font:400 13px/1.3 te,inter,sans-serif}
+#itemDescription,#inspect dt,#patchPanel label,#patchPanel small,#inspect #itemInfo dd{font-size:14px}
+#itemDescription{color:#393b3e;line-height:1.36}
+#itemArt,#patchPanel img{border-radius:3px}
+#itemButtons .secondary{background:var(--focus)}
+#itemLinks a,.guideLinks a,#presetActions button:not(.black){font-size:14px;font-weight:400;color:var(--ink)}
+#presetActions button:hover:enabled:not(.black),.guideLinks a:hover{text-decoration:underline;text-underline-offset:3px}
+#presetActions{gap:18px}
+#empty{padding:clamp(32px,7vh,85px) 0 25px}
+#empty strong{font-size:30px}
+#empty p{font-size:15px;margin:9px auto 16px}
+#empty.hasDevice:before{content:'';display:block;width:min(68%,660px,82vh);aspect-ratio:828.3/308.3;margin:0 auto clamp(22px,4vh,52px);background:var(--op1-art) center / contain no-repeat}
+#empty.hasDevice button:first-of-type{background:var(--ink);color:white}
+#empty.hasDevice button:first-of-type:hover:enabled{background:var(--blue)}
+.page{padding:clamp(32px,4vw,68px) 5%;font-size:16px}
+.page h1{font-size:clamp(40px,4.6vw,62px);margin-bottom:30px}
+.page>small,#core{font-size:15px}
+.page .line{padding-top:16px;border-top:1px solid var(--line)}
+.page button,.page select{font-size:15px}
+.page #deviceLog:empty,.page #details:empty{display:none}
+#note{font-size:15px}
+@media(min-width:1101px){
+ #plugins:has(#inspect:not([hidden])) .search{width:clamp(124px,12vw,180px)}
+ #plugins:has(#inspect:not([hidden])) #filter{width:84px}
+ #plugins:has(#inspect:not([hidden])) .toolbar{gap:8px}
+ #plugins:has(#inspect:not([hidden])) .row,#plugins:has(#inspect:not([hidden])) .groupTitle{min-width:620px}
+ #plugins:has(#inspect:not([hidden])) #pluginTable:not(.byCategory){--cols:32px 1.8fr .94fr .85fr 1fr .75fr .96fr;--name-gap:7px}
+ #inspect{position:static;inset:auto}
+}
+@media(min-width:1101px) and (max-width:1219px){
+ #inspect,#patchPanel{width:288px;padding:18px}
+ #plugins:has(#inspect:not([hidden])) .search small{display:none}
+ #plugins:has(#inspect:not([hidden])) .toolbar h1{font-size:26px}
+}
+@media(max-width:1100px){
+ #inspect,#patchPanel{top:0;box-shadow:-4px 0 12px #2526270a}
+ .brand{width:112px}
+ nav button,.connection button,#demo{font-size:14px}
+}
+@media(max-width:910px){
+ .brand{width:100px;font-size:16px;gap:6px}.brand svg{width:27px}
+ aside .active{background:var(--focus)}
+ .connection{gap:10px}nav{gap:13px}
+ .toolbar h1{font-size:24px}
+}
+@media(max-height:650px){#empty.hasDevice{padding-top:20px}#empty.hasDevice:before{width:min(60%,72vh);margin-bottom:14px}}
+
+/* Reserve descent below Univers TE's line box without moving the baseline. */
+h1{padding-bottom:.25em}
+.toolbar h1{margin-bottom:-.25em}
+.page h1{margin-bottom:calc(30px - .25em)}
+.table .row,.table .head button,.groupTitle,.row .name{letter-spacing:.01em}
+:root{color-scheme:light dark}
+@media(prefers-color-scheme:dark){
+ body{--paper:#202224;--ink:#f3f4f4;--line:#575b60;--fine:#43474b;--grey:#bbc0c5;--focus:#36393e;--blue:#90bcff}
+ .groupTitle,#itemDescription,dialog,button,select{color:var(--ink)}
+ .row:hover,aside button:hover:enabled{background:#34383c}
+ .row.marked,#patchRows .row:has(input:checked){background:#324763}
+ .head:hover{background:var(--paper)}
+ .black,.primary,#empty.hasDevice button:first-of-type,#note{color:var(--paper)}
+ .black:hover:enabled,.primary:hover:enabled,#batch button:hover:enabled,#drop button:hover:enabled,#empty.hasDevice button:first-of-type:hover:enabled{color:var(--paper)}
+ #batch,#drop{background:#141517}
+ #batch button,#drop button,#note.err{color:var(--ink)}
+ .conflict{color:#202224}
+ #empty.hasDevice:before{filter:invert(1) hue-rotate(180deg)}
+}

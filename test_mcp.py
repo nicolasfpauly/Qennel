@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
   r=rpc('tools/call',name=name,arguments=kwargs)['result']
   assert not r.get('isError'),r
   return json.loads(r['content'][0]['text'])
- assert rpc('initialize',protocolVersion='2025-06-18')['result']['serverInfo']['version']=='2.2.3'
+ assert rpc('initialize',protocolVersion='2025-06-18')['result']['serverInfo']['version']=='2.2.6'
  print([t['name'] for t in rpc('tools/list')['result']['tools']])
  assert 'error' in rpc('tools/call',name='flash',arguments={})
  b=call('list_firmware_builds')['builds'][0]

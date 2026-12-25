@@ -12,7 +12,7 @@ while read -r engine; do cp -X "build/synth/$engine" "$app/Contents/Helpers/"; d
 cp -X build/engines.txt "$app/Contents/Resources/"
 swiftc -import-objc-header Preview.h build/Preview.o Preview.swift -target arm64-apple-macosx13.0 -module-cache-path "$PWD/build/cache" main.swift Firmware.swift -o "$app/Contents/MacOS/Qennel"
 cp -X Info.plist "$app/Contents/"
-cp -X profile.json presets.json pipeline.py headless.js Qennel.html Qennel.icns "$app/Contents/Resources/"
+cp -X field-guide.css guide-ui.css op-1.svg profile.json presets.json pipeline.py headless.js Qennel.html Qennel.icns "$app/Contents/Resources/"
 cp -X dsp/LICENSE dsp/NOTICE "$app/Contents/Resources/"
 cp -RX fonts "$app/Contents/Resources/"
 codesign --force --sign - "$app"
