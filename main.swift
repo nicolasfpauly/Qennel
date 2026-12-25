@@ -1,3 +1,5 @@
+import JavaScriptCore
+import ImageIO
 import Cocoa
 import WebKit
 import CoreMIDI
@@ -102,7 +104,12 @@ func midiDiagnostic(_ sources: [Port], _ destinations: [Port]) -> String {
     }
     return "Entrées MIDI : " + describe(sources) + "\nSorties MIDI : " + describe(destinations)
 }
+let server = CommandLine.arguments.contains("--mcp")
 final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandlerWithReply,WKNavigationDelegate {
+    let lib=Library()
+    var armed:(String,Double)?
+    var copying=false
+    var buildProcess:Process?
     var win:NSWindow!
     var view:WKWebView!
     var client:MIDIClientRef=0, input:MIDIPortRef=0, output:MIDIPortRef=0
@@ -130,7 +137,7 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
                     // Ignore notifications about unrelated MIDI devices.
                     if !ports(true).contains(where: {$0.ref == self.src}) || !ports(false).contains(where: {$0.ref == self.dst}) {
                         self.disconnect()
-                        self.view.evaluateJavaScript("lostDevice()")
+                        if !server {self.view.evaluateJavaScript("lostDevice()")}
                     }
                 }
             })
@@ -146,7 +153,7 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
                 var bytes=[UInt8]()
                 packets.unsafeSequence().forEach { packet in bytes.append(contentsOf:packet.bytes()) }
                 for message in self.receiver.parse(bytes) {
-                    DispatchQueue.main.async {self.view.evaluateJavaScript("receiveMIDI(\(message))")}
+                    DispatchQueue.main.async {if server {self.js.objectForKeyedSubscript("receiveMIDI").call(withArguments:[message]);return};self.view.evaluateJavaScript("receiveMIDI(\(message))")}
                 }
             })
             guard status==0 else {input=0;resetMIDI();return bad("CoreMIDI : entrée indisponible (\(status)).",retry:true)}
@@ -166,18 +173,36 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
     }
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage,replyHandler reply:@escaping (Any?,String?)->Void){
         guard message.frameInfo.isMainFrame else{return reply(nil,"Accès refusé")}
-        if message.body as? String == "connect" {return reply(connect(),nil)}
-        guard let raw=message.body as? [Int], (9...96).contains(raw.count),raw.starts(with:[240,0,32,118,125]),(1...11).contains(raw[5]),raw.last==247,raw.dropFirst().dropLast().allSatisfy({(0...127).contains($0)}),dst != 0 else{return reply(nil,"OP-1 déconnecté ou message invalide.")}
+        send(message.body,reply:reply)
+    }
+    func send(_ body:Any,reply:@escaping (Any?,String?)->Void){
+        if let req=body as? Obj,req["op"] != nil{
+            do{return reply(try dev(req),nil)}catch{return reply(nil,error.localizedDescription)}
+        }
+        if body as? String == "connect" {return reply(connect(),nil)}
+        if !server, let payload=body as? [String:String],let png=payload["png"],let data=Data(base64Encoded:png), data.starts(with:[137,80,78,71,13,10,26,10]){
+            let panel=NSSavePanel()
+            panel.allowedContentTypes=[.png]
+            panel.nameFieldStringValue="OP-1-\(Int(Date().timeIntervalSince1970)).png"
+            panel.beginSheetModal(for:win){ r in
+                guard r == .OK,let url=panel.url else{return reply(false,nil)}
+                do{try data.write(to:url,options:.atomic);reply(true,nil)}
+                catch{reply(nil,error.localizedDescription)}
+            }
+            return
+        }
+        guard let raw=body as? [Int], (9...96).contains(raw.count),raw.starts(with:[240,0,32,118,125]),(server ? [1,7,8,15,19].contains(raw[5]) : ((1...11).contains(raw[5]) || [15,19].contains(raw[5]))),raw.last==247,raw.dropFirst().dropLast().allSatisfy({(0...127).contains($0)}),dst != 0 else{return reply(nil,"OP-1 déconnecté ou message invalide.")}
         var list=MIDIPacketList()
         let status:OSStatus=withUnsafeMutablePointer(to:&list){ ptr in
             let start=MIDIPacketListInit(ptr)
-            guard MIDIPacketListAdd(ptr,MemoryLayout<MIDIPacketList>.size,start,0,raw.count,raw.map{UInt8($0)}) != nil else { return -1 }
+            _ = MIDIPacketListAdd(ptr,MemoryLayout<MIDIPacketList>.size,start,0,raw.count,raw.map{UInt8($0)})
             return MIDISend(output,dst,ptr)
         }
         reply(status==0,status==0 ? nil:"Échec de l’envoi CoreMIDI (\(status)).")
     }
     func webView(_ webView:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping ([URL]?)->Void){
         let p=NSOpenPanel()
+        p.allowsMultipleSelection = parameters.allowsMultipleSelection
         p.allowedContentTypes=[UTType(filenameExtension:"knl") ?? .data]
         p.beginSheetModal(for:win){r in completionHandler(r == .OK ? p.urls:nil)}
     }
@@ -201,12 +226,79 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
         win.title="Qennel";win.contentView=view;win.minSize=NSSize(width:470,height:480);win.center()
         let html=try! String(contentsOf:Bundle.main.url(forResource:"Qennel",withExtension:"html")!,encoding:.utf8)
         view.loadHTMLString(html,baseURL:nil)
+        if server {return}
+        if ["waiting","copying","ejecting"].contains(lib.status["phase"] as? String ?? "") {try? lib.record("interrupted",lib.status["id"] as? String ?? "")}
+        Timer.scheduledTimer(withTimeInterval:1,repeats:true){[weak self] _ in self?.monitor()}
         win.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)
+    }
+    let js = JSContext()!
+    func startServer(){
+        js.exceptionHandler = { _,e in
+            FileHandle.standardError.write(Data((String(describing:e)+"\n").utf8))
+            exit(1)
+        }
+        func bind(_ name:String,_ block:Any){js.setObject(block,forKeyedSubscript:name as NSString)}
+        bind("nativeSend", { (body:Any) -> Any in
+            var answer:Any = false
+            self.send(body){value,error in answer = error ?? value ?? false}
+            return answer
+        } as @convention(block) (Any)->Any)
+        bind("utf8",{ (bytes:[UInt8]) in String(decoding:bytes,as:UTF8.self) } as @convention(block) ([UInt8])->String)
+        bind("png",{ (bytes:[UInt8],w:Int,h:Int) -> String in
+            guard w>0,h>0,w<=512,h<=256,bytes.count==w*h*4,
+                let provider=CGDataProvider(data:Data(bytes) as CFData),
+                let image=CGImage(width:w,height:h,bitsPerComponent:8,bitsPerPixel:32,bytesPerRow:w*4,space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:CGBitmapInfo(rawValue:CGImageAlphaInfo.last.rawValue),provider:provider,decode:nil,shouldInterpolate:false,intent:.defaultIntent) else{return ""}
+            let data=NSMutableData()
+            guard let dest=CGImageDestinationCreateWithData(data,"public.png" as CFString,1,nil) else{return ""}
+            CGImageDestinationAddImage(dest,image,nil)
+            return CGImageDestinationFinalize(dest) ? (data as Data).base64EncodedString() : ""
+        } as @convention(block) ([UInt8],Int,Int)->String)
+        bind("schedule",{ (id:Int,ms:Int) in
+            DispatchQueue.main.asyncAfter(deadline:.now() + .milliseconds(ms)){
+                self.js.objectForKeyedSubscript("tick").call(withArguments:[id])
+            }
+        } as @convention(block) (Int,Int)->Void)
+        bind("outputLine",{ (line:String) in
+            if !line.isEmpty {FileHandle.standardOutput.write(Data((line+"\n").utf8))}
+            self.readRequest()
+        } as @convention(block) (String)->Void)
+        let html=try! String(contentsOf:Bundle.main.url(forResource:"Qennel",withExtension:"html")!,encoding:.utf8)
+        js.evaluateScript(try! String(contentsOf:Bundle.main.url(forResource:"headless",withExtension:"js")!,encoding:.utf8))
+        js.evaluateScript(html.components(separatedBy:"<script>")[1].components(separatedBy:"</script>")[0])
+        if CommandLine.arguments.contains("--check-png"){
+            let ok=js.evaluateScript("new ImageData(Uint8Array.of(255,0,0,255),1,1).data.startsWith('iVBOR') && new TextDecoder().decode([65])==='A'").toBool()
+            exit(ok ? 0:1)
+        }
+        readRequest()
+    }
+    func readRequest(){
+        DispatchQueue.global().async {
+            guard let line=readLine() else {exit(0)}
+            DispatchQueue.main.async { self.js.objectForKeyedSubscript("request").call(withArguments:[line]) }
+        }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {true}
     func applicationWillTerminate(_ notification:Notification){if client != 0 {MIDIClientDispose(client)}}
 }
 if CommandLine.arguments.contains("--test"){
+    func fakeBoot(_ pid:Int=2,_ product:String="OP-1 TE-BOOT",_ volume:String="TE-BOOT")->Bool{
+        BootID(vid:0x2367,pid:pid,product:product,label:volume,model:"OP-1",kind:"msdos",removable:true,external:true,writable:true).eligible
+    }
+    precondition(fakeBoot() && !fakeBoot(0x102,"OP-1 field TE-BOOT") && !fakeBoot(2,"OP-1","OP-1") && !fakeBoot(2,"OP-1") && !fakeBoot(2,"OP-1 field TE-BOOT") && !fakeBoot(33,"OP-XY"))
+    if CommandLine.arguments.contains("--backup-test"){
+        let temp=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try! FileManager.default.createDirectory(at:temp,withIntermediateDirectories:true)
+        defer{try? FileManager.default.removeItem(at:temp)}
+        setenv("QENNEL_HOME",temp.appendingPathComponent("Home").path,1)
+        let lib=Library()
+        let data=Data([1,2,3])
+        try! data.write(to:temp.appendingPathComponent("fixture.knl"))
+        let dir=lib.home.appendingPathComponent(try! lib.backupDirectory(temp))
+        precondition((try! lib.restored(dir)).count==1)
+        try! Data([4]).write(to:dir.appendingPathComponent("fixture.knl"))
+        precondition((try? lib.restored(dir))==nil)
+        print("Backup and damage detection OK")
+    }
     let rx=Receiver()
     precondition(rx.parse([248,240,0,32,118,125,65]).isEmpty)
     precondition(rx.parse([248,1,2,247,240,1,247]) == [[240,0,32,118,125,65,1,2,247]])
@@ -225,6 +317,11 @@ if CommandLine.arguments.contains("--test"){
     precondition(choosePair([], [b])==nil)
     print("SysEx and MIDI detection OK");exit(0)
 }
+if server {
+    let runner=App()
+    runner.startServer()
+    dispatchMain()
+}
 let app=NSApplication.shared
 let delegate=App()
-app.setActivationPolicy(.regular);app.delegate=delegate;app.run()
+app.setActivationPolicy(server ? .prohibited : .regular);app.delegate=delegate;app.run()

@@ -1,4 +1,4 @@
-# Qennel
+# Qennel 1.6.0 · Developer Preview
 
 Manage plugins on the original Teenage Engineering OP-1 running compatible Hundekraft firmware. Qennel runs offline on Apple Silicon Macs with macOS 13 or later. The interface is in French.
 
@@ -25,11 +25,18 @@ Choose **Démo** to explore a simulated inventory without sending MIDI. For a li
 
 ## MIDI connection troubleshooting
 
-Qennel 1.3 reads CoreMIDI endpoint, entity and device names/model, accepts common OP-1 port names, rejects OP-1 field and ambiguous port pairs, and reconnects the source after a restart. If discovery fails, the interface lists online MIDI input and output labels. If USB MIDI is detected but HELLO times out, check that the OP-1 is in normal mode with compatible Kennel firmware (not USB host or disk mode).
+Qennel reads CoreMIDI endpoint, entity and device names/model, accepts common OP-1 port names, rejects OP-1 field and ambiguous port pairs, and reconnects the source after a restart. If discovery fails, the interface lists online MIDI input and output labels. If USB MIDI is detected but HELLO times out, check that the OP-1 is in normal mode with compatible Kennel firmware (not USB host or disk mode).
+
+## Developer Mode
+
+- **Capture** saves a PNG from a compatible OP-1 display via the Kennel SHOT command.
+- **Firmware Library** monitors a selected folder and archives verified NFP 4.9.0 builds. The included profile is metadata only. The optional rebuild pipeline needs a separate trusted NFP source workspace, Python 3.14, the Blackfin toolchain and verified R246 and HK 3.4 beta 25 inputs.
+- **Flash Latest** opens a migration preview. A separate native confirmation arms a single attempt. USB bootloader identification, copying, ejection and reconnection are experimental and have not been validated on hardware. Use the read-only USB diagnostic first. Do not rename a drive to force detection. Back up your device independently.
+- **MCP** runs locally over stdio. Launch the executable inside the app bundle with `--mcp` from a trusted client. The optional **Connecter MCP** button registers the server with a local Codex CLI. Clients can read the inventory, screen and device logs. Firmware and plugin requests queue a review in the app. Neither request authorises a device write.
 
 ## Verification
 
-Run `node test.cjs` with Node.js 18+ to simulate batch removal, filtering, combined replacement/removal, cancellation and an aborted transfer. Hardware verification is still pending. Back up your OP-1 before testing.
+Run `node test.cjs` with Node.js 24 to simulate batch removal, filtering, combined replacement/removal, cancellation and an aborted transfer. Run `node capture.cjs`, `node migration.cjs` and `node interface.cjs` for additional simulated checks. `test_mcp.py` is an optional integration test requiring a separate local build fixture. Hardware verification is still pending. Back up your OP-1 before testing.
 
 ## Credits
 

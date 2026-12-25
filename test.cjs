@@ -32,10 +32,10 @@ fail=false;calls=[];await remove();assert.deepEqual(calls,[6,10,10,5]);assert.de
 // Combine a deletion with a replacement (same target is never staged twice).
 $('demo').onclick();mock=false
 const original=structuredClone(inventory)
-plugin={name:'chordmaster',path:'plugins/chordmaster.knl',bytes:new Uint8Array(128),digest:0x12345678,fileCrc:0}
+plugin=[{name:'chordmaster',path:'plugins/chordmaster.knl',bytes:new Uint8Array(128),digest:0x12345678,fileCrc:0}]
 selected.add('plugins/chordmaster.knl');selected.add('plugins/tanpura.knl');render()
 assert.equal($('send').disabled,false)
-assert.equal($('remove').textContent,'1 à supprimer + remplacer')
+assert.equal($('remove').textContent,'1 à supprimer + 1 à envoyer')
 let putPath,putSize,failEnd=false,waitKey=false,cancelKey=false
 ask=async(cmd,data)=>{
  calls.push(cmd)
@@ -63,7 +63,7 @@ assert.deepEqual(calls,[6,10,2,3,3,4,5,5]);assert(!inventory.rows.some(r=>r[1]==
 assert.equal(inventory.rows.find(r=>r[1]==='chordmaster')[7],'12345678');assert.equal(selected.size,0)
 assert.equal(plugin,null);assert.equal(sent,null);assert.equal($('note').className,'')
 // With no selection, choosing a plugin is still a regular install.
-plugin={name:'chordmaster',path:'plugins/chordmaster.knl',bytes:new Uint8Array(128),digest:0x12345678,fileCrc:0}
+plugin=[{name:'chordmaster',path:'plugins/chordmaster.knl',bytes:new Uint8Array(128),digest:0x12345678,fileCrc:0}]
 calls=[];send.onclick();while(busy)await new Promise(r=>setTimeout(r,1))
 assert.deepEqual(calls,[6,2,3,3,4,5])
 console.log('Batch delete, combined replace/delete, cancellation, transfer failure and single install: OK')
