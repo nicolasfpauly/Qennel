@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>qennel · hundekraft for the original op-1</title>
 <meta name="description" content="Manage plugins, audition presets and capture the screen of an original OP-1 running Hundekraft. Download Qennel for Apple Silicon Macs.">
-<meta property="og:image" content="https://nicolasfpauly.github.io/Qennel/presets.jpg">
+<meta property="og:image" content="https://nicolasfpauly.github.io/Qennel/presets.jpg?v=226">
 <link rel="stylesheet" href="field-guide.css">
 <style>
 *{box-sizing:border-box}
@@ -46,7 +46,7 @@ section{margin-top:6.6em}
 .feature[aria-pressed=true] span:last-child{text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1px}
 .shot{position:relative;display:block;width:100%;cursor:zoom-in;border-radius:1.25%/2.15%;overflow:hidden}
 .shot img{width:100%;display:block;height:auto}
-.lights{position:absolute;top:.55%;left:.46%;width:6.9%;height:5.55%;background:#f4f4f4;display:flex;align-items:center;justify-content:center;gap:10%}
+.lights{position:absolute;top:.55%;left:.46%;width:6.9%;height:5.55%;background:transparent;display:flex;align-items:center;justify-content:center;gap:10%}
 .lights i{border-radius:50%;width:17%;aspect-ratio:1;background:#fa6058}.lights i:nth-child(2){background:#febc2f}.lights i:last-child{background:#2bc840}
 figcaption{display:flex;justify-content:space-between;gap:1em;padding:1em 0;font-size:.94em}
 figcaption span+span{color:var(--muted);white-space:nowrap}
@@ -81,8 +81,8 @@ dialog>button:first-child{color:white;display:block;margin:0 0 12px auto}
 </div></header>
 <main>
 <div class="title"><h1>qennel</h1><p>op-1 original<br>hundekraft 3.4</p></div>
-<div class="row"><h2><a class="download" href="https://github.com/nicolasfpauly/Qennel/releases/download/v2.2.3/Qennel-2.2.3-macOS-arm64.zip">download for mac<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v16M4 9l8 8 8-8M2 22h20"/></svg></a></h2>
-<p class="meta">v2.2.3 · 5.53 mb <br>apple silicon · macos 13+</p></div>
+<div class="row"><h2><a class="download" href="https://github.com/nicolasfpauly/Qennel/releases/download/v2.2.6/Qennel-2.2.6-macOS-arm64.zip">download for mac<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v16M4 9l8 8 8-8M2 22h20"/></svg></a></h2>
+<p class="meta">v2.2.6 · 5.61 mb <br>apple silicon · macos 13+</p></div>
 <img class="hardware" src="op-1.svg" width="8283" height="3083" alt="original op-1 from the hundekraft field guide">
 <div class="grid">
 <article><h3><span class="num">1.</span><a href="#screens">screens</a></h3>
@@ -101,7 +101,7 @@ dialog>button:first-child{color:white;display:block;margin:0 0 12px auto}
 <button class="feature" aria-pressed="false"><span class="num">1.2</span><span>presets</span></button>
 <button class="feature" aria-pressed="false"><span class="num">1.3</span><span>sequencers</span></button>
 </div>
-<figure><button class="shot" aria-label="enlarge screenshot"><img id="screen" width="2418" height="1412" src="plugins.jpg" alt="clip editor in the plugin library"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span></button>
+<figure><button class="shot" aria-label="enlarge screenshot"><img id="screen" width="2560" height="1640" src="plugins.jpg?v=226" alt="clip editor in the plugin library"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span></button>
 <figcaption aria-live="polite"><span id="caption">check plugin versions, inspect a screen and open the corresponding guide.</span><span>demo mode</span></figcaption></figure>
 </section>
 <section id="start">
@@ -115,7 +115,7 @@ dialog>button:first-child{color:white;display:block;margin:0 0 12px auto}
 <aside>developer preview · this build is locally signed and has not been notarised by apple. live preset transfers and firmware flashing still need hardware testing. back up your op-1 first.</aside>
 </section>
 </main>
-<footer><a href="https://github.com/nicolasfpauly/Qennel/releases/tag/v2.2.3">release notes ↗</a><span>qennel · nicolas franck pauly</span><a href="#top">back to top ↑</a></footer>
+<footer><a href="https://github.com/nicolasfpauly/Qennel/releases/tag/v2.2.6">release notes ↗</a><span>qennel · nicolas franck pauly</span><a href="#top">back to top ↑</a></footer>
 <dialog aria-label="enlarged screenshot"><button>close ×</button></dialog>
 <script>
 const modes=[
@@ -127,7 +127,7 @@ const buttons=[...document.querySelectorAll('.feature')],screenImage=document.qu
 function select(i){
  buttons.forEach((button,n)=>button.setAttribute('aria-pressed',String(i===n)))
  const [,file,alt,caption]=modes[i]
- screenImage.src=file+'.jpg';screenImage.alt=alt
+ screenImage.src=file+'.jpg?v=226';screenImage.alt=alt
  document.querySelector('#caption').textContent=caption
 }
 buttons.forEach((button,i)=>button.onclick=()=>{select(i);history.replaceState(null,'','#'+modes[i][0])})
