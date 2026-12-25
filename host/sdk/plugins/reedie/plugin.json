@@ -1,0 +1,32 @@
+{
+  "name": "reedie",
+  "author": "nvmsocool",
+  "kind": "synth",
+  "symbol": "ENGINE_reedie",
+  "loadable": true,
+  "claims": [],
+  "sources": [
+    "rd_rate.c",
+    "rd_asm.S"
+  ],
+  "defaults": [
+    6553,
+    0,
+    16384,
+    22937
+  ],
+  "cost": {
+    "voice": 8999,
+    "start": 1202
+  },
+  "cost_stalls": {
+    "voice": [
+      11639,
+      18338
+    ],
+    "start": [
+      3370,
+      4365
+    ]
+  }
+}

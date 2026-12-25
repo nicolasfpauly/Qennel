@@ -9,12 +9,12 @@ struct Problem:LocalizedError {let text:String;init(_ t:String){text=t};var erro
 func ensure(_ b:Bool,_ s:String)throws{if !b{throw Problem(s)}}
 func json(_ o:Any)throws->Data{try JSONSerialization.data(withJSONObject:o,options:[.sortedKeys])}
 func load(_ url:URL)throws->Obj{
- guard let d=try JSONSerialization.jsonObject(with:Data(contentsOf:url)) as? Obj else{throw Problem("JSON invalide")}
+ guard let d=try JSONSerialization.jsonObject(with:Data(contentsOf:url)) as? Obj else{throw Problem("invalid json")}
  return d
 }
 func regular(_ u:URL,_ limit:Int)throws->Data{
  let v=try u.resourceValues(forKeys:[.isRegularFileKey,.isSymbolicLinkKey,.fileSizeKey])
- try ensure(v.isRegularFile==true && v.isSymbolicLink != true && (v.fileSize ?? Int.max)<=limit,"Fichier non autorisé")
+ try ensure(v.isRegularFile==true && v.isSymbolicLink != true && (v.fileSize ?? Int.max)<=limit,"file not allowed")
  return try Data(contentsOf:u)
 }
 struct Build {
@@ -29,10 +29,10 @@ struct Build {
     let digest=m["sha256"] as? String,digest.count==64,
     m["date"] is String,m["migration"] is Obj,m["workshop"] is Obj,
     m["modules"] is [String],m["hk"] is String,m["nfp"] is String
-  else{throw Problem("Manifeste final incomplet")}
+  else{throw Problem("incomplete build manifest")}
   meta=m;id=hashData(data)
   let side=try regular(folder.appendingPathComponent(name.dropLast(4)+".sha256"),1024)
-  try ensure(String(decoding:side,as:UTF8.self).trimmingCharacters(in:.whitespacesAndNewlines)==digest+"  "+name,"SHA annexe invalide")
+  try ensure(String(decoding:side,as:UTF8.self).trimmingCharacters(in:.whitespacesAndNewlines)==digest+"  "+name,"invalid sha sidecar")
   _=try image()
   if trusted {_=try plugin(false);_=try plugin(true)}
  }
@@ -44,15 +44,15 @@ struct Build {
  }
  func image()throws->Data{
   let bytes=try regular(folder.appendingPathComponent(meta["filename"] as! String),32*1024*1024)
-  try ensure(hashData(bytes)==meta["sha256"] as? String,"Empreinte de l’image incorrecte")
+  try ensure(hashData(bytes)==meta["sha256"] as? String,"incorrect firmware hash")
   return bytes
  }
  func plugin(_ rollback:Bool)throws->Data{
-  try ensure(trusted,"Profil non approuvé")
+  try ensure(trusted,"unapproved profile")
   let rules=meta["migration"] as! Obj
   let p=rollback ? rules["rollback"] as! Obj : (rules["external"] as! [Obj])[0]
   let d=try regular(folder.appendingPathComponent(p["file"] as! String),1048576)
-  try ensure(hashData(d)==p["sha256"] as? String,"KNL altéré")
+  try ensure(hashData(d)==p["sha256"] as? String,"knl checksum mismatch")
   return d
  }
  var info:Obj{var o=meta;o.removeValue(forKey:"workshop");o["id"]=id;o["trusted"]=trusted;return o}
@@ -76,7 +76,7 @@ final class Library {
   var o=event;o["time"]=ISO8601DateFormatter().string(from:Date())
   let u=home.appendingPathComponent("journal.jsonl")
   let fd=open(u.path,O_APPEND|O_CREAT|O_WRONLY|O_NOFOLLOW,0o600)
-  guard fd>=0 else{throw Problem("Journal indisponible")}
+  guard fd>=0 else{throw Problem("log unavailable")}
   let h=FileHandle(fileDescriptor:fd,closeOnDealloc:true)
   try h.write(contentsOf:json(o)+Data([10]));try h.synchronize();try h.close()
  }
@@ -105,7 +105,7 @@ final class Library {
       try fm.copyItem(at:b.folder.appendingPathComponent(name),to:temp.appendingPathComponent(name))
      }
      let copy=try Build(temp.appendingPathComponent(u.lastPathComponent))
-     try ensure(copy.id==b.id,"Manifeste modifié")
+     try ensure(copy.id==b.id,"manifest changed")
      try fm.moveItem(at:temp,to:dst)
      found[b.id]=try Build(dst.appendingPathComponent(u.lastPathComponent))
     } else{found[b.id]=b}
@@ -114,9 +114,9 @@ final class Library {
   builds=found.values.sorted{($0.meta["date"] as! String)>($1.meta["date"] as! String)}
  }
  func one(_ id:String)throws->Build{
-  guard let b=(id.isEmpty ? builds.first:builds.first{$0.id==id}) else{throw Problem("Build introuvable")}
+  guard let b=(id.isEmpty ? builds.first:builds.first{$0.id==id}) else{throw Problem("build not found")}
   let current=try Build(b.folder.appendingPathComponent(String((b.meta["filename"] as! String).dropLast(4))+".build.json"))
-  try ensure(current.id==b.id,"Manifeste modifié")
+  try ensure(current.id==b.id,"manifest changed")
   return current
  }
  func summary()->Obj{
@@ -124,8 +124,8 @@ final class Library {
   return ["builds":builds.map{$0.info},"issues":issues,"root":root.path,"state":status,"requested":(try? load(request)) ?? [:],"validated":last]
  }
  func prepare(_ id:String,_ action:String)throws->Obj{
-  let b=try one(id);try ensure(b.trusted,"Profil non approuvé")
-  let o:Obj=["id":b.id,"action":action,"armed":false,"message":"Validation dans Qennel requise"]
+  let b=try one(id);try ensure(b.trusted,"unapproved profile")
+  let o:Obj=["id":b.id,"action":action,"armed":false,"message":"confirmation required in qennel"]
   try audit(o);try json(o).write(to:request,options:.atomic);return o
  }
 }
@@ -138,7 +138,7 @@ struct BootID:Equatable {
    ["TE-BOOT","TE_BOOT","TEBOOT"].contains(label.uppercased()) &&
    names.contains("BOOT") && kind=="msdos" && removable && external && writable
  }
- var text:String{String(format:"%04x:%04x",vid,pid)+" · "+product+" · "+model+" · "+label+" · "+kind+(eligible ? " · candidat":" · bloqué")}
+ var text:String{String(format:"%04x:%04x",vid,pid)+" · "+product+" · "+model+" · "+label+" · "+kind+(eligible ? " · candidat":" · blocked")}
 }
 struct Volume {
  let id:BootID, url:URL, disk:DADisk, key:UInt64
@@ -170,32 +170,32 @@ struct Volume {
  }
  func validate()throws{
   let a=Volume.all()
-  try ensure(a.count==1 && a[0].key==key && a[0].url==url && a[0].id==id && id.eligible,"Support USB non identifié")
+  try ensure(a.count==1 && a[0].key==key && a[0].url==url && a[0].id==id && id.eligible,"unidentified usb drive")
  }
  func copyVerified(_ b:Build)throws{
-  try ensure(b.trusted,"Image non approuvée")
+  try ensure(b.trusted,"unapproved image")
   let data=try b.image()
   try validate()
   let dir=open(url.path,O_DIRECTORY|O_RDONLY|O_NOFOLLOW)
-  guard dir>=0 else{throw Problem("Volume indisponible")}
+  guard dir>=0 else{throw Problem("volume unavailable")}
   defer{close(dir)}
   var stat=statfs()
-  try ensure(fstatfs(dir,&stat)==0 && UInt64(stat.f_bavail)*UInt64(stat.f_bsize)>=UInt64(data.count),"Espace insuffisant")
+  try ensure(fstatfs(dir,&stat)==0 && UInt64(stat.f_bavail)*UInt64(stat.f_bsize)>=UInt64(data.count),"insufficient space")
   let entries=try fm.contentsOfDirectory(atPath:url.path)
-  try ensure(entries.allSatisfy{[".Trashes",".Spotlight-V100",".fseventsd",".metadata_never_index",".DS_Store"].contains($0)},"Volume non vide, copie bloquée")
+  try ensure(entries.allSatisfy{[".Trashes",".Spotlight-V100",".fseventsd",".metadata_never_index",".DS_Store"].contains($0)},"volume not empty. copy blocked.")
   try validate()
   let name="NFP490.op1"
   let fd=openat(dir,name,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW,0o600)
-  guard fd>=0 else{throw Problem("Création impossible")}
+  guard fd>=0 else{throw Problem("cannot create file")}
   let handle=FileHandle(fileDescriptor:fd,closeOnDealloc:true)
   do {
    try handle.write(contentsOf:data);try handle.synchronize();try handle.close()
    let rd=openat(dir,name,O_RDONLY|O_NOFOLLOW)
-   guard rd>=0 else{throw Problem("Relecture impossible")}
+   guard rd>=0 else{throw Problem("readback failed")}
    let file=FileHandle(fileDescriptor:rd,closeOnDealloc:true)
    _=fcntl(rd,F_NOCACHE,1)
    let check=try file.readToEnd();try file.close()
-   try ensure(check==data,"Relecture différente")
+   try ensure(check==data,"readback mismatch")
    try validate()
   }catch{
    if (try? validate()) != nil {_=unlinkat(dir,name,0)}
@@ -229,7 +229,7 @@ extension App {
   case "list","register":
    lib.scan()
    if op=="register" {
-    let b=try lib.one(id);try ensure(b.trusted,"Profil non approuvé")
+    let b=try lib.one(id);try ensure(b.trusted,"unapproved profile")
     try lib.audit(["registered":b.id]);return b.info
    }
    return lib.summary()
@@ -239,48 +239,48 @@ extension App {
   case "devices":return Volume.all().map{$0.id.text}
   default:break
   }
-  try ensure(!server,"Action réservée à la fenêtre de Qennel")
+  try ensure(!server,"available only in the qennel window")
   switch op{
   case "backupFolder","restoreFolder":
    let panel=NSOpenPanel()
    panel.canChooseFiles=false;panel.canChooseDirectories=true
-   panel.message=op=="backupFolder" ? "Choisis le dossier plugins ou content à sauvegarder en lecture seule.":"Choisis un dossier KNL-… pour vérifier et préparer la restauration."
+   panel.message=op=="backupFolder" ? "select plugins or content to back up in read-only mode.":"select a knl backup folder to verify and restore."
    if op=="restoreFolder"{panel.directoryURL=lib.home}
-   guard panel.runModal() == .OK,let folder=panel.url else{return "Annulé"}
-   if op=="backupFolder"{return "Sauvegarde vérifiée · "+(try lib.backupDirectory(folder))}
+   guard panel.runModal() == .OK,let folder=panel.url else{return "cancelled"}
+   if op=="backupFolder"{return "backup verified · "+(try lib.backupDirectory(folder))}
    return try lib.restored(folder)
   case "connectMCP":
    let codex=fm.homeDirectoryForCurrentUser.appendingPathComponent(".local/bin/codex")
    let cfg=fm.homeDirectoryForCurrentUser.appendingPathComponent(".codex/config.toml")
-   guard let exe=Bundle.main.executableURL else{throw Problem("Exécutable introuvable")}
-   try ensure(!exe.path.contains("/AppTranslocation/"),"Déplace Qennel dans Applications puis relance.")
+   guard let exe=Bundle.main.executableURL else{throw Problem("executable not found")}
+   try ensure(!exe.path.contains("/AppTranslocation/"),"move qennel to applications and reopen it.")
    if let current=try? String(contentsOf:cfg,encoding:.utf8),current.contains("[mcp_servers.qennel]"){
-    try ensure(current.contains(exe.path),"Un autre chemin Qennel existe déjà. Configuration conservée.")
-    return "Qennel est déjà enregistré."
+    try ensure(current.contains(exe.path),"another qennel path exists. settings unchanged.")
+    return "qennel already registered."
    }
    let alert=NSAlert()
-   alert.messageText="Ajouter Qennel aux serveurs MCP locaux de Codex ?"
-   alert.informativeText=exe.path+" --mcp"+String(UnicodeScalar(10))+"Accès à l’inventaire, aux captures et au journal de l’OP-1. Les écritures sur l’instrument restent manuelles."
-   alert.addButton(withTitle:"Annuler");alert.addButton(withTitle:"Connecter")
-   guard alert.runModal() == .alertSecondButtonReturn else{return "Annulé"}
+   alert.messageText="add qennel to local codex mcp servers?"
+   alert.informativeText=exe.path+" --mcp"+String(UnicodeScalar(10))+"grants access to the op-1 inventory, screenshots and logs. device writes require manual confirmation."
+   alert.addButton(withTitle:"cancel");alert.addButton(withTitle:"connect")
+   guard alert.runModal() == .alertSecondButtonReturn else{return "cancelled"}
    let proc=Process()
    proc.executableURL=codex
    proc.arguments=["mcp","add","qennel","--",exe.path,"--mcp"]
    try proc.run();proc.waitUntilExit()
-   try ensure(proc.terminationStatus==0,"Codex n’a pas pu écrire sa configuration.")
+   try ensure(proc.terminationStatus==0,"codex could not save settings.")
    let saved=try String(contentsOf:cfg,encoding:.utf8)
-   try ensure(saved.contains("[mcp_servers.qennel]") && saved.contains(exe.path),"Enregistrement non confirmé")
-   return "MCP enregistré. Relance ChatGPT et ouvre une nouvelle session Codex."
+   try ensure(saved.contains("[mcp_servers.qennel]") && saved.contains(exe.path),"registration not confirmed")
+   return "mcp registered. restart chatgpt and open a new codex session."
   case "folder","compile":
    let panel=NSOpenPanel()
    panel.canChooseFiles=false;panel.canChooseDirectories=true
-   panel.message=op=="folder" ? "Choisis le dossier de builds":"Sélectionne ton dossier source nfp1 de confiance. Les scripts Python de ce projet seront exécutés."
-   guard panel.runModal() == .OK,let folder=panel.url else{return "Annulé"}
+   panel.message=op=="folder" ? "choose builds folder":"choose a trusted nfp1 source folder. its python scripts will run locally."
+   guard panel.runModal() == .OK,let folder=panel.url else{return "cancelled"}
    if op=="folder" {
     try json(["root":folder.path]).write(to:lib.home.appendingPathComponent("settings.json"),options:.atomic)
-    return "Dossier sélectionné."
+    return "folder selected."
    }
-   try ensure(buildProcess==nil,"Compilation en cours")
+   try ensure(buildProcess==nil,"building…")
    let p=Process(),log=lib.home.appendingPathComponent("build.log")
    p.executableURL=URL(fileURLWithPath:"/opt/homebrew/bin/python3.14")
    p.arguments=[Bundle.main.path(forResource:"pipeline",ofType:"py")!,folder.path,lib.root.path]
@@ -289,68 +289,68 @@ extension App {
    p.standardOutput=file;p.standardError=file
    p.terminationHandler={task in DispatchQueue.main.async{
     self.buildProcess=nil
-    let msg=task.terminationStatus==0 ? "Compilation vérifiée." : "Échec de compilation. Consulte build.log."
+    let msg=task.terminationStatus==0 ? "build verified." : "build failed. see build.log."
     self.view.evaluateJavaScript("compiled('"+msg+"')")
    }}
-   try p.run();buildProcess=p;return "Reconstruction NFP 4.9.0 en cours…"
+   try p.run();buildProcess=p;return "building nfp 4.9.0…"
   case "reveal":NSWorkspace.shared.open(lib.home);return true
   case "clearRequest":if fm.fileExists(atPath:lib.request.path){try fm.removeItem(at:lib.request)};return true
   case "cancel":
-   try ensure(!copying,"Copie en cours")
+   try ensure(!copying,"copy in progress")
    armed=nil;try lib.record("cancelled",id);return true
   case "backup":
    let b=try lib.one(id)
-   try ensure(b.trusted,"Profil non approuvé")
-   guard let inv=req["inventory"] as? Obj,let rows=inv["rows"] as? [[String]] else{throw Problem("Inventaire indisponible")}
+   try ensure(b.trusted,"unapproved profile")
+   guard let inv=req["inventory"] as? Obj,let rows=inv["rows"] as? [[String]] else{throw Problem("inventory unavailable")}
    let folder=lib.home.appendingPathComponent("Backup-"+UUID().uuidString)
    try fm.createDirectory(at:folder,withIntermediateDirectories:false)
    func save(_ data:Data,_ name:String)throws{
     let url=folder.appendingPathComponent(name)
     try data.write(to:url,options:.atomic)
     let copy=try Data(contentsOf:url)
-    try ensure(copy==data,"Sauvegarde invalide")
+    try ensure(copy==data,"invalid backup")
    }
    try save(json(inv),"inventory.json")
    for r in rows where r.count>8 && r[3]=="plugins/transfer.knl" {
     let digest=UInt32(r[7],radix:16)
-    try ensure(r[1]=="transfer" && (digest==0x9026368d || digest==0xbd2cbd0d),"Ancienne copie non sauvegardable. Remplacement bloqué.")
+    try ensure(r[1]=="transfer" && (digest==0x9026368d || digest==0xbd2cbd0d),"cannot back up the old copy. replacement blocked.")
     let bytes=try b.plugin(digest==0xbd2cbd0d)
-    try ensure(Int(r[6])==bytes.count,"Taille de la copie différente.")
+    try ensure(Int(r[6])==bytes.count,"copy size mismatch.")
     try save(bytes,"transfer.knl")
    }
    try lib.audit(["backup":folder.lastPathComponent,"id":id,"type":"inventory + local matching KNL if present"])
    return true
   case "plugin":
    let b=try lib.one(id)
-   try ensure(req["core"] as? String==b.meta["core"] as? String && b.trusted,"Noyau non reconnu")
+   try ensure(req["core"] as? String==b.meta["core"] as? String && b.trusted,"unrecognised core")
    return [UInt8](try b.plugin(req["rollback"] as? Bool==true))
   case "validated":
    let b=try lib.one(id)
-   try ensure(b.trusted && req["core"] as? String==b.meta["core"] as? String,"Noyau non reconnu")
+   try ensure(b.trusted && req["core"] as? String==b.meta["core"] as? String,"unrecognised core")
    try json(["id":id,"date":ISO8601DateFormatter().string(from:Date())]).write(to:lib.home.appendingPathComponent("validated.json"),options:.atomic)
    try lib.audit(["validated":id]);return true
   case "checkpoint":
-   try ensure(["reconnected","verified","mismatch","plugin-staged","interrupted"].contains(req["phase"] as? String ?? ""),"Étape invalide")
+   try ensure(["reconnected","verified","mismatch","plugin-staged","interrupted"].contains(req["phase"] as? String ?? ""),"invalid phase")
    try lib.record(req["phase"] as! String,id);return true
   case "arm":
    let b=try lib.one(id)
-   try ensure(armed==nil && !copying && b.trusted && Volume.all().isEmpty,"Support TE déjà monté, session active ou build non approuvé.")
-   guard let inv=req["inventory"] as? Obj,inv["rows"] is [[String]],let plan=req["plan"] as? [Obj] else{throw Problem("Inventaire manquant")}
-   try ensure(!plan.contains{($0["block"] as? Bool)==true},"Conflit à résoudre avant le flash.")
+   try ensure(armed==nil && !copying && b.trusted && Volume.all().isEmpty,"te drive already mounted, active session or unapproved build.")
+   guard let inv=req["inventory"] as? Obj,inv["rows"] is [[String]],let plan=req["plan"] as? [Obj] else{throw Problem("missing inventory")}
+   try ensure(!plan.contains{($0["block"] as? Bool)==true},"resolve conflicts before flashing.")
    let alert=NSAlert()
-   alert.messageText="Autoriser le flash de NFP 4.9.0 sur l’OP-1 original ?"
-   alert.informativeText="HK 3.4 beta 25 · "+(b.meta["sha256"] as! String)+"\nVérifie tes sauvegardes et l’alimentation. L’inventaire seul ne sauvegarde pas la bande, les KNL ni les presets. Autorisation à usage unique, valable 3 minutes."
-   alert.addButton(withTitle:"Annuler");alert.addButton(withTitle:"Autoriser Flash Latest")
+   alert.messageText="authorise nfp 4.9.0 on your original op-1?"
+   alert.informativeText="HK 3.4 beta 25 · "+(b.meta["sha256"] as! String)+"\ncheck backups and power. inventory alone does not back up tape, plugins or presets. single use, valid for 3 minutes."
+   alert.addButton(withTitle:"cancel");alert.addButton(withTitle:"authorise flash")
    guard alert.runModal() == .alertSecondButtonReturn else{return false}
-   try ensure(Volume.all().isEmpty,"Débranche le support et recommence")
+   try ensure(Volume.all().isEmpty,"disconnect drive and retry")
    let snapshot=try json(["inventory":inv,"plan":plan,"build":id])
    let save=lib.home.appendingPathComponent("before-"+UUID().uuidString+".json")
    try snapshot.write(to:save,options:.atomic)
-   let readback=try Data(contentsOf:save);try ensure(snapshot==readback,"Sauvegarde illisible")
+   let readback=try Data(contentsOf:save);try ensure(snapshot==readback,"unreadable backup")
    try lib.record("waiting",id,save.lastPathComponent)
    armed=(id,ProcessInfo.processInfo.systemUptime+180)
    return true
-  default:throw Problem("Commande inconnue")
+  default:throw Problem("unknown command")
   }
  }
  func monitor(){
@@ -372,7 +372,7 @@ extension App {
        guard let job=Ejection(v,{ok in
         self.copying=false
         try? self.lib.record(ok ? "reconnect":"eject-failed",id)
-       }) else{throw Problem("Éjection indisponible")}
+       }) else{throw Problem("eject unavailable")}
        job.start()
       }catch{self.copying=false;try? self.lib.record("eject-failed",id,error.localizedDescription)}
      }
@@ -387,7 +387,7 @@ extension Library {
  // Only read regular plugin files at the selected level, never follow a symlink.
  func backupDirectory(_ folder:URL)throws->String{
   let urls=try fm.contentsOfDirectory(at:folder,includingPropertiesForKeys:nil,options:.skipsHiddenFiles).filter{["knl","op1p"].contains($0.pathExtension.lowercased())}
-  try ensure(!urls.isEmpty && urls.count<=256,"Choisis le dossier contenant les KNL (1 à 256 fichiers).")
+  try ensure(!urls.isEmpty && urls.count<=256,"choose a folder containing 1 to 256 plugins.")
   let dir=home.appendingPathComponent("KNL-"+UUID().uuidString)
   try fm.createDirectory(at:dir,withIntermediateDirectories:false)
   var hashes=[String:String]()
@@ -395,7 +395,7 @@ extension Library {
    let data=try regular(src,1048576),dest=dir.appendingPathComponent(src.lastPathComponent)
    try data.write(to:dest,options:.withoutOverwriting)
    let copy=try regular(dest,1048576)
-   try ensure(data==copy,"Échec de sauvegarde")
+   try ensure(data==copy,"backup failed")
    hashes[src.lastPathComponent]=hashData(copy)
   }
   try json(hashes).write(to:dir.appendingPathComponent("checksums.json"),options:.atomic)
@@ -403,13 +403,13 @@ extension Library {
   return dir.lastPathComponent
  }
  func restored(_ dir:URL)throws->[Obj]{
-  try ensure(dir.deletingLastPathComponent().resolvingSymlinksInPath().path==home.resolvingSymlinksInPath().path && dir.lastPathComponent.hasPrefix("KNL-"),"Choisis une sauvegarde KNL de Qennel.")
+  try ensure(dir.deletingLastPathComponent().resolvingSymlinksInPath().path==home.resolvingSymlinksInPath().path && dir.lastPathComponent.hasPrefix("KNL-"),"select a qennel knl backup.")
   let hashes=try load(dir.appendingPathComponent("checksums.json"))
-  try ensure(hashes.count<=256,"Index invalide.")
+  try ensure(hashes.count<=256,"invalid index.")
   return try hashes.keys.sorted().filter{$0.lowercased().hasSuffix(".knl")}.map{name in
-   try ensure(!name.contains("/") && !name.contains(":"),"Nom invalide")
+   try ensure(!name.contains("/") && !name.contains(":"),"invalid name")
    let data=try regular(dir.appendingPathComponent(name),1048576)
-   try ensure(hashData(data)==hashes[name] as? String,"Sauvegarde altérée")
+   try ensure(hashData(data)==hashes[name] as? String,"backup checksum mismatch")
    return ["name":name,"data":data.base64EncodedString()]
   }
  }

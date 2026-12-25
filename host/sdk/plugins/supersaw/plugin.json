@@ -1,0 +1,52 @@
+{
+  "name": "supersaw",
+  "kind": "synth",
+  "order": 1,
+  "symbol": "ENGINE_supersaw",
+  "loadable": true,
+  "sources": [
+    "supersaw.c"
+  ],
+  "defaults": [
+    8000,
+    0,
+    12000,
+    6000
+  ],
+  "screen": {
+    "svg": "supersaw.svg",
+    "symbol": "SCREEN_supersaw"
+  },
+  "settings": [
+    {
+      "id": "screen",
+      "hint": "Two chainsaws, one by popcorp and one by yrgr. They sound the same.",
+      "label": "SCREEN",
+      "type": "choice",
+      "default": 0,
+      "choices": [
+        {
+          "label": "ORIGINAL"
+        },
+        {
+          "label": "YRGR"
+        }
+      ],
+      "help": "The chainsaw on Supersaw's screen: the original by popcorp, or yrgr's. The sound is the same."
+    }
+  ],
+  "cost": {
+    "voice": 10496,
+    "start": 50
+  },
+  "cost_stalls": {
+    "voice": [
+      10557,
+      11051
+    ],
+    "start": [
+      82,
+      111
+    ]
+  }
+}

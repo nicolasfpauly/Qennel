@@ -12,7 +12,7 @@ window.webkit={messageHandlers:{midi:{postMessage:async body=>{
  if(typeof answer==='string')throw Error(answer)
  return answer
 }}}}
-class ImageData{constructor(pixels,w,h){this.data=png(Array.from(pixels),w,h);if(!this.data)throw Error('PNG encoding failed')}}
+class ImageData{constructor(pixels,w,h){this.data=png(Array.from(pixels),w,h);if(!this.data)throw Error('png encoding failed')}}
 const surface=document.getElementById('screen')
 surface.getContext=()=>({putImageData:image=>surface.image=image})
 surface.toDataURL=()=> 'data:image/png;base64,'+surface.image.data

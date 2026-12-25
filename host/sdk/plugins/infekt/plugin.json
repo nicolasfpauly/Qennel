@@ -1,0 +1,46 @@
+{
+  "name": "infekt",
+  "author": "J0KERPACK (InfeKt-FM1), port: hundekraft",
+  "kind": "synth",
+  "symbol": "ENGINE_infekt",
+  "sources": [
+    "infekt.c",
+    "infekt_dsp.S",
+    "infekt_screen.c"
+  ],
+  "include_dirs": [
+    "."
+  ],
+  "defaults": [
+    16384,
+    16384,
+    16384,
+    16384
+  ],
+  "own_envelope": true,
+  "loadable": true,
+  "claims": [],
+  "screen": {
+    "svg": "infekt.svg",
+    "symbol": "SCREEN_infekt"
+  },
+  "source_cflags": {
+    "infekt.c": [
+      "-O2"
+    ]
+  },
+  "cost": {
+    "voice": 19985,
+    "start": 4299
+  },
+  "cost_stalls": {
+    "voice": [
+      36472,
+      43699
+    ],
+    "start": [
+      13140,
+      13162
+    ]
+  }
+}

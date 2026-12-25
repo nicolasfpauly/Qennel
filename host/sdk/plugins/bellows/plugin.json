@@ -1,0 +1,40 @@
+{
+  "name": "bellows",
+  "author": "Nola Drift / SammiBabe666",
+  "version": "1.0.0",
+  "kind": "synth",
+  "loadable": true,
+  "symbol": "ENGINE_bellows",
+  "sources": [
+    "bellows.c",
+    "bellows_dsp.c",
+    "bl_reeds.S",
+    "bl_post.S",
+    "bellows_screen.c"
+  ],
+  "screen": {
+    "svg": "bellows.svg",
+    "symbol": "SCREEN_bellows"
+  },
+  "defaults": [
+    18022,
+    16384,
+    14746,
+    11469
+  ],
+  "claims": [],
+  "cost": {
+    "voice": 13749,
+    "start": 525
+  },
+  "cost_stalls": {
+    "voice": [
+      16390,
+      20406
+    ],
+    "start": [
+      1396,
+      1302
+    ]
+  }
+}

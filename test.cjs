@@ -16,7 +16,7 @@ $('all').onchange({target:{checked:true}})
 $('search').value='key';render()
 $('all').onchange({target:{checked:false}})
 assert.equal(selected.size,2)
-assert.equal($('summary').textContent,'2 hors filtre')
+assert.equal($('summary').textContent,'2 selected · 2 hidden by filters')
 mock=false;let staged=[],calls=[],fail=true
 scan=async()=>structuredClone(inventory)
 ask=async(cmd,data)=>{
@@ -35,7 +35,7 @@ const original=structuredClone(inventory)
 plugin=[{name:'chordmaster',path:'plugins/chordmaster.knl',bytes:new Uint8Array(128),digest:0x12345678,fileCrc:0}]
 selected.add('plugins/chordmaster.knl');selected.add('plugins/tanpura.knl');render()
 assert.equal($('send').disabled,false)
-assert.equal($('remove').textContent,'1 à supprimer + 1 à envoyer')
+assert.equal($('remove').textContent,'1 to remove + 1 to upload')
 let putPath,putSize,failEnd=false,waitKey=false,cancelKey=false
 ask=async(cmd,data)=>{
  calls.push(cmd)

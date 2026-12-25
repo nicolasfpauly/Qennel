@@ -1,0 +1,23 @@
+Hundekraft Workshop 3.4 beta 25 · reference screens
+https://hundekraft.github.io/op1-workshop/beta/manual.html
+wavetable.png https://hundekraft.github.io/op1-workshop/beta/manual/img/synth-wavetable-play.png
+taffy.png https://hundekraft.github.io/op1-workshop/beta/manual/img/synth-taffy-play.png
+pew.png https://hundekraft.github.io/op1-workshop/beta/manual/img/synth-pew-native.png
+elg.png https://hundekraft.github.io/op1-workshop/beta/manual/img/synth-elg-play.png
+yokai.png https://hundekraft.github.io/op1-workshop/beta/manual/img/yokai.png
+reactor.png https://hundekraft.github.io/op1-workshop/beta/manual/img/synth-reactor-native.png
+drumplus-t1.png https://hundekraft.github.io/op1-workshop/beta/manual/img/drumplus-t1.png
+washer.png https://hundekraft.github.io/op1-workshop/beta/manual/img/fx-washer-play.png
+snowglobe.png https://hundekraft.github.io/op1-workshop/beta/manual/img/fx-snowglobe-play.png
+reverb.png https://hundekraft.github.io/op1-workshop/beta/manual/img/fx-reverb-native.png
+trigguard.png https://hundekraft.github.io/op1-workshop/beta/manual/img/trigguard-native.png
+scale.png https://hundekraft.github.io/op1-workshop/beta/manual/img/kbarea-scale.png
+quad.png https://hundekraft.github.io/op1-workshop/beta/manual/img/lfo-q1.png
+undo.png https://hundekraft.github.io/op1-workshop/beta/manual/img/undo-popup.png
+tapeedit.png https://hundekraft.github.io/op1-workshop/beta/manual/img/tapeedit-dup.png
+samplerplus.png https://hundekraft.github.io/op1-workshop/beta/manual/img/samplerplus-t1-native.png
+file.png https://hundekraft.github.io/op1-workshop/beta/manual/img/maiko-file.png
+naming.png https://hundekraft.github.io/op1-workshop/beta/manual/img/naming.png
+monitor.png https://hundekraft.github.io/op1-workshop/beta/manual/img/sys-monitor-native.png
+settings.png https://hundekraft.github.io/op1-workshop/beta/manual/img/sys-settings-hint-native.png
+usb.png https://hundekraft.github.io/op1-workshop/beta/manual/img/sys-settings-usbout-native.png

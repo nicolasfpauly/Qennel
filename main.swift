@@ -99,19 +99,42 @@ func choosePair(_ sources: [Port], _ destinations: [Port]) -> (Port, Port)? {
 }
 func midiDiagnostic(_ sources: [Port], _ destinations: [Port]) -> String {
     func describe(_ ports: [Port]) -> String {
-        if ports.isEmpty { return "aucun" }
+        if ports.isEmpty { return "none" }
         return ports.map { $0.labels.isEmpty ? $0.title : $0.labels.joined(separator: " / ") }.joined(separator: "; ")
     }
-    return "Entrées MIDI : " + describe(sources) + "\nSorties MIDI : " + describe(destinations)
+    return "midi inputs · " + describe(sources) + "\nmidi outputs · " + describe(destinations)
 }
 let server = CommandLine.arguments.contains("--mcp")
-final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandlerWithReply,WKNavigationDelegate {
+final class HeaderDragArea:NSView {
+    override var acceptsFirstResponder:Bool {false}
+    override func mouseDown(with event:NSEvent){
+        if event.clickCount==2 {window?.performZoom(nil)}
+        else {window?.performDrag(with:event)}
+    }
+}
+final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKScriptMessageHandlerWithReply,WKNavigationDelegate {
+    let presetPlayer=PresetPlayer()
     let lib=Library()
     var armed:(String,Double)?
     var copying=false
     var buildProcess:Process?
     var win:NSWindow!
     var view:WKWebView!
+    let headerGap=HeaderDragArea(frame:.zero)
+    // Preserve AppKit controls, hover states and full-screen transitions.
+    private func alignWindowButtons() {
+        guard !win.styleMask.contains(.fullScreen) else {return}
+        let buttons:[NSWindow.ButtonType]=[.closeButton,.miniaturizeButton,.zoomButton]
+        for (index,kind) in buttons.enumerated() {
+            guard let button=win.standardWindowButton(kind),let parent=button.superview else {continue}
+            let center=parent.convert(NSPoint(x:23+23*CGFloat(index),y:win.frame.height-22),from:nil)
+            let origin=NSPoint(x:center.x-button.frame.width/2,y:center.y-button.frame.height/2)
+            if button.frame.origin != origin {button.setFrameOrigin(origin)}
+        }
+    }
+    func windowDidResize(_ notification:Notification){alignWindowButtons()}
+    func windowDidBecomeKey(_ notification:Notification){alignWindowButtons()}
+    func windowDidExitFullScreen(_ notification:Notification){alignWindowButtons()}
     var client:MIDIClientRef=0, input:MIDIPortRef=0, output:MIDIPortRef=0
     var src:MIDIEndpointRef=0,dst:MIDIEndpointRef=0
     let receiver = Receiver()
@@ -141,14 +164,14 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
                     }
                 }
             })
-            guard status==0 else { client=0; return bad("CoreMIDI : création du client impossible (\(status)).",retry:true) }
+            guard status==0 else { client=0; return bad("coremidi client unavailable (\(status)).",retry:true) }
         }
         if output==0 {
-            let status=MIDIOutputPortCreate(client,"Sortie" as CFString,&output)
-            guard status==0 else { output=0;resetMIDI();return bad("CoreMIDI : sortie indisponible (\(status)).",retry:true) }
+            let status=MIDIOutputPortCreate(client,"output" as CFString,&output)
+            guard status==0 else { output=0;resetMIDI();return bad("coremidi output unavailable (\(status)).",retry:true) }
         }
         if input==0 {
-            let status=MIDIInputPortCreateWithBlock(client,"Entrée" as CFString,&input,{ [weak self] packets,_ in
+            let status=MIDIInputPortCreateWithBlock(client,"input" as CFString,&input,{ [weak self] packets,_ in
                 guard let self=self else{return}
                 var bytes=[UInt8]()
                 packets.unsafeSequence().forEach { packet in bytes.append(contentsOf:packet.bytes()) }
@@ -156,28 +179,73 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
                     DispatchQueue.main.async {if server {self.js.objectForKeyedSubscript("receiveMIDI").call(withArguments:[message]);return};self.view.evaluateJavaScript("receiveMIDI(\(message))")}
                 }
             })
-            guard status==0 else {input=0;resetMIDI();return bad("CoreMIDI : entrée indisponible (\(status)).",retry:true)}
+            guard status==0 else {input=0;resetMIDI();return bad("coremidi input unavailable (\(status)).",retry:true)}
         }
         let a=ports(true), b=ports(false)
         // Reconnect even when endpoint references are reused after a firmware restart.
         disconnect()
         guard let (source,destination)=choosePair(a,b) else {
             let found=a.contains(where:{$0.isOriginal}) || b.contains(where:{$0.isOriginal})
-            let reason=found ? "Ports OP-1 incomplets ou ambigus. Branche un seul OP-1 original." : "Aucun OP-1 original détecté par CoreMIDI."
+            let reason=found ? "ambiguous or missing ports. connect one original op-1." : "coremidi found no original op-1."
             return bad(reason+"\n"+midiDiagnostic(a,b),retry:!found || !a.contains(where:{$0.isOriginal}) || !b.contains(where:{$0.isOriginal}))
         }
         let status=MIDIPortConnectSource(input,source.ref,nil)
-        guard status==0 else {resetMIDI();return bad("CoreMIDI : connexion de l’entrée refusée (\(status)).\n"+midiDiagnostic(a,b),retry:true)}
+        guard status==0 else {resetMIDI();return bad("coremidi input refused (\(status)).\n"+midiDiagnostic(a,b),retry:true)}
         src=source.ref;dst=destination.ref
         return ["ok":true,"message":"MIDI : "+source.title+" ↔ "+destination.title]
     }
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage,replyHandler reply:@escaping (Any?,String?)->Void){
-        guard message.frameInfo.isMainFrame else{return reply(nil,"Accès refusé")}
+        guard message.frameInfo.isMainFrame else{return reply(nil,"access denied")}
+        if message.name=="headerGap" {
+            guard let rect=message.body as? [Double],rect.count==3,
+                  rect[0]>=0,rect[1]<=view.bounds.width,rect[2]>0,rect[2]<=80
+            else {headerGap.frame = .zero;return reply(nil,nil)}
+            let left=ceil(rect[0])
+            headerGap.frame=NSRect(x:left,y:view.bounds.height-rect[2],
+                                   width:max(0,floor(rect[1])-left),height:rect[2])
+            return reply(nil,nil)
+        }
         send(message.body,reply:reply)
     }
     func send(_ body:Any,reply:@escaping (Any?,String?)->Void){
         if let req=body as? Obj,req["op"] != nil{
             do{return reply(try dev(req),nil)}catch{return reply(nil,error.localizedDescription)}
+        }
+        if !server, body as? String == "stopAudition" {
+            presetPlayer.stop()
+            return reply(true,nil)
+        }
+        if !server, let req=body as? Obj,req["audition"] != nil {
+            return presetPlayer.play(req,reply:reply)
+        }
+        if !server, let req=body as? Obj,let sounds=req["generatedSounds"] as? String {
+            guard sounds.utf8.count<3000000,
+                  (try? JSONSerialization.jsonObject(with:Data(sounds.utf8))) is [Obj] else{return reply(nil,"invalid preset library")}
+            UserDefaults.standard.set(sounds,forKey:"generatedSounds")
+            return reply(true,nil)
+        }
+        if !server, body as? String == "presetBank" {
+            guard let url=Bundle.main.url(forResource:"presets",withExtension:"json"),
+                  let text=try? String(contentsOf:url,encoding:.utf8) else{return reply(nil,"missing catalogue")}
+            return reply([text,UserDefaults.standard.stringArray(forKey:"presetStars") ?? [],UserDefaults.standard.string(forKey:"generatedSounds") ?? "[]"] as [Any],nil)
+        }
+        if !server, let req=body as? Obj,let stars=req["presetStars"] as? [String],stars.count<=10000 {
+            UserDefaults.standard.set(stars,forKey:"presetStars")
+            return reply(true,nil)
+        }
+        if !server, let req=body as? [String:String],let encoded=req["aif"],
+           let data=Data(base64Encoded:encoded),data.starts(with:"FORM".utf8),
+           data.dropFirst(8).starts(with:"AIFC".utf8) {
+            let panel=NSSavePanel()
+            panel.allowedContentTypes=[UTType(filenameExtension:"aif")!]
+            let name=(req["name"] ?? "preset").replacingOccurrences(of:"/",with:"-")
+            panel.nameFieldStringValue=name+".aif"
+            panel.beginSheetModal(for:win){ r in
+                guard r == .OK,let url=panel.url else{return reply(false,nil)}
+                do{try data.write(to:url,options:.atomic);reply(true,nil)}
+                catch{reply(nil,error.localizedDescription)}
+            }
+            return
         }
         if body as? String == "connect" {return reply(connect(),nil)}
         if !server, let payload=body as? [String:String],let png=payload["png"],let data=Data(base64Encoded:png), data.starts(with:[137,80,78,71,13,10,26,10]){
@@ -191,14 +259,14 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
             }
             return
         }
-        guard let raw=body as? [Int], (9...96).contains(raw.count),raw.starts(with:[240,0,32,118,125]),(server ? [1,7,8,15,19].contains(raw[5]) : ((1...11).contains(raw[5]) || [15,19].contains(raw[5]))),raw.last==247,raw.dropFirst().dropLast().allSatisfy({(0...127).contains($0)}),dst != 0 else{return reply(nil,"OP-1 déconnecté ou message invalide.")}
+        guard let raw=body as? [Int], (9...96).contains(raw.count),raw.starts(with:[240,0,32,118,125]),(server ? [1,7,8,15,19].contains(raw[5]) : ((1...11).contains(raw[5]) || [13,14,15,19].contains(raw[5]))),raw.last==247,raw.dropFirst().dropLast().allSatisfy({(0...127).contains($0)}),dst != 0 else{return reply(nil,"op-1 disconnected or invalid message.")}
         var list=MIDIPacketList()
         let status:OSStatus=withUnsafeMutablePointer(to:&list){ ptr in
             let start=MIDIPacketListInit(ptr)
             _ = MIDIPacketListAdd(ptr,MemoryLayout<MIDIPacketList>.size,start,0,raw.count,raw.map{UInt8($0)})
             return MIDISend(output,dst,ptr)
         }
-        reply(status==0,status==0 ? nil:"Échec de l’envoi CoreMIDI (\(status)).")
+        reply(status==0,status==0 ? nil:"coremidi send failed (\(status)).")
     }
     func webView(_ webView:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping ([URL]?)->Void){
         let p=NSOpenPanel()
@@ -207,11 +275,21 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
         p.beginSheetModal(for:win){r in completionHandler(r == .OK ? p.urls:nil)}
     }
     func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){
+        if action.navigationType == .linkActivated,let url=action.request.url {
+            let repos=["clipeditor","expression","keyvel","transfer","library","qatsi"]
+            if url.absoluteString=="https://oplug1.dev/" ||
+                url.absoluteString.hasPrefix("https://hundekraft.github.io/op1-workshop/beta/manual.html#") ||
+                repos.contains(where:{url.absoluteString=="https://github.com/nicolasfpauly/"+$0 || url.absoluteString=="https://github.com/nicolasfpauly/"+$0+"#readme"}) ||
+                url.absoluteString=="https://hk-original-guide-nfp-34.nicolasfpauly.chatgpt.site/#ref-qatsi" ||
+                url.absoluteString=="https://hk-original-guide-nfp-34.nicolasfpauly.chatgpt.site/#ref-presets-install" {
+                NSWorkspace.shared.open(url)
+            }
+        }
         decisionHandler(action.request.url?.absoluteString == "about:blank" ? .allow:.cancel)
     }
     func applicationDidFinishLaunching(_ notification:Notification){
         let menu=NSMenu()
-        for (name,items) in [("Qennel",[("Quitter Qennel","terminate:","q"),("Fermer","performClose:","w")]),("Édition",[("Couper","cut:","x"),("Copier","copy:","c"),("Coller","paste:","v"),("Tout sélectionner","selectAll:","a")])]{
+        for (name,items) in [("Qennel",[("quit qennel","terminate:","q"),("close","performClose:","w")]),("edit",[("cut","cut:","x"),("copy","copy:","c"),("paste","paste:","v"),("select all","selectAll:","a")])]{
             let sub=NSMenu(title:name)
             menu.addItem(withTitle:name,action:nil,keyEquivalent:"").submenu=sub
             for (label,action,key) in items {sub.addItem(withTitle:label,action:NSSelectorFromString(action),keyEquivalent:key)}
@@ -220,16 +298,62 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
         let cfg=WKWebViewConfiguration()
         cfg.websiteDataStore = .nonPersistent()
         cfg.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"midi")
+        // Keep the native drag target between the actual controls at every breakpoint.
+        cfg.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"headerGap")
+        cfg.userContentController.addUserScript(WKUserScript(source:"""
+        (() => {
+          const header = document.querySelector('header')
+          const nav = header.querySelector('nav')
+          const connection = header.querySelector('.connection')
+          const observer = new ResizeObserver(() => {
+            window.webkit.messageHandlers.headerGap.postMessage([
+              nav.getBoundingClientRect().right, connection.getBoundingClientRect().left,
+              header.getBoundingClientRect().bottom
+            ])
+          })
+          for (const item of [header, nav, connection]) observer.observe(item)
+        })()
+        """,injectionTime:.atDocumentEnd,forMainFrameOnly:true))
         view=WKWebView(frame:.zero,configuration:cfg)
         view.uiDelegate=self;view.navigationDelegate=self
-        win=NSWindow(contentRect:NSRect(x:0,y:0,width:940,height:710),styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
-        win.title="Qennel";win.contentView=view;win.minSize=NSSize(width:470,height:480);win.center()
+        win=NSWindow(contentRect:NSRect(x:0,y:0,width:min(1440,(NSScreen.main?.visibleFrame.width ?? 1440)),height:min(950,(NSScreen.main?.visibleFrame.height ?? 950)-32)),styleMask:[.titled,.closable,.miniaturizable,.resizable,.fullSizeContentView],backing:.buffered,defer:false)
+        win.delegate=self
+        win.title="qennel"
+        win.titleVisibility = .hidden
+        win.titlebarAppearsTransparent = true
+        win.titlebarSeparatorStyle = .none
+        win.backgroundColor = NSColor(srgbRed:243/255,green:244/255,blue:243/255,alpha:1)
+        let shell=NSView(frame:win.contentView!.bounds)
+        win.contentView=shell
+        view.frame=shell.bounds
+        view.autoresizingMask=[.width,.height]
+        shell.addSubview(view)
+        let drag=HeaderDragArea(frame:NSRect(x:0,y:shell.bounds.height-55,width:198,height:55))
+        drag.autoresizingMask=[.minYMargin,.maxXMargin]
+        shell.addSubview(drag)
+        headerGap.autoresizingMask=[.minYMargin,.maxXMargin]
+        shell.addSubview(headerGap)
+        win.minSize=NSSize(width:790,height:550);win.center()
         let html=try! String(contentsOf:Bundle.main.url(forResource:"Qennel",withExtension:"html")!,encoding:.utf8)
-        view.loadHTMLString(html,baseURL:nil)
+        var css=""
+        for (file,family,weight) in [("Inter-Regular","inter",400),("Inter-Medium","inter",500),("Inter-SemiBold","inter",600),("IBMPlexMono-Regular","plex",400)]{
+            if let url=Bundle.main.url(forResource:file,withExtension:"ttf",subdirectory:"fonts"),let data=try? Data(contentsOf:url){
+                css += "@font-face{font-family:\(family);font-weight:\(weight);src:url(data:font/ttf;base64,\(data.base64EncodedString()))}"
+            }
+        }
+        view.loadHTMLString(html.replacingOccurrences(of:"/*fonts*/",with:css),baseURL:nil)
         if server {return}
         if ["waiting","copying","ejecting"].contains(lib.status["phase"] as? String ?? "") {try? lib.record("interrupted",lib.status["id"] as? String ?? "")}
         Timer.scheduledTimer(withTimeInterval:1,repeats:true){[weak self] _ in self?.monitor()}
+        for kind in [NSWindow.ButtonType.closeButton,.miniaturizeButton,.zoomButton] {
+            guard let button=win.standardWindowButton(kind) else {continue}
+            button.postsFrameChangedNotifications=true
+            NotificationCenter.default.addObserver(forName:NSView.frameDidChangeNotification,object:button,queue:.main) { [weak self] _ in
+                DispatchQueue.main.async {self?.alignWindowButtons()}
+            }
+        }
         win.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)
+        DispatchQueue.main.async {self.win.layoutIfNeeded();self.alignWindowButtons()}
     }
     let js = JSContext()!
     func startServer(){

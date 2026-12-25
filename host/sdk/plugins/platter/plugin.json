@@ -1,0 +1,49 @@
+{
+  "name": "platter",
+  "author": "Hundekraft; turntable art by Rackes (op-forums); samples: jRhodes3d by Jeff Learman (CC BY 4.0), Wurlitzer EP200 and Pianet T by Greg Sullivan (CC BY 3.0), Stevie Clavinet set",
+  "kind": "synth",
+  "symbol": "ENGINE_platter",
+  "sources": [
+    "platter.c",
+    "../tine/tine_kern.S"
+  ],
+  "include_dirs": [
+    "."
+  ],
+  "defaults": [
+    4096,
+    14745,
+    8192,
+    9830
+  ],
+  "page2_defaults": [
+    0,
+    16384,
+    0
+  ],
+  "screen": {
+    "svg": "platter.svg",
+    "symbol": "SCREEN_platter"
+  },
+  "own_envelope": true,
+  "sum_block": true,
+  "loadable": true,
+  "claims": [],
+  "cflags": [
+    "-O2"
+  ],
+  "cost": {
+    "voice": 17020,
+    "start": 4396
+  },
+  "cost_stalls": {
+    "voice": [
+      20133,
+      27243
+    ],
+    "start": [
+      6277,
+      6436
+    ]
+  }
+}

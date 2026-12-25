@@ -4,8 +4,8 @@
 <key>CFBundleIdentifier</key><string>design.nfp.Qennel</string>
 <key>CFBundleExecutable</key><string>Qennel</string>
 <key>CFBundleIconFile</key><string>Qennel.icns</string>
-<key>CFBundleShortVersionString</key><string>1.6.0</string>
-<key>CFBundleVersion</key><string>18</string>
+<key>CFBundleShortVersionString</key><string>2.2.3</string>
+<key>CFBundleVersion</key><string>44</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>NSHighResolutionCapable</key><true/>

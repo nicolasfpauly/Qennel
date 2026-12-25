@@ -1,0 +1,32 @@
+{
+  "name": "cross",
+  "kind": "synth",
+  "loadable": true,
+  "symbol": "ENGINE_cross",
+  "sources": [
+    "cross.c",
+    "cross_dsp.c"
+  ],
+  "defaults": [
+    11450,
+    13000,
+    19115,
+    11500
+  ],
+  "page2_defaults": [
+    10923,
+    13900,
+    22400
+  ],
+  "screen": {
+    "svg": "cross.svg",
+    "symbol": "SCREEN_cross"
+  },
+  "claims": [],
+  "author": "Bomb-X",
+  "version": "0.3.6",
+  "cost": {
+    "voice": 4755,
+    "start": 751
+  }
+}

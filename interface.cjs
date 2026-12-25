@@ -7,7 +7,7 @@ window.webkit={messageHandlers:{midi:{postMessage:async req=>{assert(['list','st
 global.setInterval=()=>{}
 setupManager()
 await new Promise(r=>setImmediate(r))
-assert.match($('details').textContent,/SHA-256 vérifié/)
+assert.match($('details').textContent,/sha-256 verified/)
 assert($('latest').disabled)
 inventory={core:b.core,rows:[],off:[]}
 render()
