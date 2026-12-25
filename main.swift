@@ -4,6 +4,7 @@ import CoreMIDI
 import UniformTypeIdentifiers
 
 final class Receiver {
+    var capturing = false
     var buffer = [UInt8]()
     let lock = NSLock()
     func parse(_ bytes:[UInt8]) -> [[UInt8]] {
@@ -111,7 +112,7 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
     func disconnect() {
         if src != 0 && input != 0 { MIDIPortDisconnectSource(input,src) }
         src=0;dst=0
-        receiver.lock.lock(); receiver.buffer.removeAll(); receiver.lock.unlock()
+        receiver.lock.lock(); receiver.buffer.removeAll(); receiver.capturing=false; receiver.lock.unlock()
     }
     func resetMIDI() {
         disconnect()
@@ -145,6 +146,13 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
                 guard let self=self else{return}
                 var bytes=[UInt8]()
                 packets.unsafeSequence().forEach { packet in bytes.append(contentsOf:packet.bytes()) }
+                self.receiver.lock.lock()
+                let capturing = self.receiver.capturing
+                self.receiver.lock.unlock()
+                if capturing {
+                    let incoming = bytes
+                    DispatchQueue.main.async { self.view.evaluateJavaScript("receiveCapture(\(incoming))") }
+                }
                 for message in self.receiver.parse(bytes) {
                     DispatchQueue.main.async {self.view.evaluateJavaScript("receiveMIDI(\(message))")}
                 }
@@ -167,6 +175,39 @@ final class App:NSObject,NSApplicationDelegate,WKUIDelegate,WKScriptMessageHandl
     func userContentController(_ controller:WKUserContentController,didReceive message:WKScriptMessage,replyHandler reply:@escaping (Any?,String?)->Void){
         guard message.frameInfo.isMainFrame else{return reply(nil,"Accès refusé")}
         if message.body as? String == "connect" {return reply(connect(),nil)}
+        if let body = message.body as? [String:Any], let command = body["capture"] as? Int,
+           (0..<14000).contains(command) || command == 16382 || command == 16381 {
+            receiver.lock.lock()
+            receiver.capturing = command != 16381 && dst != 0
+            receiver.lock.unlock()
+            guard dst != 0 else { return reply(nil,"OP-1 déconnecté.") }
+            var list = MIDIPacketList()
+            let result:OSStatus = withUnsafeMutablePointer(to:&list) { ptr in
+                var packet = MIDIPacketListInit(ptr)
+                for v in [16380,command] {
+                    let bytes:[UInt8] = [0xae,UInt8(v >> 7),UInt8(v & 127)]
+                    guard let p = MIDIPacketListAdd(ptr,MemoryLayout<MIDIPacketList>.size,packet,0,3,bytes) else { return -1 }
+                    packet = p
+                }
+                return MIDISend(output,dst,ptr)
+            }
+            return reply(result == 0,result == 0 ? nil : "Envoi MIDI impossible.")
+        }
+        if let body = message.body as? [String:Any], let png = body["png"] as? String,
+           png.count < 600000, let data = Data(base64Encoded:png),
+           data.starts(with:[137,80,78,71,13,10,26,10]) {
+            let panel = NSSavePanel()
+            panel.allowedContentTypes = [.png]
+            let stamp = DateFormatter()
+            stamp.dateFormat = "yyyyMMdd-HHmmss"
+            panel.nameFieldStringValue = "OP-1-" + stamp.string(from:Date()) + ".png"
+            panel.beginSheetModal(for:win) { result in
+                guard result == .OK, let url = panel.url else { return reply(false,nil) }
+                do { try data.write(to:url,options:.atomic); reply(true,nil) }
+                catch { reply(nil,error.localizedDescription) }
+            }
+            return
+        }
         guard let raw=message.body as? [Int], (9...96).contains(raw.count),raw.starts(with:[240,0,32,118,125]),(1...11).contains(raw[5]),raw.last==247,raw.dropFirst().dropLast().allSatisfy({(0...127).contains($0)}),dst != 0 else{return reply(nil,"OP-1 déconnecté ou message invalide.")}
         var list=MIDIPacketList()
         let status:OSStatus=withUnsafeMutablePointer(to:&list){ ptr in

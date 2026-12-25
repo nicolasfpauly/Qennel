@@ -1,0 +1,21 @@
+name: Qennel screenshot beta
+on:
+  push:
+    branches: [capture-beta]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node test.cjs
+      - run: cc -O2 capture/test.c -o /tmp/check-frame && node capture/test.cjs /tmp/check-frame
+      - run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Qennel-Screenshot
+          path: build/Qennel.zip

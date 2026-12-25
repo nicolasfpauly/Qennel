@@ -1,0 +1,1 @@
+{"name":"capture","kind":"feature","symbol":"FEATURE_capture","loadable":true,"sources":["capture.c"],"claims":[],"cold":true,"author":"Nicolas Franck Pauly","version":"0.1.0"}

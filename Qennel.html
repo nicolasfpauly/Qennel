@@ -2,15 +2,15 @@
 <style>
 *{box-sizing:border-box}body{background:#e7e7e4;color:#202222;margin:0;font:15px Helvetica Neue,Arial,sans-serif}main{max-width:1000px;margin:auto;padding:3vh 4vw}header,.line,nav,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}header{border-bottom:2px solid;padding-bottom:16px}b{font-size:21px;letter-spacing:-1px}small,code,footer,label{font:12px ui-monospace,monospace;color:#494d50}button,input,select{font:inherit;padding:11px 15px;border:0;border-radius:7px;background:#fff;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover:enabled{box-shadow:0 0 0 2px #202222}button:disabled{opacity:.45;cursor:default}.primary{background:#124fce;color:white}.black{background:#212326;color:white}.danger{border:1px solid #87380f;color:#712b04;background:#fff6e9}.hero{display:flex;align-items:center;justify-content:space-between;padding:38px 0;gap:24px}h1{font-size:clamp(39px,6vw,72px);letter-spacing:-.065em;margin:0 0 12px;line-height:1}p{line-height:1.45;margin:10px 0 20px}.device{width:39%;transform:rotate(-5deg);filter:drop-shadow(0 10px 6px #0002)}#drop{background:#f6f6f3;border:1px dashed #767877;border-radius:11px;padding:19px}#drop.over{outline:3px solid #124fce}#note{padding:15px 0;line-height:1.45;white-space:pre-line}#note.err{font-weight:bold;color:#793300}progress{width:100%}nav{border-top:2px solid;padding:18px 0}h2{letter-spacing:-.05em;margin:0;font-size:26px}.grow{flex:1;min-width:135px;overflow-wrap:anywhere}.row{border-top:1px solid #b7b8b5;padding:15px 0}.row strong{display:block;font-size:18px;margin-bottom:4px}.badge{background:#d1dcf7;color:#123989;padding:6px 9px;border-radius:4px;font:12px monospace}.tile{width:38px;height:38px;display:grid;place-items:center;color:white;background:#252729;border-radius:8px;font:13px monospace}footer{border-top:1px solid;padding:18px 0;margin-top:25px}dialog{border:0;border-radius:16px;width:min(430px,94vw);padding:28px}dialog::backdrop{background:#1119}#question{white-space:pre-line;overflow-wrap:anywhere}#empty{text-align:center;padding:36px 8px;background:#ffffff61;border-radius:10px}#empty p{margin:8px auto 16px}#light{display:inline-block;width:11px;height:11px;border-radius:50%;background:#898c8c;margin-right:7px}#light.on{background:#124fce}#count{color:#124fce}button{font-weight:500}input{width:180px}[hidden]{display:none!important}@media(max-width:680px){.device{display:none}.hero{padding:25px 0}.row .grow,nav h2{flex-basis:75%}.row button{flex:auto}button,input,select{padding:11px}nav input{flex:1;min-width:110px}}
 input[type=checkbox]{width:20px;height:20px;cursor:pointer;accent-color:#124fce;padding:0;margin:0}.row.marked{background:#dce6ff;box-shadow:inset 4px 0 #124fce;padding-inline:10px}.row.marked strong{font-weight:800}#batch{position:sticky;top:0;z-index:1;background:#e7e7e4;padding:10px 0;border-top:1px solid #aaa}#question{max-height:50vh;overflow:auto}#batch label{display:flex;align-items:center;gap:9px;cursor:pointer;font:14px Helvetica Neue,Arial,sans-serif}
-</style>
-<main><header><b>Qennel<span style="color:#124fce">.</span></b><small>OP–1 OG / HUNDEKRAFT</small><small><i id=light></i><span id=mode>Hors ligne</span></small></header>
-<section class=hero><div><h1>Mes plugins</h1><p>Branche l’OP-1 en USB, allumé en mode normal.</p><div class=line><button id=connect class=primary>Connecter l’OP-1</button><button id=demo>Démo</button><button id=verify hidden>Vérifier</button></div></div>
+#review{overflow-wrap:anywhere;line-height:1.45;max-height:7em;overflow:auto}#drop{flex-wrap:wrap}#review{min-width:160px}</style>
+<main><header><b>Qennel<span style="color:#124fce">.</span></b><small>OP–1 OG / HUNDEKRAFT · 1.5.0-beta1</small><small><i id=light></i><span id=mode>Hors ligne</span></small></header>
+<section class=hero><div><h1>Mes plugins</h1><p>Branche l’OP-1 en USB, allumé en mode normal.</p><div class=line><button id=connect class=primary>Connecter l’OP-1</button><button id=screenshot disabled>Screenshot</button><button id=demo>Démo</button><button id=verify hidden>Vérifier</button></div></div>
 <svg class=device viewBox="0 0 360 144" aria-hidden=true><defs><pattern id=g width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#333"/></pattern><pattern id=k width="27" height="56" patternUnits="userSpaceOnUse"><rect x="1" y="2" width="25" height="52" rx="5" fill="white" stroke="#bbb"/></pattern><pattern id=t width="18" height="20" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="16" height="16" rx="4" fill="#fafafa" stroke="#aaa"/><circle cx="9" cy="9" r="2"/></pattern></defs>
 <rect width="360" height="143" rx="11" fill="#c0c1c1"/><rect width="360" height="139" rx="11" fill="#f6f6f4"/><rect x="10" y="9" width="40" height="39" fill="url(#g)"/><rect x="60" y="8" width="91" height="42" rx="3" fill="#151619"/><text x="105" y="36" text-anchor="middle" font-family="monospace" font-size="22" fill="#fff">.knl</text><g stroke="#0002" stroke-width="3"><circle cx="181" cy="29" r="16" fill="#007ad9"/><circle cx="230" cy="29" r="16" fill="#31ba83"/><circle cx="279" cy="29" r="16" fill="white"/><circle cx="328" cy="29" r="16" fill="#ff622f"/></g><rect x="9" y="60" width="342" height="19" fill="url(#t)"/><g transform="translate(18 80)"><rect width="324" height="56" fill="url(#k)"/><path stroke="#303130" stroke-width="17" d="M27 1v29M54 1v29M108 1v29M135 1v29M162 1v29M216 1v29M243 1v29M297 1v29"/></g></svg></section>
-<div id=drop class=line><input id=file type=file accept=".knl" hidden><button id=pick class=black>＋ Choisir un .knl</button><div class=grow id=review>ou glisse ton fichier ici</div><button id=discard hidden>Retirer le fichier</button><button id=send class=primary disabled>Installer</button></div>
+<div id=drop class=line><input id=file type=file multiple accept=".knl" hidden><button id=pick class=black>＋ Choisir des .knl</button><div class=grow id=review>ou glisse tes fichiers ici</div><button id=discard hidden>Vider</button><button id=send class=primary disabled>Installer</button></div>
 <div id=note role=status>CoreMIDI · Connecte un seul OP-1 ou explore la démo.</div><progress hidden id=progress max=100></progress>
 <nav><h2 class=grow>Inventaire <span id=count></span></h2><input id=search type=search placeholder="Rechercher…" aria-label="Rechercher"><select id=filter aria-label="Filtrer"><option>Tous</option><option>Supprimables</option><option>Désactivés</option><option>Intégrés</option></select></nav>
-<div id=batch class=line hidden><label class=grow><input type=checkbox id=all>Tout cocher à l’écran</label><small id=summary aria-live=polite></small><button id=clear>Désélectionner</button><button id=remove class=danger>Désinstaller</button></div><div id=rows></div><footer><span id=core>CoreMIDI / SysEx</span><span>Qennel 1.3 · Local · Sans réseau</span></footer>
+<div id=batch class=line hidden><label class=grow><input type=checkbox id=all>Tout cocher à l’écran</label><small id=summary aria-live=polite></small><button id=clear>Désélectionner</button><button id=remove class=danger>Désinstaller</button></div><div id=rows></div><footer><span id=core>CoreMIDI / SysEx</span><span>Qennel 1.5.0-beta1 · Local · Sans réseau</span></footer>
 <dialog id=modal><h2 id=title></h2><p id=question></p><form method=dialog class=line><button value=no autofocus>Annuler</button><button id=yes value=yes class=black>Confirmer</button></form></dialog></main>
 <script>
 // Kennel USB SysEx framing, as documented by Hundekraft's Workshop.
@@ -66,7 +66,7 @@ function describePlugin(filename, bytes) {
   const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const headerSize = data.getUint16(offset + 6, true);
   const kind = bytes[offset + 18];
-  requireThat(data.getUint16(offset + 4, true) === 1 && data.getUint16(offset + 16, true) === 1 &&
+  requireThat(data.getUint16(offset + 4, true) === 1 && [1,2].includes(data.getUint16(offset + 16, true)) &&
     headerSize >= 144 && offset + headerSize <= bytes.length && readWord(bytes, offset + 8) === bytes.length &&
     kind >= 1 && kind <= 3 && bytes[offset + 19] <= 31, 'Format ou version KNL incompatible.');
   const digest = readWord(bytes, offset + 12);
@@ -77,7 +77,7 @@ function describePlugin(filename, bytes) {
   const name = decoder.decode(field.subarray(0, terminator));
   const id = name === 'drum+' ? 'drumplus' : name.replaceAll(' ', '_');
   requireThat(/^[a-z0-9_-]{1,15}$/.test(id), 'Nom de plugin incompatible avec Kennel.');
-  return {name, path: 'plugins/' + id + '.knl', digest, bytes, fileCrc: crc32(bytes)};
+  return {name, api:data.getUint16(offset+16,true), path: 'plugins/' + id + '.knl', digest, bytes, fileCrc: crc32(bytes)};
 }
 function pack(bytes) {
   const out = [];
@@ -103,7 +103,7 @@ function unpack(bytes) {
   return Uint8Array.from(out);
 }
 
-let access, input, output, pending, plugin, inventory, sent;
+let access, input, output, pending, plugin=null, inventory, sent;
 let sequence = Math.floor(Math.random() * 16384);
 let busy = false;
 const bridge=body=>window.webkit.messageHandlers.midi.postMessage(body)
@@ -179,6 +179,24 @@ async function readInventory() {
 let mock=false,offline=false
 const msg=(s,e=false)=>{$('note').textContent=s;$('note').className=e?'err':''}
 const canRemove=r=>r[2]!=='builtin'&&/^(plugins|content)\/[\w-]+\.(knl|op1p)$/.test(r[3])&&r[1]!=='settings'
+// Preserve a unique installed KNL in its original directory.
+function planBatch(files,rows){
+ return files.map(p=>{
+  const path='content/'+p.name+'.knl'
+  const matches=rows.filter(r=>r[1]===p.name||r[3]===path||r[3]===p.path)
+  const r=matches[0]
+  return matches.length===1&&r[1]===p.name&&r[3]===path&&canRemove(r)&&p.path==='plugins/'+p.name+'.knl'?{...p,path}:p
+ })
+}
+
+// HK may list a second, shadowed workshop copy behind the loaded user plugin.
+function shadowCopy(p,rows){
+ const pair=rows.filter(r=>r[1]===p.name||r[3]===p.path)
+ if(pair.length!==2||p.path!=='plugins/'+p.name+'.knl')return null
+ const active=pair.find(r=>r[3]===p.path&&r[1]===p.name&&canRemove(r)&&r[8]==='loaded')
+ return active&&pair.find(r=>r[0]===active[0]&&r[1]===p.name&&canRemove(r)&&
+   r[3]==='content/'+p.name+'.knl'&&r[8]==='off'&&r[10]?.trim()==='shadowed by earlier provider')
+}
 const validName=n=>/^[A-Za-z0-9 ._:-]+$/.test(n)&&n!=='settings'
 const size=n=>Math.ceil(n/1024)+' Ko'
 function node(tag,s,c=''){let el=document.createElement(tag);el.textContent=s;el.className=c;return el}
@@ -192,6 +210,7 @@ $('remove').onclick=()=>{
 }
 function render(){
  const locked=busy||!!sent
+ $('screenshot').disabled=locked||mock||offline||!inventory
  $('mode').textContent=mock?'Démo · simulation':inventory&&!offline?'Connecté':'Hors ligne'
  $('light').className=inventory&&!offline?'on':''
  connect.textContent=inventory&&!mock?'Actualiser':'Connecter l’OP-1'
@@ -199,10 +218,12 @@ function render(){
  $('discard').hidden=!plugin
  $('demo').textContent=mock?'Quitter la démo':'Démo'
  verify.hidden=!sent;verify.disabled=busy
- let same=inventory?.rows.find(r=>r[3]===plugin?.path)
- review.textContent=plugin?plugin.path+' · '+size(plugin.bytes.length)+' · CRC '+plugin.digest.toString(16):'ou glisse ton fichier ici'
+ const batch=planBatch(plugin||[],inventory?.rows||[]),total=batch.reduce((n,p)=>n+p.bytes.length,0)
+ const replacements=batch.filter(p=>inventory?.rows.some(r=>r[3]===p.path)).length
+ const label=replacements===batch.length&&batch.length?'Remplacer':replacements?'Appliquer':'Installer'
+ review.textContent=plugin?batch.map(p=>p.name+' · API '+p.api).join('  /  ')+'  ·  '+size(total):'ou glisse tes fichiers ici'
  send.disabled=locked||!inventory||!plugin||offline
- send.textContent=same?'Remplacer':'Installer'
+ send.textContent=label+(batch.length>1?' ('+batch.length+')':'')
  $('core').textContent=inventory?'Core CRC / '+inventory.core:'CoreMIDI / SysEx'
  const box=$('rows'),q=$('search').value.trim().toLowerCase(),f=$('filter').selectedIndex
  box.replaceChildren();let count=0
@@ -237,8 +258,8 @@ function render(){
  $('all').indeterminate=!!v&&v<visible.length
  $('remove').disabled=$('clear').disabled=locked||offline||!n
  $('clear').hidden=!n
- const deleting=n-(plugin&&selected.has(plugin.path)?1:0)
- const combined=deleting>0?(deleting+' à supprimer + '+(same?'remplacer':'installer')):(same?'Remplacer':'Installer')
+ const deleting=[...selected].filter(p=>!batch.some(x=>x.path===p)).length
+ const combined=deleting?deleting+' à supprimer + '+batch.length+' à envoyer':send.textContent
  if(plugin&&n)send.textContent=combined
  $('remove').textContent=plugin?combined:'Désinstaller ('+n+')'
  $('remove').className=plugin?'primary':'danger'
@@ -247,6 +268,84 @@ function render(){
  $('count').textContent=inventory?count+' / '+inventory.rows.length:''
  if(!count){let d=node('div','');d.id='empty';d.append(node('strong',inventory?'Aucun résultat':'Aucun OP-1 connecté'),node('p',inventory?'Vérifie les filtres ou actualise la liste.':'Connecte ton OP-1 pour afficher ses plugins ou essaie la démo.'));box.append(d)}
 }
+// A request is followed by one fixed-size reply. A retry asks for the same block.
+let captureWait=null,capStatus=0,capHi=-1,capWords=[]
+function receiveCapture(bytes){
+ if(!captureWait)return
+ for(const b of bytes){
+  if(b>=248)continue
+  if(b>=128){capStatus=b;capHi=-1;continue}
+  if(capStatus!==175)continue
+  if(capHi<0){capHi=b;continue}
+  const v=capHi*128+b;capHi=-1
+  if(v===16383){capWords=[v];continue}
+  if(!capWords.length)continue
+  capWords.push(v)
+  if(capWords.length===15){
+   const a=capWords;capWords=[]
+   let c=a[1]+31
+   for(let j=2;j<14;j++)c=(33*c+a[j])&16383
+   if(c%16383===a[14] && captureWait && a[1]===captureWait.n)captureWait.resolve(a.slice(2,14))
+  }
+ }
+}
+async function capBlock(n){
+ for(let attempt=0;attempt<(n?5:14);attempt++){
+  if(offline)throw Error('OP-1 déconnecté.')
+  let t
+  try{
+   const row=await new Promise((resolve,reject)=>{
+    captureWait={n,resolve};t=setTimeout(()=>resolve(null),200)
+    bridge({capture:n}).catch(reject)
+   })
+   if(row)return row
+  }finally{clearTimeout(t);captureWait=null}
+ }
+ throw Error(n?'Capture interrompue. Réessaie sans autre trafic MIDI.':'Pas de réponse. Vérifie capture.knl et ouvre un écran standard.')
+}
+function addPixels(data,w,count,a){
+ const h=w/2
+ for(let i=0;i<a.length;i++){
+  let code=a[i]
+  if(!code)break
+  let p=0,run=1
+  if(code<=1024)run=code
+  else{
+   if(code<8192||code>8447||i===11||a[i+1]>255)throw Error('Bloc RGB565 invalide.')
+   p=((code-8192)<<8)|a[++i]
+  }
+  if(count+run>w*h)throw Error('Image trop longue.')
+  while(run--){
+   let j=((count%h)*w+Math.floor(count/h))*4
+   data[j]=Math.round((p>>11)*255/31);data[j+1]=Math.round(((p>>5)&63)*255/63)
+   data[j+2]=Math.round((p&31)*255/31);data[j+3]=255;count++
+  }
+ }
+ return count
+}
+$('screenshot').onclick=()=>run(async()=>{
+ if(mock||offline||!inventory||sent)return
+ if(!inventory.rows.some(r=>r[1]==='capture'&&!inventory.off?.includes(r[1])))throw Error('Installe et active capture.knl, puis actualise.')
+ msg('Capture de l’écran…');progress.value=0;progress.hidden=false
+ capWords=[];capHi=-1;capStatus=0
+ let cv
+ try{
+  await bridge({capture:16382})
+  const [w,version]=await capBlock(0)
+  if(![320,376,400].includes(w)||version!==339)throw Error('Version de capture incompatible.')
+  cv=document.createElement('canvas');cv.width=w;cv.height=w/2
+  const ctx=cv.getContext('2d'),im=ctx.createImageData(w,w/2)
+  for(let n=1,count=0;count<w*w/2;n++){
+   const next=addPixels(im.data,w,count,await capBlock(n))
+   if(next===count||n>=14000)throw Error('Capture incomplète.')
+   count=next;progress.value=200*count/(w*w)
+  }
+  ctx.putImageData(im,0,0)
+ }finally{await bridge({capture:16381}).catch(()=>{})}
+ const saved=await bridge({png:cv.toDataURL('image/png').split(',')[1]})
+ msg(saved?'Capture enregistrée · '+cv.width+' × '+cv.height:'Enregistrement annulé.')
+})
+
 async function run(fn){
  if(busy)return
  busy=true;render()
@@ -287,11 +386,28 @@ $('demo').onclick=()=>{
 $('search').oninput=$('filter').onchange=render
 $('pick').onclick=()=>fileInput.click()
 $('discard').onclick=()=>{if(!busy&&!sent){plugin=null;render()}}
-function choose(f){if(!f||sent)return;run(async()=>{plugin=null;requireThat(f.size<=1048576,'Fichier trop volumineux.');plugin=describePlugin(f.name,new Uint8Array(await f.arrayBuffer()));msg('Fichier validé. '+(inventory?'Vérifie la destination.':'Connecte ton OP-1.'))})}
-fileInput.onchange=()=>{choose(fileInput.files[0]);fileInput.value=''}
+function choose(files){
+ if(!files.length||sent||busy)return
+ return run(async()=>{
+   plugin=null
+   requireThat(files.length<=128,'128 fichiers maximum.')
+   const list=[],paths=new Set(),names=new Set()
+   for(const f of files){
+     try{
+       requireThat(f.size<=1048576,'Fichier trop volumineux.')
+       const item=describePlugin(f.name,new Uint8Array(await f.arrayBuffer()))
+       requireThat(!paths.has(item.path)&&!names.has(item.name),'Doublon '+item.name+' dans la sélection.')
+       list.push(item);paths.add(item.path);names.add(item.name)
+     }catch(e){throw Error(f.name+' · '+e.message)}
+   }
+   plugin=list
+   msg(list.length+' fichier(s) validé(s). '+(inventory?'Vérifie la sélection.':'Connecte ton OP-1.')+(paths.size&&list.some(p=>p.api===2)?' API 2 requise sur l’OP-1.':''))
+ })
+}
+fileInput.onchange=()=>{const files=Array.from(fileInput.files);fileInput.value='';return choose(files)}
 window.ondragover=e=>{e.preventDefault();$('drop').classList.add('over')}
 window.ondragleave=()=>$('drop').classList.remove('over')
-window.ondrop=e=>{e.preventDefault();window.ondragleave();choose(e.dataTransfer.files[0])}
+window.ondrop=e=>{e.preventDefault();window.ondragleave();return choose(Array.from(e.dataTransfer.files))}
 function confirmAction(title,body){
  $('title').textContent=(mock?'Démo · ':'')+title;$('question').textContent=body
  let d=$('modal');d.returnValue='no';d.showModal();return new Promise(resolve=>d.onclose=()=>resolve(d.returnValue==='yes'))
@@ -301,26 +417,43 @@ function action(type,r,label,targets=[r]){run(async()=>{
  const put=type==='put',del=type==='del',toggle=type==='toggle'
  requireThat(inventory&&!offline&&!sent,'Connecte ton OP-1.')
  requireThat(!put||plugin,'Choisis un fichier .knl.')
- const name=put?plugin.name:r[1],path=put?plugin.path:r[3],off=inventory.off?.includes(name)
+ const batch=put?planBatch(plugin,inventory.rows):[],first=batch[0],total=batch.reduce((n,p)=>n+p.bytes.length,0)
+ const name=put?first.name:r[1],path=put?first.path:r[3],off=inventory.off?.includes(name)
  const requested=(put||del)?targets:[],unique=new Set(requested.map(x=>x[3]))
  requireThat(unique.size===requested.length&&requested.every(x=>inventory.rows.includes(x)&&canRemove(x)),'Sélection invalide.')
  // Kennel rejects DELETE and BEGIN for the same destination. A PUT replaces it directly.
- const paths=[...unique].filter(p=>!put||p!==path),many=paths.length>1
+ const paths=[...unique].filter(p=>!batch.some(item=>item.path===p)),many=paths.length>1
  const replacing=put&&inventory.rows.some(x=>x[3]===path)
- if(put)requireThat(!inventory.rows.some(x=>(x[1]===name&&x[3]!==path&&!paths.includes(x[3]))||(x[3]===path&&!canRemove(x))),'Nom déjà utilisé ou protégé. Sélectionne l’ancien fichier s’il est supprimable.')
+ const kept=[]
+ for(const item of batch){
+   const shadow=shadowCopy(item,inventory.rows)
+   const conflict=inventory.rows.find(x=>x!==shadow&&(
+     (x[1]===item.name&&x[3]!==item.path&&!paths.includes(x[3]))||
+     (x[3]===item.path&&(!canRemove(x)||x[1]!==item.name))))
+   requireThat(!conflict,item.name+' · Conflit avec '+(conflict?.[3]||'un module intégré')+'.')
+   if(shadow&&!paths.includes(shadow[3]))kept.push(shadow[3])
+ }
  if(del)requireThat(canRemove(r),'Fichier protégé.')
- requireThat(paths.length+(put?1:0)<=128,'128 fichiers maximum par opération.')
+ requireThat(paths.length+batch.length<=128,'128 fichiers maximum par opération.')
  const next=toggle?(off?inventory.off.filter(n=>n!==name):inventory.off.concat(name)):null
  const warning=toggle?'Ce réglage est enregistré immédiatement, même si tu annules le redémarrage avec T2.':del?'Le fichier sera effacé après T1. Garde une copie du .knl pour le réinstaller.':(replacing?'La version en place sera écrasée. ':'')+'Installe uniquement des plugins de confiance.'+(off?' Ce plugin restera désactivé.':'')
- if(put&&paths.length){
- if(!await confirmAction('Appliquer les changements ?', 'Supprimer ('+paths.length+') :\n'+paths.join('\n')+'\n\n'+(replacing?'Remplacer : ':'Installer : ')+path+'\n\nUne seule confirmation T1 et un seul redémarrage. T2 annule tout. Garde une copie des fichiers supprimés. '+warning))return
+ if(put){
+   const lines=batch.map(p=>(inventory.rows.some(x=>x[3]===p.path)?'Remplacer':'Installer')+' · '+p.path+'   API '+p.api+(inventory.off?.includes(p.name)?' (désactivé)':''))
+   if(kept.length)lines.push('','Copies inactives conservées',...kept)
+   if(paths.length)lines.push('','Supprimer ('+paths.length+')',...paths)
+   lines.push('','T1 confirme le lot et redémarre une fois. T2 annule le lot.','Garde une copie des fichiers remplacés ou supprimés.')
+   if(!await confirmAction('Envoyer '+batch.length+' plugin'+(batch.length>1?'s':'')+' ?',lines.join('\n')))return
  }else if(many){
  if(!await confirmAction('Désinstaller '+paths.length+' plugins ?',paths.join('\n')+'\n\nTous ces fichiers seront supprimés après une seule confirmation T1. Garde une copie pour les réinstaller.'))return
  }else if(!await confirmAction((put?(replacing?'Remplacer':'Installer'):label)+' '+name+' ?', (path||'Intégré')+'\n\n'+warning))return
  if(mock){
  if(toggle)inventory.off=next
- else{inventory.rows=inventory.rows.filter(x=>!paths.includes(x[3])&&(!put||x[3]!==path));if(put)inventory.rows.unshift(['knl',name,'file',path,'','',plugin.bytes.length,plugin.digest.toString(16),'loaded']);selected.clear();if(put)plugin=null}
- msg('Démo · '+(many?paths.length+' plugins':name)+' · modification simulée.');return
+ else{
+ inventory.rows=inventory.rows.filter(x=>!paths.includes(x[3])&&!batch.some(p=>x[3]===p.path))
+ for(const p of batch)inventory.rows.unshift(['knl',p.name,'file',p.path,'','',p.bytes.length,p.digest.toString(16),'loaded'])
+ selected.clear();if(put)plugin=null
+ }
+ msg('Démo · '+(put?batch.length+' plugin(s)':many?paths.length+' plugins':name)+' · modification simulée.');return
  }
  msg('Contrôle de l’inventaire…')
  const before=inventory;inventory=await scan()
@@ -336,8 +469,9 @@ function action(type,r,label,targets=[r]){run(async()=>{
  expectOK(await ask(10,[...encoder.encode(target),0],1),'Suppression de '+target)
  }
  }
- if(put){
- progress.hidden=false;progress.value=0;msg('Envoi de '+name+'…')
+ let sentBytes=0
+ for(const [index,plugin] of batch.entries()){
+ progress.hidden=false;msg('Envoi '+(index+1)+' / '+batch.length+' · '+plugin.name+'…')
     expectOK(await ask(command.begin, [...word(plugin.bytes.length), ...word(plugin.fileCrc), ...encoder.encode(plugin.path), 0], 1),
       'Ouverture du fichier');
     for (let offset = 0; offset < plugin.bytes.length;) {
@@ -346,11 +480,12 @@ function action(type,r,label,targets=[r]){run(async()=>{
       requireThat((ack.code === 0 || ack.code === 5) && readWord(ack.data) === offset + chunk.length,
         'Confirmation MIDI incohérente. Le transfert est interrompu.');
       offset += chunk.length;
-      progress.value = offset / plugin.bytes.length * 100;
+      progress.value = (sentBytes+offset) / total * 100;
     }
     expectOK(await ask(command.end, empty, 1), 'Vérification du fichier reçu');
+ sentBytes+=plugin.bytes.length
  }}
- staging=false;sent={type,path,paths,name:del&&many?paths.length+' plugins':name,next,core:before.core,bytes:put?plugin.bytes.length:0,digest:put?plugin.digest:0}
+ staging=false;sent={type,path,paths,name:del&&many?paths.length+' plugins':name,next,core:before.core,batch:batch.map(p=>({name:p.name,path:p.path,bytes:p.bytes.length,digest:p.digest}))}
  progress.hidden=true;render()
  let asked=false
  for(;;){
@@ -373,13 +508,18 @@ function action(type,r,label,targets=[r]){run(async()=>{
 async function check(manual=false){
  const inv=await scan(),s=sent,found=inv.rows.find(r=>r[3]===s.path)
  const remaining=s.paths.filter(p=>inv.rows.some(row=>row[3]===p))
- const ok=inv.core===s.core&&(s.type==='del'?!remaining.length:s.type==='toggle'?inv.off?.join(',')===s.next.join(','):!remaining.length&&found&&+found[6]===s.bytes&&parseInt(found[7],16)===s.digest&&(found[8]==='loaded'||inv.off?.includes(s.name)))
+ const failed=s.batch.filter(p=>{
+   const row=inv.rows.find(x=>x[3]===p.path)
+   return !row||+row[6]!==p.bytes||parseInt(row[7],16)!==p.digest||!(row[8]==='loaded'||inv.off?.includes(p.name))
+ })
+ const ok=inv.core===s.core&&(s.type==='del'?!remaining.length:s.type==='toggle'?inv.off?.join(',')===s.next.join(','):!remaining.length&&!failed.length)
  if(!ok&&!manual)return false
  inventory=inv;sent=null
  if(ok){selected.clear();if(s.type==='put')plugin=null}
- if(s.type==='put'&&s.paths.length){
- msg(ok?s.paths.length+' supprimé(s) + '+s.name+' installé · vérifiés.':'Modifications non confirmées. '+(remaining.length?'Fichiers encore présents : '+remaining.join(', ')+'. ':'')+'Vérifie l’inventaire et l’écran de l’OP-1.',!ok)
- return true
+ if(s.type==='put'){
+   msg(ok?'Lot vérifié · '+s.batch.map(p=>p.name).join(', ')+(s.paths.length?' · suppressions vérifiées : '+s.paths.length:''):
+   'Lot non confirmé. '+(failed.length?'À vérifier : '+failed.map(p=>p.name).join(', ')+'. ':'')+(remaining.length?'Encore présents : '+remaining.join(', '):'')+(inv.core!==s.core?'Firmware différent.':''),!ok)
+   return true
  }
  if(s.type==='del'&&s.paths.length>1){
  msg(ok?s.name+' désinstallés et vérifiés.':remaining.length?'Fichiers encore présents : '+remaining.join(', '):'Firmware différent. Vérifie la liste.',!ok)

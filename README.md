@@ -2,6 +2,10 @@
 
 Manage plugins on the original Teenage Engineering OP-1 running compatible Hundekraft firmware. Qennel runs offline on Apple Silicon Macs with macOS 13 or later. The interface is in French.
 
+## Screenshot beta
+
+Capture a still PNG from an OP-1 running the optional [capture plugin](capture/README.md). Use normal USB mode and keep MIDI channels 15 and 16 free. Hardware verification is pending.
+
 ## Build and run
 
 Install Apple's Command Line Tools, then run these commands from the repository root.
