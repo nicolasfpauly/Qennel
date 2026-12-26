@@ -1,109 +1,282 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>knl guide · qennel</title>
-<meta name="description" content="A hands-on guide to Hundekraft plugins for the original OP-1. Explore controls, check compatibility and download KNL files.">
+<title>knl field guide · qennel</title>
+<meta name="description" content="An illustrated field guide to 16 Hundekraft plugins for the original OP-1, with key combinations, screen previews and downloads.">
 <link rel="stylesheet" href="../field-guide.css">
-<style>
-*{box-sizing:border-box}
-:root{--bg:#e0e1e2;--fg:#252627;--muted:#505254;--line:#b5b6b7;--blue:#124abe;scroll-padding-top:85px}
-body{background:var(--bg);color:var(--fg);margin:0;font:clamp(18px,1.48vw,23px)/1.32 te,Arial,sans-serif;letter-spacing:-.008em}
-main,.bar,footer{width:min(90%,1390px);margin:auto}
-button,a{color:inherit;text-decoration:none;cursor:pointer}
-button,input{font:inherit;color:inherit;letter-spacing:inherit;background:none;padding:0;border:0}
-a:hover,button:hover,.current{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
-:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
-h1,h2,h3,p,figure{margin:0;font-weight:400}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar,.brand,.spread,.links,.filters,.arrows,footer,.heading,.label{display:flex;align-items:center}
-.bar{height:68px;gap:1.6em;font-size:18px}
-.brand{margin-right:auto;gap:10px;font-weight:500}
-svg{display:block;fill:none;stroke:currentColor;stroke-width:1.25}
-.brand svg{width:37px}
-.spread,footer,.heading{justify-content:space-between;gap:1em}
-.heading{padding:clamp(32px,4vw,70px) 0}
-h1,h2{font-size:clamp(56px,6.6vw,101px);letter-spacing:-.055em;line-height:1.06}
-h2{font-size:clamp(44px,4.4vw,70px)}
-.heading p{text-align:right}
-.label,.heading p,.muted,footer,.filters,.row,.note{color:var(--muted);font-size:.9em}
-.label{gap:.6em}
-.dots{display:inline-flex;gap:6px;margin-left:10px}
-i{width:.7em;height:.7em;background:var(--blue);border-radius:100%;display:inline-block}
-i+i{background:#fff}i+i+i{background:#008063}i+i+i+i{background:#d94b22}
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:6%;border-top:1px solid var(--line);padding-top:1.6em;align-items:start}
-.visual{aspect-ratio:2;display:grid;place-items:center;width:100%;position:relative}
-.visual img{display:block;width:100%;border-radius:2%/4%}
-.visual button{cursor:zoom-in;width:100%}
-.visual .instrument{border-radius:0}
-figcaption{margin-top:.8em}
-.arrows{gap:.8em}
-.arrows button{width:36px;height:36px;display:grid;place-items:center}
-.arrows svg{width:26px}
-#name{margin:.24em 0 .3em}
-#desc{max-width:35em;min-height:2.64em}
-.links{gap:1.4em;flex-wrap:wrap;margin-top:1.3em}
-.links a:first-child{color:var(--blue)}
-#instructions{margin-top:1.35em}
-.step{display:grid;grid-template-columns:1.8em 1fr;gap:.45em;padding:.53em 0;border-top:1px solid var(--line);font-size:.92em}
-.note{margin-top:.9em}
-section+section{margin-top:clamp(58px,6vw,100px)}
-sup{font-size:.36em;letter-spacing:0;color:var(--muted);vertical-align:top;display:inline-block;margin:.35em 0 0 .45em}
-.filters{gap:1.3em;flex-wrap:wrap;margin:1.6em 0 1.1em}
-.filters button{padding:.22em 0}
-.filters [aria-pressed=true]{color:var(--fg);border-bottom:2px solid}
-input{border-bottom:1px solid var(--muted);max-width:12em;padding:.4em 0;border-radius:0}
-input::placeholder{color:var(--muted)}
-.row{display:grid;align-items:center;gap:1em;grid-template-columns:2em 1.35fr 2.6fr 1fr 1.3fr 1.4em;border-top:1px solid var(--line);padding:.8em 0}
-.row strong{color:var(--fg);font-weight:500;font-size:1.1em}
-.row:hover,.row:hover strong,.row[aria-current=true] strong{color:var(--blue);text-decoration:none}
-.row:hover strong,.row[aria-current=true] strong{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
-.row svg{width:1.25em}
-#rows{border-bottom:1px solid var(--line)}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:3%;margin:1.8em 0}
-.steps p{border-top:1px solid var(--line);padding-top:.7em;font-size:.93em}
-.steps span{display:block;margin-bottom:.55em;color:var(--muted)}
-#install a,.note a{color:var(--blue)}
-footer{margin-top:5em;padding:1.2em 0 3em;border-top:1px solid var(--line)}
-dialog{background:none;border:0;padding:0;width:min(94vw,150vh);color:white}
-dialog::backdrop{background:#111214ed}
-dialog button,dialog img{width:100%;cursor:zoom-out;text-align:right;display:block}
-dialog img{margin-top:1em}
-@media(max-width:850px){.hero{grid-template-columns:1fr;gap:1em}.steps{grid-template-columns:1fr 1fr;gap:1.4em}.row{grid-template-columns:1.4em 1.5fr 2fr 1.3fr 1.2em}.version{display:none}#desc{min-height:0}.hero figure{max-width:620px;margin:auto;width:100%}.heading p{font-size:.8em}}
-@media(max-width:620px){body{font-size:17px}.bar{height:56px;gap:1em;font-size:16px}.brand{gap:6px}.brand svg{width:30px}.bar a:last-child{display:none}h1{font-size:13vw}.heading{padding:1.7em 0}.heading p{font-size:3.4vw}.hero{padding-top:1em;gap:.9em}.dots{display:none}.filters{gap:.6em 1em}.row{grid-template-columns:1.5em 1fr auto 1.1em;gap:.15em .6em}.row .use{grid-row:2;grid-column:2/5}.row strong{font-size:1.18em}.row svg{grid-column:4;grid-row:1}.row .compat{font-size:.9em}.links{gap:1em;font-size:.96em}input{max-width:35%;font-size:16px}h2{font-size:11vw}.steps{gap:1em}.steps p{font-size:.92em}footer{font-size:.82em}.label{font-size:.86em}}
-.map{position:relative;display:block;width:100%}
-.map svg{position:absolute;inset:0;width:100%;height:100%;stroke:var(--blue);stroke-width:4;fill:#124abe14}
-#toggle{padding:.4em 0;color:var(--blue)}
-.label{flex-wrap:wrap}
-@media(max-width:420px){#counter{font-size:14px}.arrows{gap:6px}}
-</style>
+<link rel="stylesheet" href="guide.css?v=field1">
+<script defer src="guide.js?v=field1"></script>
+</head>
 <body id="top">
-<header><nav class="bar"><a class="brand" href="../"><svg viewBox="0 0 40 26"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</a>
-<a href="#plugins">plugins</a><a href="#install">install</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></nav></header>
+<header><nav><a href="../" class="brand"><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</a><a href="#plugins">contents</a><a href="#install">install</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></nav></header>
 <main>
-<div class="heading"><h1>knl guide</h1><p>op-1 original<br>hundekraft</p></div>
-<section class="hero" id="viewer" aria-label="plugin guide">
-<figure><div class="visual" id="visual"></div>
-<figcaption class="spread"><span class="label" id="counter"></span><div class="arrows">
-<button aria-label="previous plugin" id="prev"><svg viewBox="0 0 26 24"><path d="M2 12h22M12 2 2 12l10 10"/></svg></button>
-<button aria-label="next plugin" id="next"><svg viewBox="0 0 26 24"><path d="M2 12h22M14 2l10 10-10 10"/></svg></button></div></figcaption></figure>
-<article aria-live="polite"><div class="spread"><div class="label" id="meta"></div><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
-<h2 id="name"></h2><p id="desc"></p><div id="instructions"></div><p id="note" class="note"></p>
-<div class="links"><a id="download"></a><a id="source">github ↗</a></div></article>
+<div class="title"><h1>knl field guide</h1><p>op-1 original<br><span>16 plugins for hundekraft</span></p></div>
+<img class="hero" width="8283" height="3083" src="../op-1.svg" alt="original op-1">
+<div class="contents" id="plugins">
+<section><h2><span>1.</span>tape</h2>
+<a href="#clipeditor"><span>1.1</span>clip editor</a>
+<a href="#library"><span>1.2</span>library</a>
+<a href="#transfer"><span>1.3</span>transfer</a>
+<a href="#tapeedit"><span>1.4</span>tape edit</a>
 </section>
-<section id="plugins">
-<div class="spread"><h2>plugins<sup id="count"></sup></h2><input type="search" id="search" placeholder="search plugins" aria-label="search plugins"></div>
-<div class="filters" aria-label="categories"></div>
-<div id="rows"></div></section>
-<section id="install"><h2>install with qennel</h2>
-<div class="steps"><p><span>01 · check</span>match the firmware shown in the guide to your original op-1. back up your plugins and sounds.</p>
+<section><h2><span>2.</span>sound</h2>
+<a href="#ploc"><span>2.1</span>ploc</a>
+<a href="#shanti"><span>2.2</span>shanti</a>
+<a href="#qatsi"><span>2.3</span>qatsi</a>
+<a href="#fxpresets"><span>2.4</span>fx presets</a>
+</section>
+<section><h2><span>3.</span>keys</h2>
+<a href="#keyvel"><span>3.1</span>keyvel</a>
+<a href="#expression"><span>3.2</span>expression</a>
+<a href="#scale"><span>3.3</span>scale</a>
+<a href="#trigguard"><span>3.4</span>trigger guard</a>
+</section>
+<section><h2><span>4.</span>system</h2>
+<a href="#gestures"><span>4.1</span>gestures</a>
+<a href="#naming"><span>4.2</span>naming</a>
+<a href="#devices"><span>4.3</span>devices</a>
+<a href="#capture"><span>4.4</span>capture</a>
+</section>
+</div>
+<section id="tape"><div class="chapter"><h2><span>1.</span>tape</h2><a href="#plugins">contents ↑</a></div>
+<article id="clipeditor">
+<figure><img src="clipeditor.png" alt="clip editor screen preview" width="640" height="320">
+<div class="chord"><svg role="img" aria-label="lift" viewBox="23 154 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>+</span><svg role="img" aria-label="scissors" viewBox="110 154 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg></div>
+<figcaption>open the clip under the playhead</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>1.1</span><span>0.1.6</span><span>hk 3.4 β25</span></div>
+<h3>clip editor</h3><p class="intro">shape a clip under the tape head, or open a file straight from library.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>stop over a clip. press lift + scissors.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>turn green to slide, white for speed and orange for level. hold shift to adjust edges and fades.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>press play to audition. shift + green saves a clip.</p></li>
+</ol>
+<p class="note">for standard hk. use the <a href="https://github.com/nicolasfpauly/hundekraft-mods/blob/main/dist/nfp/clipeditor.knl">nfp build</a> only with nfp 4.9.0.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/clipeditor.knl">download clipeditor.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/clipeditor">github ↗</a></div></div></article>
+<article id="library">
+<figure><img src="library.png" alt="library screen preview" width="640" height="320">
+<div class="chord"><svg role="img" aria-label="shift" viewBox="110 241 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>+</span><svg role="img" aria-label="tape" viewBox="110 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg></div>
+<figcaption>open the library with tape stopped</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>1.2</span><span>0.4.0</span><span>hk 3.4 β25</span></div>
+<h3>library</h3><p class="intro">keep a phrase from one track or save all four lanes between the loop points.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>stop tape. hold tape for a clip, or shift + lift for a loop. hold for 2 s to save or 3 s to rename.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>press shift + tape. turn blue for a source and green to audition.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>in loops, toggle t1–t4, press lift and drop on an empty section with tape stopped.</p></li>
+</ol>
+<p class="note">a tap under 300 ms on shift + lift can cut audio. wait for the save tick. install with the other three <a href="#install">save and rename plugins</a>.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/library.knl">download library.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/library">github ↗</a></div></div></article>
+<article id="transfer">
+<figure><img src="transfer.png" alt="transfer screen preview" width="640" height="320">
+<div class="chord"><svg class="knob" aria-label="blue encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#1249b9"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg><span>→</span><svg role="img" aria-label="play" viewBox="67 198 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg></div>
+<figcaption>choose export, then start the tp-7 before pressing play</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>1.3</span><span>1.0.3</span><span>nfp 4.9.0</span></div>
+<h3>transfer</h3><p class="intro">export four mono tracks over usb audio with the clip map at the end of the recording.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>check that the matching transfer api is already installed. turn blue towards the tp-7.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>connect usb. wait for the arrow to stop blinking and check for four inputs.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>start recording on the tp-7 before pressing play on the op-1. let the end metadata finish.</p></li>
+</ol>
+<p class="note">requires patched nfp 4.9.0 firmware. the plugin alone cannot enable transfer on standard hk.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/transfer/raw/main/dist/transfer.knl">download transfer.knl ↓</a><a href="https://github.com/nicolasfpauly/transfer">github ↗</a></div></div></article>
+<article id="tapeedit">
+<figure><img src="tapeedit.png" alt="tape edit screen preview" width="640" height="640">
+<div class="chord"><svg role="img" aria-label="tape" viewBox="110 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg></div>
+<figcaption>hold to save the current clip</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>1.4</span><span>1.9.7 β</span><span>hk 3.4 β22</span></div>
+<h3>tape edit</h3><p class="intro">the earlier combined editor and browser for beta 22.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>stop over a clip and hold tape to save.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>press shift + tape. choose a source with blue and a file with green.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>press blue to cycle between duration, size and name only.</p></li>
+</ol>
+<p class="note">legacy build. avoid installing alongside library because both use shift + tape.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/tapeedit/raw/main/tapeedit.knl">download tapeedit.knl ↓</a><a href="https://github.com/nicolasfpauly/tapeedit">github ↗</a></div></div></article>
+</section>
+<section id="sound"><div class="chapter"><h2><span>2.</span>sound</h2><a href="#plugins">contents ↑</a></div>
+<article id="ploc">
+<figure><img src="ploc.png" alt="ploc screen preview" width="640" height="320">
+<div class="chord"><svg class="knob" aria-label="blue encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#1249b9"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg><svg class="knob" aria-label="green encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#007f5e"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg><svg class="knob" aria-label="white encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#fff"/><path stroke="#252627" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg><svg class="knob" aria-label="orange encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#d84317"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg></div>
+<figcaption>flow · size · spray · ripple</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>2.1</span><span>0.7.0 rc1</span><span>hk 3.3</span></div>
+<h3>ploc</h3><p class="intro">build a playable instrument out of drops, ripples and spray.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>select ploc in the synth browser and hold a note.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>turn blue for flow, green for size, white for spray and orange for ripple.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>hold shift and turn green for height, white for quality or orange for impact.</p></li>
+</ol>
+<p class="note">the preview shows 0.6.2. the 3.3 build combines the synth and controller.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/ploc/raw/main/plugins/hundekraft-3.3/ploc.knl">download ploc.knl ↓</a><a href="https://github.com/nicolasfpauly/ploc">github ↗</a></div></div></article>
+<article id="shanti">
+<figure><svg role="img" aria-label="harmony · body · vowel · blend" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><path stroke="#1249b9" d="M28 37q126 -18 252 0t252 0"/><circle cx="22" cy="37" r="5"/><circle cx="538" cy="37" r="5"/><path stroke="#1249b9" d="M28 70q126 -20 252 0t252 0"/><circle cx="22" cy="70" r="5"/><circle cx="538" cy="70" r="5"/><path stroke="#007f5e" d="M28 103q126 -22 252 0t252 0"/><circle cx="22" cy="103" r="5"/><circle cx="538" cy="103" r="5"/><path stroke="#007f5e" d="M28 136q126 -24 252 0t252 0"/><circle cx="22" cy="136" r="5"/><circle cx="538" cy="136" r="5"/><path stroke="#252627" d="M28 169q126 -26 252 0t252 0"/><circle cx="22" cy="169" r="5"/><circle cx="538" cy="169" r="5"/><path stroke="#252627" d="M28 202q126 -28 252 0t252 0"/><circle cx="22" cy="202" r="5"/><circle cx="538" cy="202" r="5"/></svg>
+<div class="chord"><svg class="knob" aria-label="blue encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#1249b9"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg><svg class="knob" aria-label="green encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#007f5e"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg><svg class="knob" aria-label="white encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#fff"/><path stroke="#252627" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg><svg class="knob" aria-label="orange encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#d84317"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg></div>
+<figcaption>harmony · body · vowel · blend</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>2.2</span><span>0.8.0 β2</span><span>hk 3.3.2</span></div>
+<h3>shanti</h3><p class="intro">build a six-voice drone from plucked strings and vowel sounds.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>hold a chord. turn blue to bring out the harmonics.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>turn green for resonance and drift. raise orange to blend in the voice.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>sweep white slowly through a, au and m. turn orange past 95% and tilt the instrument.</p></li>
+</ol>
+<div class="links"><a href="https://github.com/nicolasfpauly/tanpura-shanti/raw/codex/initial-backup/shanti.knl">download shanti.knl ↓</a><a href="https://github.com/nicolasfpauly/tanpura-shanti">github ↗</a></div></div></article>
+<article id="qatsi">
+<figure><img src="qatsi.png" alt="qatsi screen preview" width="640" height="320">
+<div class="chord"><svg role="img" aria-label="seq" viewBox="725 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>→</span><svg class="knob" aria-label="blue encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#1249b9"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg></div>
+<figcaption>press blue to cycle main, strum and prog</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>2.3</span><span>0.4.1 β</span><span>hk 3.3.2 sdk</span></div>
+<h3>qatsi</h3><p class="intro">turn a single note into a chord, a picking pattern or a progression.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>start the sequencer clock. on main, press a key for a major seventh.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>press blue for strum. hold shift and turn blue to 1/16 and green to glass.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>press blue again for prog. turn white to browse progressions.</p></li>
+</ol>
+<p class="note">requires the op1_key_velocity export, even with keyvel off.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/qatsi/raw/main/qatsi.knl">download qatsi.knl ↓</a><a href="https://github.com/nicolasfpauly/qatsi">github ↗</a></div></div></article>
+<article id="fxpresets">
+<figure><svg role="img" aria-label="effect · lfo · sequence" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><circle cx="82" cy="109" r="46" stroke="#b1b3b5"/><circle cx="82" cy="109" r="46" stroke="#1249b9" stroke-width="6" stroke-dasharray="205 300" transform="rotate(-90 82 109)"/><text x="82" y="30" fill="currentColor" stroke="none" text-anchor="middle">0.3 s</text><text x="82" y="200" fill="currentColor" stroke="none" text-anchor="middle">saving</text><path d="M153 109h52m-10-10 10 10-10 10"/><circle cx="280" cy="109" r="46" stroke="#007f5e"/><path stroke="#007f5e" stroke-width="5" d="m257 110 15 15 31-34"/><text x="280" y="30" fill="currentColor" stroke="none" text-anchor="middle">2 s</text><text x="280" y="200" fill="currentColor" stroke="none" text-anchor="middle">saved</text><path d="M351 109h52m-10-10 10 10-10 10"/><path d="M426 124h104m-14-35v32" stroke="#1249b9"/><text x="478" y="114" fill="currentColor" stroke="none" text-anchor="middle">plate 3</text><text x="478" y="30" fill="currentColor" stroke="none" text-anchor="middle">3 s</text><text x="478" y="200" fill="currentColor" stroke="none" text-anchor="middle">rename</text></svg>
+<div class="chord"><svg role="img" aria-label="t3" viewBox="286 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>or</span><svg role="img" aria-label="t4" viewBox="330 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>or</span><svg role="img" aria-label="seq" viewBox="725 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg></div>
+<figcaption>effect · lfo · sequence</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>2.4</span><span>0.4.0</span><span>hk 3.4 β25</span></div>
+<h3>fx presets</h3><p class="intro">keep your effect settings, modulation or pattern for another sound.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>on the active page, hold t3 for fx, t4 for lfo or seq for endless and finger.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>look for the countdown after 300 ms. release between 1 and 2 s to see cancelled.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>hold for 2 s to save. keep holding for 3 s to start renaming the new preset.</p></li>
+</ol>
+<p class="note">install with the other three <a href="#install">save and rename plugins</a>.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/fxpresets.knl">download fxpresets.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></div></div></article>
+</section>
+<section id="keys"><div class="chapter"><h2><span>3.</span>keys</h2><a href="#plugins">contents ↑</a></div>
+<article id="keyvel">
+<figure><img src="keyvel.png" alt="keyvel screen preview" width="640" height="320">
+<div class="chord"><svg role="img" aria-label="shift" viewBox="110 241 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>+</span><svg role="img" aria-label="synth" viewBox="23 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>or</span><svg role="img" aria-label="drum" viewBox="67 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg></div>
+<figcaption>tap and release to open velocity settings</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>3.1</span><span>v10</span><span>hk 3.4 β25</span></div>
+<h3>keyvel</h3><p class="intro">use your touch to control volume, a synth parameter or an effect.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>tap shift + synth or shift + drum, then release.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>turn blue to choose soft or hard. set the minimum with green and maximum with white.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>press orange to switch targets. turn it to choose a parameter. try playing the same note softly and firmly.</p></li>
+</ol>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/keyvel.knl">download keyvel.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/keyvel">github ↗</a></div></div></article>
+<article id="expression">
+<figure><img src="expression.png" alt="expression screen preview" width="640" height="320">
+<div class="chord"><svg role="img" aria-label="t2" viewBox="242 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>→</span><svg role="img" aria-label="shift" viewBox="110 241 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg></div>
+<figcaption>hold shift on the t2 page</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>3.2</span><span>v6</span><span>hk 3.4 β25</span></div>
+<h3>expression</h3><p class="intro">let a closed hi-hat cut off an open one, or use the arrow keys for pitch bends.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>on a sampled drum kit, open t2 and hold shift.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>play a pad to select it. turn green to assign a group. put both hats in the same group.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>on a compatible synth, hold shift on t2 and turn white to set arrows to pitch. shift + arrows now changes octave.</p></li>
+</ol>
+<p class="note">drum groups are for sampled kits. dbox and synthesised drums are excluded.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/expression.knl">download expression.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/expression">github ↗</a></div></div></article>
+<article id="scale">
+<figure><img src="scale.png" alt="scale screen preview" width="640" height="320">
+<div class="chord"><span>settings</span><span>→</span><span>notes</span></div>
+<figcaption>choose the root, scale and mapping</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>3.3</span><span>reference</span><span>nfp 4.9.0</span></div>
+<h3>scale</h3><p class="intro">choose which notes sound when you play outside the key.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>open settings and find notes.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>select a root and a scale.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>try snap to map notes into the scale, then mute to leave gaps instead.</p></li>
+</ol>
+<p class="note">reference build from nfp 4.9.0. the screen shows the intended layout.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/scale.knl">download scale.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></div></div></article>
+<article id="trigguard">
+<figure><svg role="img" aria-label="keep the shortest window that stops extra hits" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><text x="45" y="70" fill="currentColor" stroke="none" text-anchor="middle">key</text><path d="M100 64h52v-35h24v35h24v-35h24v35h206v-35h24v35h80"/><text x="45" y="171" fill="currentColor" stroke="none" text-anchor="middle">filtered</text><path d="M100 165h52v-35h24v35h254v-35h24v35h80"/><path stroke="#1249b9" stroke-dasharray="4 5" d="M152 9v190 M258 9v190"/><path stroke="#1249b9" d="M152 194h106"/><text x="205" y="222" fill="currentColor" stroke="none" text-anchor="middle">window</text></svg>
+<div class="chord"><span>settings</span><span>→</span><span>keys</span></div>
+<figcaption>keep the shortest window that stops extra hits</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>3.4</span><span>reference</span><span>hk 3.4 β25</span></div>
+<h3>trigger guard</h3><p class="intro">reduce repeated triggers from a worn key without losing deliberate fast notes.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>open trigger guard and start with per note.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>play the problem key repeatedly. increase the window only until the extra hits disappear.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>try hold release for intermittent key releases.</p></li>
+</ol>
+<p class="note">unchanged hundekraft beta 25 reference plugin.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/trigguard.knl">download trigguard.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></div></div></article>
+</section>
+<section id="system"><div class="chapter"><h2><span>4.</span>system</h2><a href="#plugins">contents ↑</a></div>
+<article id="gestures">
+<figure><svg role="img" aria-label="start editing · confirm the new name" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><circle cx="70" cy="100" r="48" fill="#f4f4f3" stroke="#777"/><circle cx="70" cy="100" r="38" fill="#1249b9" stroke="none"/><path d="m55 115 30-30" stroke="#fff" stroke-width="9" stroke-linecap="round"/><text x="70" y="193" fill="currentColor" stroke="none" text-anchor="middle">move</text><circle cx="210" cy="100" r="48" fill="#f4f4f3" stroke="#777"/><circle cx="210" cy="100" r="38" fill="#007f5e" stroke="none"/><path d="m195 115 30-30" stroke="#fff" stroke-width="9" stroke-linecap="round"/><text x="210" y="193" fill="currentColor" stroke="none" text-anchor="middle">edit</text><circle cx="350" cy="100" r="48" fill="#f4f4f3" stroke="#777"/><circle cx="350" cy="100" r="38" fill="#fff" stroke="none"/><path d="m335 115 30-30" stroke="#252627" stroke-width="9" stroke-linecap="round"/><text x="350" y="193" fill="currentColor" stroke="none" text-anchor="middle">erase</text><circle cx="490" cy="100" r="48" fill="#f4f4f3" stroke="#777"/><circle cx="490" cy="100" r="38" fill="#d84317" stroke="none"/><path d="m475 115 30-30" stroke="#fff" stroke-width="9" stroke-linecap="round"/><text x="490" y="193" fill="currentColor" stroke="none" text-anchor="middle">cancel</text></svg>
+<div class="chord"><svg class="knob" aria-label="green encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#007f5e"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg><span>→</span><svg role="img" aria-label="shift" viewBox="110 241 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>+</span><svg class="knob" aria-label="green encoder" role="img" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#f4f4f3" stroke="#626466"/><circle cx="30" cy="30" r="23" fill="#007f5e"/><path stroke="#fff" stroke-linecap="round" stroke-width="5" d="M20 40 40 20"/></svg></div>
+<figcaption>start editing · confirm the new name</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>4.1</span><span>0.3.0</span><span>hk 3.4 β25</span></div>
+<h3>gestures</h3><p class="intro">edit a name in place with the same four encoders across the preset and clip browsers.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>press green on an editable item. turn blue to move the cursor and green to change a letter.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>press green to advance, white to backspace or shift + white to clear.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>press shift + green to confirm or orange to cancel.</p></li>
+</ol>
+<p class="note">install with the other three <a href="#install">save and rename plugins</a>.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/gestures.knl">download gestures.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></div></div></article>
+<article id="naming">
+<figure><svg role="img" aria-label="hold a sound key in synth or drum mode" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><circle cx="82" cy="109" r="46" stroke="#b1b3b5"/><circle cx="82" cy="109" r="46" stroke="#1249b9" stroke-width="6" stroke-dasharray="205 300" transform="rotate(-90 82 109)"/><text x="82" y="30" fill="currentColor" stroke="none" text-anchor="middle">0.3 s</text><text x="82" y="200" fill="currentColor" stroke="none" text-anchor="middle">saving</text><path d="M153 109h52m-10-10 10 10-10 10"/><circle cx="280" cy="109" r="46" stroke="#007f5e"/><path stroke="#007f5e" stroke-width="5" d="m257 110 15 15 31-34"/><text x="280" y="30" fill="currentColor" stroke="none" text-anchor="middle">2 s</text><text x="280" y="200" fill="currentColor" stroke="none" text-anchor="middle">saved</text><path d="M351 109h52m-10-10 10 10-10 10"/><path d="M426 124h104m-14-35v32" stroke="#1249b9"/><text x="478" y="114" fill="currentColor" stroke="none" text-anchor="middle">bass 2</text><text x="478" y="30" fill="currentColor" stroke="none" text-anchor="middle">3 s</text><text x="478" y="200" fill="currentColor" stroke="none" text-anchor="middle">rename</text></svg>
+<div class="chord"><svg role="img" aria-label="1" viewBox="198 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>–</span><svg role="img" aria-label="8" viewBox="681 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg></div>
+<figcaption>hold a sound key in synth or drum mode</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>4.2</span><span>0.5.0</span><span>hk 3.4 β25</span></div>
+<h3>naming</h3><p class="intro">save a new sound and keep holding to edit its name in the browser.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>in synth or drum mode, hold a sound key from 1 to 8.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>release before 2 s to cancel. wait for the tick to confirm the write.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>keep holding for 3 s to rename. if the browser cannot verify the new sound, select it manually and press green.</p></li>
+</ol>
+<p class="note">holding synth or drum with the sound key can overwrite the source. hk may need longer than 2 s. install with the other three <a href="#install">save and rename plugins</a>.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/naming.knl">download naming.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></div></div></article>
+<article id="devices">
+<figure><svg role="img" aria-label="open help and cycle to devices" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><image href="../op-1.svg" x="5" y="62" width="298" height="111"/><path d="M301 125h76v-12h35"/><rect x="412" y="76" width="140" height="78" rx="6"/><path d="M423 101h118v41H423z"/><path d="M440 101v41"/><path stroke-width="7" d="M440 101v23"/><path d="M457 101v41"/><path stroke-width="7" d="M457 101v23"/><path d="M474 101v41"/><path d="M491 101v41"/><path stroke-width="7" d="M491 101v23"/><path d="M508 101v41"/><path stroke-width="7" d="M508 101v23"/><path d="M525 101v41"/><path stroke-width="7" d="M525 101v23"/><text x="150" y="206" fill="currentColor" stroke="none" text-anchor="middle">op-1</text><text x="480" y="206" fill="currentColor" stroke="none" text-anchor="middle">usb midi</text></svg>
+<div class="chord"><svg role="img" aria-label="shift" viewBox="110 241 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>+</span><svg role="img" aria-label="help" viewBox="110 66 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg><span>→</span><svg role="img" aria-label="t4" viewBox="330 110 42 42"><image href="../op-1.svg" width="828.3" height="308.3"/></svg></div>
+<figcaption>open help and cycle to devices</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>4.3</span><span>0.1.0</span><span>hk 3.4 β25</span></div>
+<h3>devices</h3><p class="intro">remember usb midi device names and choose which connections should trigger a notification.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>enable usb host in settings. connect a usb midi device with an otg adapter.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>press shift + help, then tap t4 until devices appears.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>turn blue to browse names. press green to toggle alerts for the selected device.</p></li>
+</ol>
+<p class="note">experimental. white toggles op-1 sound globally. names can be truncated.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/devices.knl">download devices.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/devices">github ↗</a></div></div></article>
+<article id="capture">
+<figure><svg role="img" aria-label="send the 320 × 160 display over usb midi" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><image href="../op-1.svg" x="1" y="65" width="272" height="101"/><path d="M92 71 350 64 M92 101l258 69" stroke-dasharray="5 5"/><rect x="350" y="64" width="208" height="106" rx="6" fill="#191a1b"/><image href="clipeditor.png" x="354" y="67" width="200" height="100"/><text x="135" y="207" fill="currentColor" stroke="none" text-anchor="middle">op-1</text><text x="454" y="207" fill="currentColor" stroke="none" text-anchor="middle">320 × 160</text></svg>
+<div class="chord"><span>usb</span><span>→</span><span>qennel</span></div>
+<figcaption>send the 320 × 160 display over usb midi</figcaption></figure>
+<div class="copy">
+<div class="byline"><span>4.4</span><span>0.2.0</span><span>hk 3.4 β25</span></div>
+<h3>capture</h3><p class="intro">send the original op-1 display over usb midi to qennel.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>install capture.knl and restart. connect over usb in normal mode.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>open the screen you want on the op-1.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>choose capture in qennel and wait for the complete frame before saving the image.</p></li>
+</ol>
+<p class="note">experimental. live and gif recording require the experimental qennel 2.3 build and remain unverified on hardware.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/capture.knl">download capture.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></div></div></article>
+</section>
+<div class="chapter" id="install"><h2>installation</h2><a href="#plugins">contents ↑</a></div>
+<div class="install">
+<p><span>01 · check</span>match the firmware on your original op-1 to the version beside each plugin. back up your sounds, tape and plugins.</p>
 <p><span>02 · queue</span>download the .knl file and open it with <a href="../">qennel ↗</a> on your mac. connect the op-1 over usb.</p>
 <p><span>03 · review</span>check the queue, apply the changes and confirm on the instrument when asked.</p>
-<p><span>04 · restart</span>restart the op-1 once. check that each plugin shows as loaded in qennel.</p></div>
-<p class="note">for shared save and rename controls, install <a href="#gestures">gestures</a>, <a href="#naming">naming</a>, <a href="#fxpresets">fx presets</a> and <a href="#library">library</a> together. these four builds are experimental. test with a spare sound and a backed-up tape.</p>
-</section>
-<footer><a href="../">← qennel</a><a href="https://hk-original-guide-nfp-34.nicolasfpauly.chatgpt.site/">field guide ↗</a><a href="#top">back to top ↑</a></footer>
-</main>
-<dialog><button>close ×<span id="zoom"></span></button></dialog>
-<script src="guide.js"></script>
-</body></html>
+<p><span>04 · restart</span>restart the op-1 once. check that each plugin shows as loaded in qennel.</p>
+</div>
+<p class="note">for shared controls, install <a href="#gestures">gestures</a>, <a href="#naming">naming</a>, <a href="#fxpresets">fx presets</a> and <a href="#library">library</a> together on standard hk 3.4 beta 25. these builds are experimental. test with a spare sound and a backed-up tape.</p>
+<footer><a href="../">← qennel</a><a href="https://hk-original-guide-nfp-34.nicolasfpauly.chatgpt.site/">hk field guide ↗</a><a href="#top">back to top ↑</a></footer>
+</main></body></html>
