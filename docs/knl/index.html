@@ -34,7 +34,7 @@
 <a href="#capture"><span>4.1</span>capture</a>
 </section>
 <section><h2><span>5.</span>save &amp; rename</h2>
-<a href="#naming"><span>5.1</span>naming</a>
+<a href="#browser"><span>5.1</span>browser</a>
 <a href="#fxpresets"><span>5.2</span>fx presets</a>
 <a href="#gestures"><span>5.3</span>gestures</a>
 </section>
@@ -57,7 +57,7 @@
 <figure><img src="library.png" alt="library screen preview" width="640" height="320">
 </figure>
 <div class="copy">
-<div class="byline"><span>1.2</span><span>0.4.0</span><span>hk 3.4 β25</span></div>
+<div class="byline"><span>1.2</span><span>0.4.1</span><span>hk 3.4 β27</span></div>
 <h3>library</h3><p class="intro">keep a phrase from one track or save all four lanes between the loop points.</p>
 <ol>
 <li><span aria-hidden="true" class="step">1.</span><p>press <img class="control" src="controls/stop.svg" alt="stop" title="stop">. hold <img class="control" src="controls/tape.svg" alt="tape" title="tape"> for a clip, or <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control" src="controls/lift.svg" alt="lift" title="lift"></span> for a loop. hold for 2 s to save or 3 s to rename.</p></li>
@@ -175,14 +175,21 @@
 <div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/capture.knl">download capture.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></div></div></article>
 </section>
 <section id="save-rename"><div class="chapter"><h2><span>5.</span>save &amp; rename</h2><a href="#plugins">contents ↑</a></div>
+<div id="browser" class="save-notes" style="margin-bottom:2em">
+<div id="naming"><p>browser · synth preview</p>
+<p><strong>settings → browser → synth preview → yes</strong></p>
+<p class="note">choose no to switch it off (default).</p></div>
+<div><p>in the synth preset list, turn <img class="control" src="controls/green.svg" alt="green encoder" title="green encoder"> to scroll. pause on a sound for 120 ms. once it loads, the op-1 plays c4 for 450 ms.</p>
+<p class="note">scroll again, play a key or leave the browser to stop the preview. drum presets are unchanged. no midi note is sent.</p></div>
+</div>
 <div class="universal">
-<p>naming, fx presets and gestures now share the same controls with <a href="#library">library</a>. we removed the on-screen keyboard grid entirely. edit names directly in the browser.</p>
+<p>browser, fx presets and gestures now share the same controls with <a href="#library">library</a>. we removed the on-screen keyboard grid entirely. edit names directly in the browser.</p>
 <div><ol>
 <li><span aria-hidden="true" class="step">1.</span><p>press <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"> on an editable item. turn <img class="control" src="controls/blue.svg" alt="blue encoder" title="blue encoder"> to move the cursor and <img class="control" src="controls/green.svg" alt="green encoder" title="green encoder"> to change a letter.</p></li><li><span aria-hidden="true" class="step">2.</span><p>press <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"> to advance, <img class="control push" src="controls/push-white.svg" alt="white encoder" title="white encoder"> to backspace or <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control push" src="controls/push-white.svg" alt="white encoder" title="white encoder"></span> to clear.</p></li><li><span aria-hidden="true" class="step">3.</span><p>press <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"></span> to confirm or <img class="control push" src="controls/push-orange.svg" alt="orange encoder" title="orange encoder"> to cancel.</p></li>
 </ol>
 <p class="note">cancelling a rename keeps the saved item.</p>
 </div></div>
-<div class="files"><div class="file" id="naming"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/naming.knl" download aria-label="download naming.knl">naming ↓</a><span>synth and drum sounds</span></div>
+<div class="files"><div class="file"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/browser.knl" download aria-label="download browser.knl">browser.knl ↓</a><span>synth preview, sound saves and renaming</span></div>
 <div class="file" id="fxpresets"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/fxpresets.knl" download aria-label="download fxpresets.knl">fx presets ↓</a><span>effects, lfos, endless and finger</span></div>
 <div class="file" id="gestures"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/gestures.knl" download aria-label="download gestures.knl">gestures ↓</a><span>shared encoder controls</span></div>
 </div>
@@ -198,6 +205,7 @@
 <p><span>03 · review</span>check the queue, apply the changes and confirm on the instrument when asked.</p>
 <p><span>04 · restart</span>restart the op-1 once. check that each plugin shows as loaded in qennel.</p>
 </div>
-<p class="note">for <a href="#save-rename">save &amp; rename</a>, queue naming, fx presets, gestures and <a href="#library">library</a> together on standard hk 3.4 β25. no firmware patch is required. these builds are experimental. test with a spare sound and a backed-up tape.</p>
+<p class="note">upgrading from naming.knl? remove it in qennel before installing browser.knl. both use the same controls.</p>
+<p class="note">for <a href="#save-rename">save &amp; rename</a>, install browser, fx presets, gestures and <a href="#library">library</a> together. browser 0.6.0 and library 0.4.1 use the standard hk 3.4 β27 sdk. fx presets and gestures retain their β25 builds. no firmware patch is required. hardware testing is pending.</p>
 <footer><a href="../">← qennel</a><a href="https://hk-original-guide-nfp-34.nicolasfpauly.chatgpt.site/">hk field guide ↗</a><a href="#top">back to top ↑</a></footer>
 </main></body></html>
