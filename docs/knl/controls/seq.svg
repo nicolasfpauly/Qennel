@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" viewBox="76 20 76 76">
+<defs>
+<clipPath id="clip_1">
+<path transform="matrix(1.70822,0,0,-1.70822,65.58057,106.41943)" d="M6.685 6.6849977H50.005V50.004999H6.685Z"/>
+</clipPath>
+<clipPath id="clip_2">
+<path transform="matrix(1.70822,0,0,-1.70822,65.58057,106.41943)" d="M0 0H56.69V56.69H0Z"/>
+</clipPath>
+</defs>
+<g clip-path="url(#clip_1)">
+<g clip-path="url(#clip_2)">
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" d="M22.773 30.817999C23.476693 30.817999 24.048 30.24669 24.048 29.543 24.048 28.839308 23.476693 28.268 22.773 28.268 22.06931 28.268 21.498002 28.839308 21.498002 29.543 21.498002 30.24669 22.06931 30.817999 22.773 30.817999Z" fill="#1e1e1e"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" d="M26.615 26.815C27.318692 26.815 27.89 26.243693 27.89 25.54 27.89 24.83631 27.318692 24.265002 26.615 24.265002 25.911309 24.265002 25.34 24.83631 25.34 25.54 25.34 26.243693 25.911309 26.815 26.615 26.815Z" fill="#1e1e1e"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" d="M30.459 30.817C31.162692 30.817 31.734 30.245692 31.734 29.542 31.734 28.838309 31.162692 28.267 30.459 28.267 29.755309 28.267 29.184 28.838309 29.184 29.542 29.184 30.245692 29.755309 30.817 30.459 30.817Z" fill="#1e1e1e"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" d="M34.556 30.817C35.259695 30.817 35.831 30.245692 35.831 29.542 35.831 28.838309 35.259695 28.267 34.556 28.267 33.852308 28.267 33.281 28.838309 33.281 29.542 33.281 30.245692 33.852308 30.817 34.556 30.817Z" fill="#1e1e1e"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M15.127 28.345C15.127 21.048 21.042 15.132999 28.339 15.132999 35.636 15.132999 41.549 21.048 41.549 28.345 41.549 35.642 35.636 41.557 28.339 41.557 21.042 41.557 15.126 35.642 15.126 28.345Z"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M7.956 28.345C7.956 17.086998 17.082 7.9609987 28.34 7.9609987 39.598 7.9609987 48.724 17.087998 48.724 28.345999 48.724 39.604 39.598 48.73 28.34 48.73 17.082 48.73 7.956 39.602 7.956 28.344Z"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M7.085 9.918V9.918 46.772 46.772Z"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M49.605 9.918V9.918 46.772 46.772Z"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M9.918 49.605H46.772V49.605H9.918Z"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M9.918 7.085H46.772V7.085H9.918Z"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M9.918 7.085C8.354 7.085 7.085 8.352 7.085 9.917"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M7.085 46.772C7.085 48.336 8.352 49.605 9.917 49.605"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M49.605 9.918C49.605 8.354 48.338 7.085 46.773 7.085"/>
+<path transform="matrix(1.70822,0,0,1.70822,65.58057,9.580444)" stroke-width=".5" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#1e1e1e" d="M46.772 49.605C48.336 49.605 49.605 48.338 49.605 46.773"/>
+</g>
+</g>
+</svg>
