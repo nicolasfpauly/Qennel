@@ -14,24 +14,3 @@ document.querySelectorAll('article').forEach(entry=>{
  })
  entry.querySelector('.links').append(link)
 })
-
-const demo=document.getElementById('rename-demo')
-const play=document.getElementById('play-demo')
-if(demo && play){
- let replay=0
- function start(){
-  demo.src='rename.gif?play='+ ++replay
-  play.textContent='replay rename demo ↻'
- }
- play.hidden=false
- play.onclick=start
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
-  const observer=new IntersectionObserver(entries=>{
-   if(entries.some(entry=>entry.isIntersecting)){
-    observer.disconnect()
-    if(!replay)start()
-   }
-  },{threshold:.5})
-  observer.observe(demo)
- }
-}
