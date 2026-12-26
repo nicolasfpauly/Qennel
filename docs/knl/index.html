@@ -6,8 +6,8 @@
 <title>knl field guide · qennel</title>
 <meta name="description" content="An illustrated field guide to 14 Hundekraft plugins for the original OP-1, with key combinations, screen previews and downloads.">
 <link rel="stylesheet" href="../field-guide.css">
-<link rel="stylesheet" href="guide.css?v=field3">
-<script defer src="guide.js?v=field1"></script>
+<link rel="stylesheet" href="guide.css?v=field4">
+<script defer src="guide.js?v=field2"></script>
 </head>
 <body id="top">
 <header><nav><a href="../" class="brand"><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</a><a href="#plugins">contents</a><a href="#install">install</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></nav></header>
@@ -17,7 +17,8 @@
 <div class="contents" id="plugins">
 <section><h2><span>1.</span>tape</h2>
 <a href="#clipeditor"><span>1.1</span>clip editor</a>
-<a href="#transfer"><span>1.2</span>transfer</a>
+<a href="#library"><span>1.2</span>library</a>
+<a href="#transfer"><span>1.3</span>transfer</a>
 </section>
 <section><h2><span>2.</span>sound</h2>
 <a href="#ploc"><span>2.1</span>ploc</a>
@@ -36,8 +37,7 @@
 <section><h2><span>5.</span>save &amp; rename</h2>
 <a href="#naming"><span>5.1</span>naming</a>
 <a href="#fxpresets"><span>5.2</span>fx presets</a>
-<a href="#library"><span>5.3</span>library</a>
-<a href="#gestures"><span>5.4</span>gestures</a>
+<a href="#gestures"><span>5.3</span>gestures</a>
 </section>
 </div>
 <section id="tape"><div class="chapter"><h2><span>1.</span>tape</h2><a href="#plugins">contents ↑</a></div>
@@ -54,11 +54,24 @@
 </ol>
 <p class="note">for standard hk. use the <a href="https://github.com/nicolasfpauly/hundekraft-mods/blob/main/dist/nfp/clipeditor.knl">nfp build</a> only with nfp 4.9.0.</p>
 <div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/clipeditor.knl">download clipeditor.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/clipeditor">github ↗</a></div></div></article>
+<article id="library">
+<figure><img src="library.png" alt="library screen preview" width="640" height="320">
+</figure>
+<div class="copy">
+<div class="byline"><span>1.2</span><span>0.4.0</span><span>hk 3.4 β25</span></div>
+<h3>library</h3><p class="intro">keep a phrase from one track or save all four lanes between the loop points.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>press <img class="control" src="controls/stop.svg" alt="stop" title="stop">. hold <img class="control" src="controls/tape.svg" alt="tape" title="tape"> for a clip, or <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control" src="controls/lift.svg" alt="lift" title="lift"></span> for a loop. hold for 2 s to save or 3 s to rename.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>press <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control" src="controls/tape.svg" alt="tape" title="tape"></span>. turn <img class="control" src="controls/blue.svg" alt="blue encoder" title="blue encoder"> for a source and <img class="control" src="controls/green.svg" alt="green encoder" title="green encoder"> to audition.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>in loops, toggle <img class="control" src="controls/t1.svg" alt="t1" title="t1">–<img class="control" src="controls/t4.svg" alt="t4" title="t4">, press <img class="control" src="controls/lift.svg" alt="lift" title="lift"> and <img class="control" src="controls/drop.svg" alt="drop" title="drop"> on an empty section with tape stopped.</p></li>
+</ol>
+<p class="note">a tap under 300 ms on <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control" src="controls/lift.svg" alt="lift" title="lift"></span> can cut audio. wait for the save tick.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/library.knl">download library.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/library">github ↗</a><a href="#save-rename">save &amp; rename ↓</a></div></div></article>
 <article id="transfer">
 <figure><img src="transfer.png" alt="transfer screen preview" width="640" height="320">
 </figure>
 <div class="copy">
-<div class="byline"><span>1.2</span><span>1.0.3</span><span>nfp 4.9.0</span></div>
+<div class="byline"><span>1.3</span><span>1.0.3</span><span>nfp 4.9.0</span></div>
 <h3>transfer</h3><p class="intro">export four mono tracks over usb audio with the clip map at the end of the recording.</p>
 <ol>
 <li><span aria-hidden="true" class="step">1.</span><p>check that the matching transfer api is already installed. turn <img class="control" src="controls/blue.svg" alt="blue encoder" title="blue encoder"> towards the tp-7.</p></li>
@@ -83,8 +96,7 @@
 <p class="note">the preview shows 0.6.2. the 3.3 build combines the synth and controller.</p>
 <div class="links"><a href="https://github.com/nicolasfpauly/ploc/raw/main/plugins/hundekraft-3.3/ploc.knl">download ploc.knl ↓</a><a href="https://github.com/nicolasfpauly/ploc">github ↗</a></div></div></article>
 <article id="shanti">
-<figure><svg role="img" aria-label="harmony · body · vowel · blend" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><path stroke="#1249b9" d="M28 37q126 -18 252 0t252 0"/><circle cx="22" cy="37" r="5"/><circle cx="538" cy="37" r="5"/><path stroke="#1249b9" d="M28 70q126 -20 252 0t252 0"/><circle cx="22" cy="70" r="5"/><circle cx="538" cy="70" r="5"/><path stroke="#007f5e" d="M28 103q126 -22 252 0t252 0"/><circle cx="22" cy="103" r="5"/><circle cx="538" cy="103" r="5"/><path stroke="#007f5e" d="M28 136q126 -24 252 0t252 0"/><circle cx="22" cy="136" r="5"/><circle cx="538" cy="136" r="5"/><path stroke="#252627" d="M28 169q126 -26 252 0t252 0"/><circle cx="22" cy="169" r="5"/><circle cx="538" cy="169" r="5"/><path stroke="#252627" d="M28 202q126 -28 252 0t252 0"/><circle cx="22" cy="202" r="5"/><circle cx="538" cy="202" r="5"/></svg>
-</figure>
+<figure><img src="shanti.png" width="320" height="160" alt="shanti 0.8.0 β2 · kolam, rice bowl, om and lamp" title="rendered with the shanti display simulator" style="image-rendering:pixelated"></figure>
 <div class="copy">
 <div class="byline"><span>2.2</span><span>0.8.0 β2</span><span>hk 3.3.2</span></div>
 <h3>shanti</h3><p class="intro">build a six-voice drone from plucked strings and vowel sounds.</p>
@@ -177,70 +189,23 @@
 <div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/capture.knl">download capture.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a></div></div></article>
 </section>
 <section id="save-rename"><div class="chapter"><h2><span>5.</span>save &amp; rename</h2><a href="#plugins">contents ↑</a></div>
-<div class="comparison">
-<div><h3>standard hk</h3><p>in the hk 3.4 β25 sound browser, select a user preset and press <img class="control push" src="controls/push-white.svg" alt="white encoder" title="white encoder"> to rename it. the default editor opens a letter grid. hk already saves fx, lfo and sequencer presets with a 2 s hold.</p></div>
-<div><h3>with these four plugins</h3><p>press <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"> to rename in place. press <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"></span> to confirm or <img class="control push" src="controls/push-orange.svg" alt="orange encoder" title="orange encoder"> to cancel. cancelling leaves the saved item intact.</p></div>
-</div>
-<p class="kit">install all four together on standard hk 3.4 β25. no firmware patch required.</p>
-<div class="roles">
-<a href="#naming">naming<span>synth &amp; drum sounds</span></a>
-<a href="#fxpresets">fx presets<span>effects, lfos &amp; patterns</span></a>
-<a href="#library">library<span>tape clips &amp; loops</span></a>
-<a href="#gestures">gestures<span>shared encoder controls</span></a>
-</div>
-<p class="timing">hold the key shown below for 2 s to save. release after the tick, or keep holding until the name editor opens at about 3 s. large clips can take longer.</p>
-<article id="naming">
-<figure><svg role="img" aria-label="hold a sound key in synth or drum mode" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><circle cx="82" cy="109" r="46" stroke="#b1b3b5"/><circle cx="82" cy="109" r="46" stroke="#1249b9" stroke-width="6" stroke-dasharray="205 300" transform="rotate(-90 82 109)"/><text x="82" y="30" fill="currentColor" stroke="none" text-anchor="middle">0.3 s</text><text x="82" y="200" fill="currentColor" stroke="none" text-anchor="middle">saving</text><path d="M153 109h52m-10-10 10 10-10 10"/><circle cx="280" cy="109" r="46" stroke="#007f5e"/><path stroke="#007f5e" stroke-width="5" d="m257 110 15 15 31-34"/><text x="280" y="30" fill="currentColor" stroke="none" text-anchor="middle">2 s</text><text x="280" y="200" fill="currentColor" stroke="none" text-anchor="middle">saved</text><path d="M351 109h52m-10-10 10 10-10 10"/><path d="M426 124h104m-14-35v32" stroke="#1249b9"/><text x="478" y="114" fill="currentColor" stroke="none" text-anchor="middle">bass 2</text><text x="478" y="30" fill="currentColor" stroke="none" text-anchor="middle">3 s</text><text x="478" y="200" fill="currentColor" stroke="none" text-anchor="middle">rename</text></svg>
-</figure>
-<div class="copy">
-<div class="byline"><span>5.1</span><span>0.5.0</span><span>hk 3.4 β25</span></div>
-<h3>naming</h3><p class="intro">save a synth sound or drum kit as a new preset. to reuse just the effect on another sound, use <a href="#fxpresets">fx presets</a>.</p>
+<div class="universal">
+<figure><img id="rename-demo" src="rename.png" width="720" height="360" alt="rename bass 1 to bass 2 in place using the encoders"><button type="button" hidden id="play-demo">play rename demo ↻</button></figure>
+<div>
+<p>naming, fx presets and gestures now share the same controls with <a href="#library">library</a>. we removed the on-screen keyboard grid entirely. edit names directly in the browser.</p>
 <ol>
-<li><span aria-hidden="true" class="step">1.</span><p>in <img class="control" src="controls/synth.svg" alt="synth" title="synth"> or <img class="control" src="controls/drum.svg" alt="drum" title="drum"> mode, hold a sound key from <img class="control" src="controls/1.svg" alt="1" title="1"> to <img class="control" src="controls/8.svg" alt="8" title="8">.</p></li>
-<li><span aria-hidden="true" class="step">2.</span><p>release before 2 s to cancel. wait for the tick to confirm the write.</p></li>
-<li><span aria-hidden="true" class="step">3.</span><p>keep holding for 3 s to rename. if the browser cannot verify the new sound, select it manually and press <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder">.</p></li>
+<li><span aria-hidden="true" class="step">1.</span><p>press <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"> on an editable item. turn <img class="control" src="controls/blue.svg" alt="blue encoder" title="blue encoder"> to move the cursor and <img class="control" src="controls/green.svg" alt="green encoder" title="green encoder"> to change a letter.</p></li><li><span aria-hidden="true" class="step">2.</span><p>press <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"> to advance, <img class="control push" src="controls/push-white.svg" alt="white encoder" title="white encoder"> to backspace or <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control push" src="controls/push-white.svg" alt="white encoder" title="white encoder"></span> to clear.</p></li><li><span aria-hidden="true" class="step">3.</span><p>press <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"></span> to confirm or <img class="control push" src="controls/push-orange.svg" alt="orange encoder" title="orange encoder"> to cancel.</p></li>
 </ol>
+<p class="note">cancelling a rename keeps the saved item.</p>
+</div></div>
+<div class="files"><div class="file" id="naming"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/naming.knl" download aria-label="download naming.knl">naming ↓</a><span>synth and drum sounds</span></div>
+<div class="file" id="fxpresets"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/fxpresets.knl" download aria-label="download fxpresets.knl">fx presets ↓</a><span>effects, lfos, endless and finger</span></div>
+<div class="file" id="gestures"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/gestures.knl" download aria-label="download gestures.knl">gestures ↓</a><span>shared encoder controls</span></div>
+</div>
+<div class="save-notes">
+<p>hold a sound key <img class="control" src="controls/1.svg" alt="1" title="1">–<img class="control" src="controls/8.svg" alt="8" title="8"> for synth or drum, <img class="control" src="controls/t3.svg" alt="t3" title="t3"> for fx, <img class="control" src="controls/t4.svg" alt="t4" title="t4"> for lfo or <img class="control" src="controls/seq.svg" alt="seq" title="seq"> for endless and finger. hold for 2 s to save, or keep holding for 3 s to rename. wait for the tick.</p>
 <p class="note">holding <img class="control" src="controls/synth.svg" alt="synth" title="synth"> or <img class="control" src="controls/drum.svg" alt="drum" title="drum"> with the sound key can overwrite the source. hk may need longer than 2 s.</p>
-<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/naming.knl">download naming.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a><a href="#save-rename">compare all four ↑</a></div></div></article>
-<article id="fxpresets">
-<figure><svg role="img" aria-label="effect · lfo · sequence" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><circle cx="82" cy="109" r="46" stroke="#b1b3b5"/><circle cx="82" cy="109" r="46" stroke="#1249b9" stroke-width="6" stroke-dasharray="205 300" transform="rotate(-90 82 109)"/><text x="82" y="30" fill="currentColor" stroke="none" text-anchor="middle">0.3 s</text><text x="82" y="200" fill="currentColor" stroke="none" text-anchor="middle">saving</text><path d="M153 109h52m-10-10 10 10-10 10"/><circle cx="280" cy="109" r="46" stroke="#007f5e"/><path stroke="#007f5e" stroke-width="5" d="m257 110 15 15 31-34"/><text x="280" y="30" fill="currentColor" stroke="none" text-anchor="middle">2 s</text><text x="280" y="200" fill="currentColor" stroke="none" text-anchor="middle">saved</text><path d="M351 109h52m-10-10 10 10-10 10"/><path d="M426 124h104m-14-35v32" stroke="#1249b9"/><text x="478" y="114" fill="currentColor" stroke="none" text-anchor="middle">plate 3</text><text x="478" y="30" fill="currentColor" stroke="none" text-anchor="middle">3 s</text><text x="478" y="200" fill="currentColor" stroke="none" text-anchor="middle">rename</text></svg>
-</figure>
-<div class="copy">
-<div class="byline"><span>5.2</span><span>0.4.0</span><span>hk 3.4 β25</span></div>
-<h3>fx presets</h3><p class="intro">save effects, lfos and sequencer patterns separately from the sound. the supported sequencers are endless and finger.</p>
-<ol>
-<li><span aria-hidden="true" class="step">1.</span><p>on the active page, hold <img class="control" src="controls/t3.svg" alt="t3" title="t3"> for fx, <img class="control" src="controls/t4.svg" alt="t4" title="t4"> for lfo or <img class="control" src="controls/seq.svg" alt="seq" title="seq"> for endless and finger.</p></li>
-<li><span aria-hidden="true" class="step">2.</span><p>look for the countdown after 300 ms. release between 1 and 2 s to see cancelled.</p></li>
-<li><span aria-hidden="true" class="step">3.</span><p>hold for 2 s to save. keep holding for 3 s to start renaming the new preset.</p></li>
-</ol>
-
-<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/fxpresets.knl">download fxpresets.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a><a href="#save-rename">compare all four ↑</a></div></div></article>
-<article id="library">
-<figure><img src="library.png" alt="library screen preview" width="640" height="320">
-</figure>
-<div class="copy">
-<div class="byline"><span>5.3</span><span>0.4.0</span><span>hk 3.4 β25</span></div>
-<h3>library</h3><p class="intro">keep a phrase from one track or save all four lanes between the loop points.</p>
-<ol>
-<li><span aria-hidden="true" class="step">1.</span><p>press <img class="control" src="controls/stop.svg" alt="stop" title="stop">. hold <img class="control" src="controls/tape.svg" alt="tape" title="tape"> for a clip, or <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control" src="controls/lift.svg" alt="lift" title="lift"></span> for a loop. hold for 2 s to save or 3 s to rename.</p></li>
-<li><span aria-hidden="true" class="step">2.</span><p>press <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control" src="controls/tape.svg" alt="tape" title="tape"></span>. turn <img class="control" src="controls/blue.svg" alt="blue encoder" title="blue encoder"> for a source and <img class="control" src="controls/green.svg" alt="green encoder" title="green encoder"> to audition.</p></li>
-<li><span aria-hidden="true" class="step">3.</span><p>in loops, toggle <img class="control" src="controls/t1.svg" alt="t1" title="t1">–<img class="control" src="controls/t4.svg" alt="t4" title="t4">, press <img class="control" src="controls/lift.svg" alt="lift" title="lift"> and <img class="control" src="controls/drop.svg" alt="drop" title="drop"> on an empty section with tape stopped.</p></li>
-</ol>
-<p class="note">a tap under 300 ms on <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control" src="controls/lift.svg" alt="lift" title="lift"></span> can cut audio. wait for the save tick.</p>
-<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/library.knl">download library.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/library">github ↗</a><a href="#save-rename">compare all four ↑</a></div></div></article>
-<article id="gestures">
-<figure><svg role="img" aria-label="start editing · confirm the new name" viewBox="0 0 560 240" fill="none" stroke="currentColor" stroke-width="2" font-size="18"><circle cx="70" cy="100" r="48" fill="#f4f4f3" stroke="#777"/><circle cx="70" cy="100" r="38" fill="#1249b9" stroke="none"/><path d="m55 115 30-30" stroke="#fff" stroke-width="9" stroke-linecap="round"/><text x="70" y="193" fill="currentColor" stroke="none" text-anchor="middle">move</text><circle cx="210" cy="100" r="48" fill="#f4f4f3" stroke="#777"/><circle cx="210" cy="100" r="38" fill="#007f5e" stroke="none"/><path d="m195 115 30-30" stroke="#fff" stroke-width="9" stroke-linecap="round"/><text x="210" y="193" fill="currentColor" stroke="none" text-anchor="middle">edit</text><circle cx="350" cy="100" r="48" fill="#f4f4f3" stroke="#777"/><circle cx="350" cy="100" r="38" fill="#fff" stroke="none"/><path d="m335 115 30-30" stroke="#252627" stroke-width="9" stroke-linecap="round"/><text x="350" y="193" fill="currentColor" stroke="none" text-anchor="middle">erase</text><circle cx="490" cy="100" r="48" fill="#f4f4f3" stroke="#777"/><circle cx="490" cy="100" r="38" fill="#d84317" stroke="none"/><path d="m475 115 30-30" stroke="#fff" stroke-width="9" stroke-linecap="round"/><text x="490" y="193" fill="currentColor" stroke="none" text-anchor="middle">cancel</text></svg>
-</figure>
-<div class="copy">
-<div class="byline"><span>5.4</span><span>0.3.0</span><span>hk 3.4 β25</span></div>
-<h3>gestures</h3><p class="intro">gestures sets the encoder controls for the other three plugins. it has no preset bank of its own.</p>
-<ol>
-<li><span aria-hidden="true" class="step">1.</span><p>press <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"> on an editable item. turn <img class="control" src="controls/blue.svg" alt="blue encoder" title="blue encoder"> to move the cursor and <img class="control" src="controls/green.svg" alt="green encoder" title="green encoder"> to change a letter.</p></li>
-<li><span aria-hidden="true" class="step">2.</span><p>press <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"> to advance, <img class="control push" src="controls/push-white.svg" alt="white encoder" title="white encoder"> to backspace or <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control push" src="controls/push-white.svg" alt="white encoder" title="white encoder"></span> to clear.</p></li>
-<li><span aria-hidden="true" class="step">3.</span><p>press <span class="combo"><img class="control" src="controls/shift.svg" alt="shift" title="shift"> + <img class="control push" src="controls/push-green.svg" alt="green encoder" title="green encoder"></span> to confirm or <img class="control push" src="controls/push-orange.svg" alt="orange encoder" title="orange encoder"> to cancel.</p></li>
-</ol>
-
-<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/main/dist/gestures.knl">download gestures.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods">github ↗</a><a href="#save-rename">compare all four ↑</a></div></div></article>
+</div>
 </section>
 <div class="chapter" id="install"><h2>installation</h2><a href="#plugins">contents ↑</a></div>
 <div class="install">
@@ -249,6 +214,6 @@
 <p><span>03 · review</span>check the queue, apply the changes and confirm on the instrument when asked.</p>
 <p><span>04 · restart</span>restart the op-1 once. check that each plugin shows as loaded in qennel.</p>
 </div>
-<p class="note">for <a href="#save-rename">save &amp; rename</a>, queue all four files before restarting. these builds are experimental. test with a spare sound and a backed-up tape.</p>
+<p class="note">for <a href="#save-rename">save &amp; rename</a>, queue naming, fx presets, gestures and <a href="#library">library</a> together on standard hk 3.4 β25. no firmware patch is required. these builds are experimental. test with a spare sound and a backed-up tape.</p>
 <footer><a href="../">← qennel</a><a href="https://hk-original-guide-nfp-34.nicolasfpauly.chatgpt.site/">hk field guide ↗</a><a href="#top">back to top ↑</a></footer>
 </main></body></html>
