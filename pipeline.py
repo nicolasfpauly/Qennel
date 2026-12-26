@@ -57,11 +57,17 @@ def publish(work,out):
 def main():
  root,out=map(lambda x:P(x).resolve(),sys.argv[1:3])
  check(sys.flags.optimize==0,'Disable -O')
- for name,h in PIN.items():check(sha((root/name).read_bytes())==h,name)
+ base_name='r490/firmware/op1_246.op1'
+ args=sys.argv[3:]
+ check(args in ([],['--publish-only']) or (len(args)==2 and args[0]=='--base'),'invalid arguments')
+ base=(P(args[1]) if len(args)==2 else root/base_name).read_bytes()
+ for name,h in PIN.items():check(sha(base if name==base_name else (root/name).read_bytes())==h,name)
  if sys.argv[3:]==['--publish-only']:return publish(root,out)
  with tempfile.TemporaryDirectory() as t:
   w=P(t)
-  shutil.copytree(root/'r490',w/'r490',symlinks=True,ignore=lambda p,n:['build'] if P(p)==root/'r490' else [])
+  shutil.copytree(root/'r490',w/'r490',symlinks=True,ignore=lambda p,n:['build','firmware'] if P(p)==root/'r490' else [])
+  (w/base_name).parent.mkdir()
+  (w/base_name).write_bytes(base)
   for name in PIN:
    if '/' not in name:shutil.copy2(root/name,w/name)
   def run(*args,cwd=w):subprocess.run([sys.executable,*args],cwd=cwd,check=True)

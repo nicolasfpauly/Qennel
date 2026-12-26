@@ -164,7 +164,7 @@ button.name:hover{box-shadow:none}
 /*guide-ui*/
 </style>
 <header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=firmware>firmware</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button></nav>
-<div class=connection><button id=demo hidden>demo</button><button id=connect class=plain></button><span id=mode class=mono></span><div class=dots><i></i><i></i><i></i><i></i></div></div></header>
+<div class=connection><button id=demo hidden>demo</button><button id=connect class=plain></button><span id=mode></span><div class=dots><i></i><i></i><i></i><i></i></div></div></header>
 <section id=plugins><aside><a id=oplug href="https://oplug1.dev/" aria-label="open oplug in browser" title="open oplug in browser"><span>oplug</span>↗</a><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small><div></div></div></aside>
 <article><div class=toolbar><h1 id=heading>all plugins</h1><span id=count></span><label class=search><span id=magnify></span><input id=search type=search autocorrect="off" spellcheck="false" autocomplete=off autocapitalize=none placeholder="search plugins" aria-label="search plugins"><small>⌘ f</small></label><select id=filter aria-label="filter"><option>filter</option><option>loaded</option><option>disabled</option><option>failed</option><option>skipped</option><option>removable</option></select><button id=pick class=black>+ install knl</button><input id=file hidden type=file multiple accept=".knl"></div>
 <div class=table id=pluginTable><div id=head class="row head"><input id=all type=checkbox aria-label="select visible plugins"></div><div id=rows></div></div>
@@ -181,15 +181,35 @@ button.name:hover{box-shadow:none}
 <article><div class=toolbar><h1 id=patchHeading>synth presets</h1><span id=patchCount></span>
 <label class=search><span id=patchLens></span><input id=patchSearch type=search autocorrect=off spellcheck=false autocomplete=off placeholder="search presets" aria-label="search presets"><small>⌘ f</small></label>
 <select id=patchFilter aria-label="engine"><option value="">all engines</option></select><button class=black id=generateSound hidden>generate</button></div>
+<div id=scopes><select id=engineScope aria-label="engine installation"><option value="">all engines</option><option value=installed>installed</option><option value=absent>not installed</option></select><select id=soundScope aria-label="preset availability"><option value="">all presets</option><option value=present>on op-1</option><option value=missing>missing</option></select><span id=scopeHint></span></div>
 <div class=table id=patchTable><div class="row head" id=patchHead></div><div id=patchRows></div></div>
 <div id=presetActions><button id=syncSounds title="refresh presets and installed synths">refresh</button><button id=pickMissing title="replace selection with visible missing presets for installed synths">select missing</button><button id=pickInstalled title="select visible presets for installed synths">select installed</button><button id=clearSounds hidden>clear</button><button class=black id=sendBatch hidden>send to op-1</button></div></article>
 <div id=patchPanel hidden></div></section>
-<section id=firmware class=page hidden><h1>firmware</h1><small id=current></small><div class=line><select class=grow id=builds></select><button id=latest class=black>flash latest</button></div><div id=details></div><small id=verified></small><div class=line><span id=queue></span><button id=clearQueue>clear request</button></div>
-<div class=line><button id=previewPlan>update firmware · plan</button><button id=arm class=black>authorise flash…</button><button id=abortFlash>cancel wait</button><button id=resume>resume / verify</button></div><p id=phase></p><p id=fwNote></p><div id=plan></div>
-<div class=line><button id=applyKn>prepare transfer 1.0.3</button><button id=rollbackKn>roll back to 1.0.2</button><button id=markValid>mark hardware verified</button></div>
-<small id=root></small><div class=line><button id=folder>builds folder…</button><button id=compile>rebuild 4.9.0…</button><button id=backupFolder>back up plugins…</button><button id=restoreFolder>restore plugins…</button><button id=reveal>logs and backups</button></div></section>
-<section id=capture class=page hidden><h1>capture</h1><p>capture the op-1 display at its native resolution.</p><button id=shot class=black>capture screen</button><div id=preview hidden><canvas id=screen></canvas><button id=saveShot class=black>save png…</button> <button id=closeShot>close</button></div></section>
-<section id=developer class=page hidden><h1>developer</h1><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button></div><p id=devNote></p><pre id=deviceLog></pre><small>qennel 2.2.10 · apple silicon</small></section>
+<section id=firmware class=page hidden>
+<div class=fwHero><h1>firmware</h1><div class=fwArt aria-hidden=true></div></div>
+<div class=fwStats><div><small>op-1 original</small><span id=current></span></div><div><small>hk workshop</small><span id=hkVersion>not checked</span></div><div><small>latest local build</small><span id=fwLast></span></div><div><small>hardware verified</small><span id=verified></span></div></div>
+<p id=phase></p><p id=fwNote role=status></p>
+<div class=fwGrid><div>
+<section><h2><small>01</small>official firmware</h2><p id=baseStatus>select the original os 246 file.</p><small id=basePath></small>
+<div class=line><button id=chooseBase>choose .op1…</button><button id=workshop>open hk workshop ↗</button></div><p id=hkOffer></p></section>
+<section><h2><small>02</small>patches</h2><p>transfer · nfp 4.9.0</p><small>hk 3.4 beta 25 only · requires local build tools and trusted sources. rebuilds a separate image.</small>
+<div class=line><button id=compile>rebuild…</button><button id=applyKn>prepare transfer 1.0.3</button><button id=rollbackKn>roll back to 1.0.2</button></div></section>
+</div><div>
+<section><h2><small>03</small>build library</h2><div class=line><select class=grow id=builds aria-label="local build"></select><button id=latest class=black>flash latest</button></div><div id=details></div><small id=root></small><div class=line><button id=folder>builds folder…</button><button id=markValid>mark hardware verified</button></div></section>
+<section><h2><small>04</small>migration</h2><p>review plugin changes before authorising a flash.</p>
+<span id=queue></span><button id=clearQueue hidden>clear request</button>
+<div class=line><button id=previewPlan>preview plan</button><button id=arm class=black>authorise flash…</button><button id=abortFlash hidden>cancel wait</button><button id=resume>resume / verify</button></div><div id=plan></div>
+<div class=line><button id=backupFolder>back up plugins…</button><button id=restoreFolder>restore plugins…</button><button id=reveal>logs and backups</button></div></section>
+</div></div></section>
+<section id=capture class=page hidden>
+<div class=capTop><h1>capture</h1><span id=capStats class=mono>op-1 original</span></div>
+<div id=stage><div id=panelArt><canvas width=320 height=160 id=screen></canvas></div></div>
+<div id=capTools>
+<button id=live class=black>▷  live</button><button id=gif>●  record gif</button><button id=shot>capture screen</button><button id=saveShot>save png…</button><button id=fitPanel>show full op-1</button>
+</div>
+<div id=capHelp><span id=capHint></span><button id=addCapture>queue capture.knl 0.2.0</button><button id=saveGif class=black hidden>save gif…</button><button id=clearGif hidden>discard gif</button></div></section>
+
+<section id=developer class=page hidden><h1>developer</h1><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button></div><p id=devNote></p><pre id=deviceLog></pre><small>qennel 2.4.0 · apple silicon</small></section>
 <div id=drop class=line hidden><div class=grow id=review></div><button id=discard>clear</button><button id=send>install</button></div><div id=note hidden role=status></div><progress hidden id=progress max=100></progress><button id=verify hidden>verify</button>
 <dialog id=modal><h2 id=title></h2><p id=question></p><div id=restoreList hidden style="max-height:40vh;overflow:auto"></div><form method=dialog class=line><button value=no autofocus>cancel</button><button id=yes value=yes class=black>confirm</button></form></dialog>
 
@@ -419,6 +439,8 @@ function stateOf(r){return inventory?.off?.includes(r[1])||r[8]==='off'?'disable
 function icon(i){let v=node('span','');v.innerHTML=glyphs[i]||'';return v}
 function tab(id){
  if(!browserUI)return
+ if(id==='firmware')window.checkWorkshop?.()
+ if(id!=='capture'&&liveOn)endLive()
  if(id==='presets')window.refreshSynths?.();else window.stopAudition?.()
  closeInfo()
  for(const b of document.querySelectorAll('[data-tab]')){b.classList.toggle('active',b.dataset.tab===id);$(b.dataset.tab).hidden=b.dataset.tab!==id}
@@ -647,7 +669,8 @@ function render(){
  const locked=busy||!!sent||!!window.fwLocked
  if(browserUI&&$('sendSound'))$('sendSound').disabled=locked||!!plugin
  $('shot').disabled=locked||mock||!inventory||offline
- $('saveShot').disabled=locked
+ captureControls()
+ $('addCapture').disabled=locked||mock
 
  $('mode').textContent=mock?'':inventory&&!offline?(inventory.hk||'usb midi'):''
  connect.textContent=mock?'○  exit demo':inventory&&!offline?'●  op-1 original':'○  connect op-1';connect.title=mock?'exit demo':inventory?'refresh inventory':'connect op-1'
@@ -701,7 +724,8 @@ connect.onclick=()=>mock?$('demo').onclick():run(async()=>{
 })
 $('demo').onclick=()=>{
  selected.clear();mock=!mock;offline=false;plugin=null;$('filter').selectedIndex=0;$('search').value=''
- resetFilters();window.presetDemo?.();tab(browserUI&&!$('presets').hidden?'presets':'plugins');inventory=mock&&browserUI?sample():mock?{core:'demo',off:[],rows:['chordmaster','keyview','tanpura','settings'].map((n,i)=>[i===2?'synth':'feature',n,i===3?'builtin':'file',i===3?'':'plugins/'+n+'.knl','','',i?'':'295120','','loaded'])}:null
+ resetFilters();inventory=mock&&browserUI?sample():mock?{core:'demo',off:[],rows:['chordmaster','keyview','tanpura','settings'].map((n,i)=>[i===2?'synth':'feature',n,i===3?'builtin':'file',i===3?'':'plugins/'+n+'.knl','','',i?'':'295120','','loaded'])}:null
+ window.presetDemo?.();tab(browserUI&&!$('presets').hidden?'presets':'plugins');
  msg(mock?'simulation only. no midi messages will be sent.':'demo closed. connect your op-1.');render()
 }
 $('search').oninput=$('filter').onchange=render
@@ -881,6 +905,177 @@ async function check(manual=false){
  return true
 }
 verify.onclick=()=>run(()=>check(true))
+let captureWait=null,capStatus=0,capHi=-1,capWords=[],capQueue=new Map()
+let liveOn=false,stopLive=false,recording=false,frames=[],gifBytes=0,recEnd=0,hasScreen=false
+function receiveCapture(bytes){
+ for(const b of bytes){
+  if(b>=248)continue
+  if(b>=128){capStatus=b;capHi=-1;continue}
+  if(capStatus!==175)continue
+  if(capHi<0){capHi=b;continue}
+  const v=capHi*128+b;capHi=-1
+  if(v===16383){capWords=[v];continue}
+  if(!capWords.length)continue
+  capWords.push(v)
+  if(capWords.length===15){
+   const a=capWords;capWords=[]
+   let c=a[1]+31
+   for(let j=2;j<14;j++)c=(33*c+a[j])&16383
+   if(c%16383!==a[14]||a[1]>=14000)continue
+   if(captureWait?.n===a[1])captureWait.resolve(a.slice(2,14))
+   else if(capQueue.size<16)capQueue.set(a[1],a.slice(2,14))
+  }
+ }
+}
+function capReset(){capQueue.clear();capWords=[];capStatus=0;capHi=-1}
+async function capBlock(n,pull=true){
+ for(let attempt=0;attempt<(n?5:15);attempt++){
+  if(offline)throw Error('op-1 disconnected.')
+  if(liveOn&&stopLive)throw Error('live stopped.')
+  if(capQueue.has(n)){const a=capQueue.get(n);capQueue.delete(n);return a}
+  let timer
+  try{
+   const row=await new Promise((resolve,reject)=>{
+    captureWait={n,resolve};timer=setTimeout(()=>resolve(null),n?190:70)
+    if(pull||attempt)bridge({capture:n}).catch(reject)
+   })
+   if(row)return row
+  }finally{clearTimeout(timer);captureWait=null}
+ }
+ throw Error(n?'capture interrupted. try again with less midi traffic.':'no response. check capture.knl and open a standard op-1 screen.')
+}
+function unpackPanel(w,previous,fast){
+ const h=w/2,total=w*h,colors=new Uint16Array(64)
+ const rgba=previous?previous.slice():new Uint8ClampedArray(total*4)
+ let count=0
+ return {rgba,get count(){return count},add(a){
+  const before=count
+  for(let i=0;i<a.length;i++){
+   let t=a[i],p=0,run=1
+   if(!t)break
+   if(fast&&t<=2048){
+    requireThat(previous&&count+t<=total,'invalid delta.');count+=t;continue
+   }
+   if(fast&&t<=10240){let v=t-2049;p=colors[v>>7];run=1+(v&127)}
+   else if(!fast&&t<=1024)run=t
+   else {
+    const hi=t-(fast?10241:8192)
+    requireThat(hi>=0&&hi<256&&i+1<a.length&&a[i+1]<256,'invalid colour.')
+    p=hi*256+a[++i];colors[(p^(p>>6)^(p>>12))&63]=p
+   }
+   requireThat(count+run<=total,'invalid image length.')
+   while(run--){
+    let j=((count%h)*w+Math.floor(count/h))*4
+    rgba[j]=Math.round((p>>11)*255/31);rgba[j+1]=Math.round(((p>>5)&63)*255/63)
+    rgba[j+2]=Math.round((p&31)*255/31);rgba[j+3]=255;count++
+   }
+  }
+  requireThat(count>before,'empty capture block.')
+ }}
+}
+async function readPanel(prev,live){
+ capReset()
+ await bridge({capture:prev?16378:16382})
+ await wait(22)
+ const [w,version,windowSize,delta]=await capBlock(0)
+ requireThat([320,376,400].includes(w)&&version===(prev?340:339),'incompatible capture plugin.')
+ const fast=windowSize===8
+ requireThat(!live||fast,'live and gif require capture.knl 0.2.0. update the plugin and restart your op-1.')
+ if(!prev&&fast)await bridge({capture:16379})
+ requireThat(!delta||prev?.w===w,'screen size changed. restart live.')
+ const panel=unpackPanel(w,delta?prev.rgba:null,fast)
+ for(let n=1;panel.count<w*w/2;n++){
+  requireThat(n<14000,'incomplete image.')
+  panel.add(await capBlock(n,!fast||n%8===1))
+  if(!(n%16)){progress.value=200*panel.count/(w*w);if(live&&!prev)$('capStats').textContent='first frame · '+Math.floor(progress.value)+'%'}
+ }
+ return {w,rgba:panel.rgba}
+}
+function showPanel({w,rgba}){
+ const cv=$('screen')
+ if(cv.width!==w||cv.height!==w/2){cv.width=w;cv.height=w/2}
+ cv.getContext('2d').putImageData(new ImageData(rgba,w,w/2),0,0)
+ hasScreen=true
+}
+const loadedCapture=inv=>inv?.rows?.some(r=>r[1]==='capture'&&r[8]==='loaded'&&!inv.off?.includes('capture'))
+async function viaPlugin(){
+ const inv=await readInventory()
+ requireThat(loadedCapture(inv),'install and enable capture.knl, then restart your op-1.')
+ progress.hidden=false
+ try{showPanel(await readPanel(null,false))}
+ finally{await bridge({capture:16381}).catch(()=>{})}
+ return $('screen').toDataURL('image/png').split(',')[1]
+}
+function captureControls(){
+ const enabled=!!inventory&&!offline&&!mock
+ $('live').disabled=!liveOn&&(busy||!enabled||!!sent||!!window.fwLocked||!loadedCapture(inventory))
+ $('live').textContent=liveOn?'■  stop live':'▷  live'
+ $('gif').disabled=(!liveOn&&$('live').disabled)||!!frames.length&&!recording
+ $('gif').textContent=recording?'■  stop recording':'●  record gif'
+ $('saveGif').hidden=recording||!frames.length
+ $('saveGif').disabled=liveOn||busy||frames.length<2
+ $('clearGif').hidden=recording||!frames.length||liveOn
+ $('clearGif').disabled=busy
+ $('saveShot').disabled=!hasScreen||busy
+ $('capHint').textContent=mock?'demo · connect your op-1 to capture its screen.':!enabled?'connect an original op-1 · live and gif require capture.knl 0.2.0.':!loadedCapture(inventory)?'live and gif require capture.knl 0.2.0. install it in plugins, restart your op-1 and refresh.':'capture.knl loaded · live and gif require 0.2.0. gif records the screen only.'
+}
+function endLive(){stopLive=true;captureWait?.resolve(null)}
+function finishRecording(){
+ recording=false;recEnd=Date.now()
+ if(frames.length<2){frames=[];gifBytes=0;msg('wait for two complete frames before stopping.',true)}
+ else $('capStats').textContent=frames.length+' frames · '+((recEnd-frames[0].time)/1000).toFixed(1)+' s'
+ captureControls()
+}
+async function streamLive(){
+ liveOn=true;stopLive=false;captureControls()
+ let prev=null,last=0,rate=0,started=Date.now()
+ $('capStats').textContent='waiting for first frame…'
+ try{
+  await setPorts()
+  while(!stopLive){
+   const tick=Date.now()
+   const frame=await readPanel(prev,true)
+   if(stopLive)break
+   if(prev&&prev.w!==frame.w&&recording){finishRecording();break}
+   showPanel(frame);prev=frame
+   const now=Date.now()
+   rate=last?(rate?rate*.65:0)+(rate ? .35 : 1)*1000/Math.max(1,now-last):0;last=now
+   if(recording){
+    const png=$('screen').toDataURL('image/png').split(',')[1]
+    gifBytes+=png.length;frames.push({png,time:now})
+   }
+   $('capStats').textContent=(recording?'● rec · '+frames.length+' frames · ':'')+frame.w+' × '+frame.w/2+' · '+(rate?rate.toFixed(2)+' fps':((now-started)/1000).toFixed(1)+' s')
+   if(recording&&(frames.length>=240||gifBytes>=24000000||now-frames[0].time>=60000)){finishRecording();break}
+   await wait(Math.max(0,100-(Date.now()-tick)))
+  }
+ }catch(e){if(!stopLive){$('capStats').textContent='interrupted';throw e}}
+ finally{
+  await bridge({capture:16381}).catch(()=>{})
+  liveOn=false;stopLive=false
+  if(recording)finishRecording()
+  if(!frames.length)$('capStats').textContent=prev?'stopped':'no signal'
+  captureControls()
+ }
+}
+$('live').onclick=()=>liveOn?endLive():run(streamLive)
+$('gif').onclick=()=>{
+ if(recording){finishRecording();endLive();return}
+ if(frames.length||busy&&!liveOn)return
+ recording=true;gifBytes=0
+ if(!liveOn)run(streamLive)
+ else captureControls()
+}
+$('clearGif').onclick=()=>{frames=[];gifBytes=0;$('capStats').textContent='';captureControls()}
+$('saveGif').onclick=()=>run(async()=>{
+ const saved=await bridge({gif:frames.map((f,i)=>f.png),delays:frames.map((f,i)=>Math.max(.04,((frames[i+1]?.time??recEnd)-f.time)/1000))})
+ if(saved){frames=[];gifBytes=0;$('capStats').textContent='gif saved.'}
+})
+$('fitPanel').onclick=()=>{
+ let full=$('stage').classList.toggle('full')
+ $('fitPanel').textContent=full?'zoom in':'show full op-1'
+}
+
+$('addCapture').onclick=async()=>{try{await queueFinderPlugin('capture.knl',await bridge('bundledCapture'))}catch(e){msg(e.message,true)}}
 render()
 function decodeShot(bytes){
  const fail='invalid or incomplete capture.'
@@ -904,8 +1099,10 @@ function decodeShot(bytes){
 async function captureScreen(){
  await setPorts()
  const hello=expectOK(await ask(1),'connection')
- requireThat(hello[5]&8,'usb capture unavailable on this firmware.')
- const head=expectOK(await ask(15,[0,...word(0)],1),'capture')
+ if(!(hello[5]&8))return viaPlugin()
+ const snap=await ask(15,[0,...word(0)],1)
+ if(snap.code===2)return viaPlugin()
+ const head=expectOK(snap,'capture')
  const size=readWord(head,16)
  requireThat(head.length===24&&size>24&&size<=400000,'invalid capture size.')
  const bytes=new Uint8Array(size)
@@ -926,10 +1123,10 @@ async function captureScreen(){
 $('shot').onclick=()=>run(async()=>{
  msg('capturing display…')
  await captureScreen()
- $('preview').hidden=false
+ hasScreen=true; $('capStats').textContent=$('screen').width+' × '+$('screen').height+' px'
  msg('op-1 capture · '+$('screen').width+' × '+$('screen').height+' px')
 })
-$('closeShot').onclick=()=>{$('preview').hidden=true}
+
 $('saveShot').onclick=()=>run(async()=>{
  const saved=await bridge({png:$('screen').toDataURL().split(',')[1]})
  msg(saved?'png saved.':'save cancelled.')
@@ -944,7 +1141,7 @@ async function rpc(line){
  if(req.id===undefined)return ''
  id=req.id
  const {method,params}=req
- if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'2.2.10'}})
+ if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'2.4.0'}})
  if(method==='ping')return result({})
  const tools=Object.keys(operations).map(name=>({name,description:operations[name],inputSchema:{type:'object',properties:byId.includes(name)?{id:{type:'string',pattern:'^[0-9a-f]{64}$'}}:{},required:byId.includes(name)?['id']:[],additionalProperties:false},annotations:{readOnlyHint:!['prepare_flash','install_plugin','register_firmware_build'].includes(name)}}))
  if(method==='tools/list')return result({tools})
@@ -1049,14 +1246,41 @@ function setupManager(){
  let lib,chosen,reviewed,signature='',locked=false,lastAttempt=0,autoUntil=0
  const note=t=>{$('devNote').textContent=$('fwNote').textContent=t}
  const live=()=>inventory&&!mock&&!offline
+ const guarded=fn=>async()=>{try{await fn()}catch(e){note(e.message||String(e))}}
+ let base={},published='',checked=0
+ function displayBase(){
+  $('baseStatus').textContent=base.valid?'os 246 · sha-256 verified':base.path?'file unavailable or checksum mismatch':'select the original os 246 file.'
+  $('basePath').textContent=base.path||''
+ }
+ window.checkWorkshop=guarded(async()=>{
+  base=await fw('base');displayBase();refresh()
+  if(mock||Date.now()-checked<300000)return
+  checked=Date.now();$('hkVersion').textContent='checking…'
+  published=await bridge('workshopVersion')
+  $('hkVersion').textContent=published||'unavailable'
+  if(!published)checked=0
+  refresh()
+ })
+ $('chooseBase').onclick=guarded(async()=>{
+  const result=await fw('chooseBase')
+  if(result.path){base=result;displayBase();note('');refresh()}
+ })
+ $('workshop').onclick=guarded(()=>fw('workshop'))
  function refresh(){
   const b=chosen
   if(!lib)return
-  for(const key of ['folder','compile','connectMCP','backupFolder','restoreFolder'])$(key).disabled=locked||busy
+  for(const key of ['folder','compile','connectMCP','backupFolder','restoreFolder'])$(key).disabled=locked||busy||mock
+  $('chooseBase').disabled=locked||busy||mock
+  $('compile').disabled||=!!base.path&&!base.valid
+  $('clearQueue').disabled=mock
+  $('fwLast').textContent=lib.builds.length?'nfp '+lib.builds[0].nfp:'none'
   const current=live()&&lib.builds.find(x=>x.trusted&&x.core===crcHex(inventory.core))
   if(current)$('mode').textContent='hk '+current.hk.replace('beta ','β')
   const same=!!b&&!!current&&b.core===current.core&&b.trusted
-  $('current').textContent=current?'nfp core '+current.nfp+' · CRC '+inventory.core:live()?'unknown core · '+inventory.core:'op-1 offline'
+  $('current').textContent=mock?'demo · hk 3.4 β25':current?'hk '+current.hk+' · nfp '+current.nfp:live()?'unknown core · '+inventory.core:'op-1 offline'
+  const newer=current&&published&&published.localeCompare(current.hk,'en',{numeric:true})>0
+  $('hkOffer').textContent=mock?'demo · device writes disabled':!base.valid?'':!published?'open workshop to check for updates.':newer?'update available · hk '+published:current?'no newer workshop beta detected.':'build hk '+published+' in workshop using the verified file. installed version unknown.'
+  $('builds').hidden=!b
   $('details').textContent=b?[b.modules.join(' / '),b.trusted?'transfer 1.0.0 bundled, 1.0.3 after reconnect. four tapes excluded.':b.notes,b.trusted?'sha-256 verified · '+b.sha256:'unknown profile · flashing blocked'].join('\n'):'no final builds found.'
   const ok=!!b?.trusted&&live()&&!busy&&!sent&&!locked
   $('previewPlan').disabled=!ok
@@ -1066,11 +1290,11 @@ function setupManager(){
   $('builds').disabled=locked
   $('abortFlash').hidden=lib.state.phase!=='waiting'
   $('resume').disabled=locked||busy||!!sent||!b?.trusted||mock
-  $('verified').textContent='hardware verified · '+(lib.builds.find(x=>x.id===lib.validated.id)?.nfp||'none')
+  $('verified').textContent=(lib.builds.find(x=>x.id===lib.validated.id)?.nfp||'none')
  }
  window.fwRefresh=refresh
  function reset(){reviewed=null;$('plan').replaceChildren();refresh()}
- const guarded=fn=>async()=>{try{await fn()}catch(e){note(e.message||String(e))}}
+
  async function sync(full=false){
   const data=await fw(full?'list':'status')
   const sig=JSON.stringify([data.root,data.builds.map(b=>b.id),data.requested,data.issues])
@@ -1152,7 +1376,7 @@ function setupManager(){
   await choose(selectedFiles.map(f=>new File([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))],f.name)))
   note('check compatibility before confirming under plugins.')
  })
- for(const op of ['folder','compile','reveal','connectMCP','backupFolder'])$(op).onclick=guarded(async()=>{const text=await fw(op);if(typeof text==='string')note(text);await sync(true)})
+ for(const op of ['folder','compile','reveal','connectMCP','backupFolder'])$(op).onclick=guarded(async()=>{const text=await fw(op,'',op==='compile'&&base.valid?{autoBase:base.path}:{});if(typeof text==='string')note(text);await sync(true)})
  $('markValid').onclick=guarded(async()=>{
   if(await confirmAction('mark as hardware verified?','confirm you have tested this build on your op-1.')){
    await fw('validated',chosen.id,{core:crcHex(inventory.core)});await sync()
@@ -1361,7 +1585,7 @@ async function sendPresets(records,stillSelected,onSuccess=()=>{},missingOnly=fa
  msg((single?files[0].name+(updated?' replaced':' added'):done-updated+' added · '+updated+' replaced')+' on op-1.')
 }
 async function setupPresets(){
- const [json,saved,local]=await bridge('presetBank'),bank=JSON.parse(json),stars=new Set(saved)
+ const [json,saved,local,scopes=["",""]]=await bridge('presetBank'),bank=JSON.parse(json),stars=new Set(saved)
  const made=JSON.parse(local).map(soundRow)
  const filter=$('patchFilter'),search=$('patchSearch'),panel=$('patchPanel'),generate=$('generateSound')
  let source=0,key='name',order=1,current,engines=[],buttons=[]
@@ -1434,7 +1658,22 @@ async function setupPresets(){
   e.preventDefault()
   if(!e.repeat)toggleAudio(target)
  })
- const demoSet=new Set(),picked=new Set()
+ const demoSet=new Set(),picked=new Set(),realScopes=scopes.slice()
+ const es=$('engineScope'),ps=$('soundScope')
+ function saveScopes(){
+  if(!mock)realScopes.splice(0,2,...scopes)
+  if(!mock)bridge({presetScopes:scopes}).catch(()=>msg('could not save preset filters.',true))
+ }
+ es.onchange=ps.onchange=event=>{
+  if(es.value==='absent'&&ps.value==='missing'){
+   if(event?.target===ps)es.value='installed'
+   else ps.value=''
+  }
+  if(source===2&&ps.value)source=0
+  if(!es.disabled)scopes[0]=es.value
+  if(!ps.disabled)scopes[1]=ps.value
+  saveScopes();reset()
+ }
  let visibleSounds=[],missingOnly=false
  function statusForLibrary(){
   const installed=installedEngines(inventory)
@@ -1451,6 +1690,7 @@ async function setupPresets(){
  $('syncSounds').onclick=()=>run(syncSounds)
  $('pickMissing').onclick=()=>run(async()=>{
   await syncSounds()
+  draw()
   const status=statusForLibrary()
   const matches=visibleSounds.filter(r=>status(r)==='missing')
   picked.clear();missingOnly=true
@@ -1481,6 +1721,7 @@ async function setupPresets(){
  $('clearSounds').onclick=()=>{picked.clear();syncSelection()}
  $('pickInstalled').onclick=()=>run(async()=>{
   await syncSounds()
+  draw()
   const installed=installedEngines(inventory)
   const matches=visibleSounds.filter(r=>installed.has(r.engine))
   if(!matches.length)return msg('no visible presets for installed synths.')
@@ -1509,10 +1750,10 @@ async function setupPresets(){
   const b=button('',fn);b.title=title;b.setAttribute('aria-label',title)
   b.append(glyph,node('span',title),node('span','','num'));$(parent).append(b);return b
  }
- const sources=['all presets','favourites','demo op-1','hk workshop','generated'].map((s,i)=>side('patchSources',s,i===1?node('span','★'):icon(['grid','','cpu','stack','settings-3'][i]),()=>{source=i;filter.value='';search.value='';reset()}))
+ const sources=['all presets','favourites','demo op-1','hk workshop','generated'].map((s,i)=>side('patchSources',s,i===1?node('span','★'):icon(['grid','','cpu','stack','settings-3'][i]),()=>{source=i;if(i===2){scopes[1]='';saveScopes()}filter.value='';search.value='';reset()}))
  function updateEngines(){
   const installed=(inventory?.rows||[]).filter(r=>r[0]==='synth').map(r=>r[1].toLowerCase()).filter(n=>/^[a-z0-9_ -]{1,15}$/.test(n))
-  const next=[...new Set([...synthDefaults.keys(),...installed,...made.map(r=>r.engine)])].sort()
+  const next=[...new Set([...synthDefaults.keys(),...bank.map(r=>r.engine),...installed,...made.map(r=>r.engine)])].sort()
   if(next.join()===engines.join())return
   engines=next
   const selected=filter.value
@@ -1536,6 +1777,7 @@ async function setupPresets(){
   while(made.some(r=>r.engine===e&&r.name===prefix+String(num).padStart(3,'0')))num++
   const r=soundRow(makeSound(e,prefix+String(num).padStart(3,'0')))
   made.unshift(r);persist()
+  if(ps.value){scopes[1]='';saveScopes()}
   source=0;search.value='';key='name';order=1
   close();current=r;draw();details();panel.scrollTop=0
   $('patchRows').querySelector('.current')?.scrollIntoView({block:'nearest'})
@@ -1548,7 +1790,25 @@ async function setupPresets(){
   sources[2].children[1].textContent=sources[2].title=mock?'demo op-1':'on op-1'
   const all=[...made,...bank]
   const pools=[all,all.filter(r=>stars.has(r.id)),all.filter(r=>status(r)==='on op-1'),bank,made]
-  const pool=pools[source]
+  const known=mock||!!(inventory&&!offline)
+  const installed=installedEngines(inventory)
+  es.disabled=!known;ps.disabled=!synced
+  es.value=known?scopes[0]:'';ps.value=synced?scopes[1]:''
+  const matches=e=>!es.value||installed.has(e)===(es.value==='installed')
+  if(filter.value&&!matches(filter.value))filter.value=''
+  for(const option of filter.options)option.hidden=!!option.value&&!matches(option.value)
+  const count=engines.filter(e=>installed.has(e)).length
+  const byEngine=pools[source].filter(r=>matches(r.engine))
+  const subset=byEngine.filter(r=>!filter.value||filter.value===r.engine)
+  function labels(select,names,counts){
+   Array.from(select.options).forEach((o,i)=>o.textContent=names[i]+(counts?' · '+counts[i]:''))
+  }
+  labels(es,['all engines','installed','not installed'],known?[engines.length,count,engines.length-count]:null)
+  labels(ps,['all presets','on op-1','missing'],synced?[subset.length,...['on op-1','missing'].map(k=>subset.filter(r=>status(r)===k).length)]:null)
+  ps.options[2].disabled=es.value==='absent'
+  $('scopeHint').textContent=!known?'connect op-1 to filter':!synced?'refresh to check presets':ps.value==='missing'?'installed engines only':mock?'demo op-1':''
+  const pool=byEngine.filter(r=>!ps.value||status(r)===(ps.value==='present'?'on op-1':'missing'))
+  buttons.forEach((b,i)=>b.hidden=!matches(engines[i]))
   sources.forEach((b,i)=>{b.classList.toggle('active',source===i);b.lastChild.textContent=pools[i].length})
   buttons.forEach((b,i)=>{b.classList.toggle('active',filter.value===engines[i]);b.lastChild.textContent=pool.filter(r=>r.engine===engines[i]).length})
   generate.hidden=!filter.value
@@ -1572,7 +1832,7 @@ async function setupPresets(){
   stateHeader.title='matched by synth folder and preset name'
   head.append(stateHeader)
   const list=$('patchRows');list.replaceChildren()
-  if(!rows.length)list.append(node('div',filter.value&&!q?'no presets here yet. click generate to create one.':'no presets found','empty'))
+  if(!rows.length)list.append(node('div',filter.value&&!q&&!ps.value?'no presets here yet. click generate to create one.':'no presets found','empty'))
   for(const r of rows){
    const row=node('div','','row'+(current===r?' current':''))
    const fav=stars.has(r.id),star=button(fav?'★':'☆',async()=>{
@@ -1638,9 +1898,10 @@ async function setupPresets(){
  }
  filter.onchange=search.oninput=reset
  window.presetDemo=()=>{
+  scopes.splice(0,2,...(mock?['','']:realScopes))
   picked.clear();missingOnly=false;presetSnapshot=null;source=0;demoSet.clear();filter.value='';search.value=''
   updateEngines()
-  if(mock)for(const engine of profiles.keys())for(const r of bank.filter(x=>x.engine===engine).slice(0,3))demoSet.add(r.id)
+  if(mock)for(const engine of installedEngines(inventory))for(const r of bank.filter(x=>x.engine===engine).slice(0,3))demoSet.add(r.id)
   reset()
  }
  window.addEventListener('keydown',e=>{if(!$('presets').hidden&&e.key==='Escape'&&!document.querySelector('dialog[open]'))close()})

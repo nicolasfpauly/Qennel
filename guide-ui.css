@@ -14,7 +14,7 @@ button:focus-visible,select:focus-visible{outline-width:1.5px}
 header{background:var(--paper)}
 .brand{gap:8px;width:calc(var(--side) + var(--pad) - 98px)}
 .brand svg{width:32px;height:23px;fill:none;stroke:currentColor;stroke-width:1.25}
-.brand,nav button,.connection button,#demo{font-size:15px;color:var(--ink);font-weight:400}
+.brand,nav button,.connection button,.connection #mode,#demo{font-size:15px;color:var(--ink);font-weight:400}
 nav button.active{font-weight:400;color:var(--ink)}
 nav button.active:after{background:currentColor;height:1.5px}
 nav button:not(.active):hover:enabled,.connection button:hover:enabled,#oplug:hover,.page a:hover{text-decoration:underline;text-underline-offset:4px}
@@ -95,7 +95,7 @@ input[type=checkbox]{accent-color:var(--blue)}
 @media(max-width:1100px){
  #inspect,#patchPanel{top:0;box-shadow:-4px 0 12px #2526270a}
  .brand{width:112px}
- .brand,nav button,.connection button,#demo{font-size:14px}
+ .brand,nav button,.connection button,.connection #mode,#demo{font-size:14px}
 }
 @media(max-width:910px){
  .brand{width:100px;gap:6px}.brand svg{width:27px}
@@ -128,3 +128,52 @@ nav button.active:hover:enabled{text-decoration:none}
  .conflict{color:#202224}
  #empty.hasDevice:before{filter:invert(1) hue-rotate(180deg)}
 }
+
+/* OP-1 artwork: bezel centred at 285.35,65 in an 828.3 by 308.3 viewBox. */
+#capture{padding:0;overflow:auto}
+#capture:not([hidden]){display:flex;flex-direction:column}
+#capture .capTop,#capTools,#capHelp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 4%}
+#capture .capTop{justify-content:space-between;padding:clamp(16px,4vh,42px) 0 20px}
+#capture h1{margin:0}
+#capStats,#capHint{color:var(--grey);font-size:14px}
+#stage{margin:0;position:relative;isolation:isolate;flex:1;min-height:245px;overflow:hidden;border-block:1px solid var(--line);background:var(--paper)}
+#panelArt{position:absolute;aspect-ratio:828.3/308.3;width:min(216vw,410vh);left:50%;top:50%;transform:translate(-34.45%,-21.083%)}
+#panelArt:before{content:"";position:absolute;inset:0;background:var(--op1-art) center/100% 100% no-repeat}
+#stage.full #panelArt{width:min(96%,125vh);transform:translate(-50%,-50%)}
+#capture #screen{position:absolute;left:24.008%;top:7.30%;width:20.885%;height:27.57%;margin:0;background:black;image-rendering:pixelated;object-fit:contain;border-radius:1.6% / 3.2%}
+#capTools{padding:21px 0 12px}
+#capTools button,#capHelp button{white-space:nowrap}
+#fitPanel{margin-left:auto}
+#capHelp{padding:0 0 21px;min-height:48px}
+#capHint{flex:1;min-width:230px}
+#capHelp #addCapture,#capture #fitPanel{padding:0;background:none;color:var(--blue)}
+#capture #gif:not(:disabled){color:var(--blue)}
+@media(prefers-color-scheme:dark){#panelArt:before{filter:invert(1)}}
+
+#scopes{display:flex;align-items:center;gap:18px;margin:0 var(--pad) 10px;flex-wrap:wrap}
+#scopes select{font-size:14px;background:transparent;color:var(--ink);height:28px;padding:0;max-width:46%;border-radius:0}
+#scopes select:enabled:focus,#scopes select:enabled:hover{color:var(--blue)}
+#scopeHint{font-size:13px;color:var(--grey)}
+#firmware{padding:28px 5% 48px}
+#firmware .fwHero,#firmware .fwStats,#firmware .fwGrid{display:grid;gap:24px;margin:0 auto;max-width:1440px}
+#firmware .fwHero{grid-template-columns:1fr 32%;align-items:center;padding-bottom:24px}
+#firmware h1{margin:0}
+.fwArt{background:var(--op1-art) right center/contain no-repeat;height:88px}
+#firmware .fwStats{grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);padding:17px 0;font-size:19px;overflow-wrap:anywhere}
+#firmware small,#firmware #details,#firmware #plan{display:block;font:13px/1.55 te,inter,sans-serif;color:var(--grey);margin:7px 0;overflow-wrap:anywhere}
+#firmware .fwStats small{margin:0 0 6px}
+#firmware .fwGrid{grid-template-columns:1fr 1.15fr;column-gap:5%}
+.fwGrid>div{min-width:0}
+.fwGrid section{padding:24px 0 16px}
+.fwGrid section+section{border-top:1px solid var(--line)}
+#firmware h2{display:flex;align-items:baseline;gap:14px;font-size:28px;letter-spacing:-.04em;font-weight:400;margin-bottom:14px}
+#firmware h2 small{color:var(--blue);font-family:plex,monospace}
+#firmware .line{flex-wrap:wrap;padding:0;margin:14px 0 6px;border:0;gap:10px 18px}
+#firmware button,#firmware select{font-size:14px;height:34px}
+#firmware button:not(.black){padding:0;color:var(--blue);background:none}
+#firmware button:enabled:hover{text-decoration:underline;text-underline-offset:4px}
+#firmware #builds{min-width:145px;max-width:100%;width:56%;padding:0 6px}
+#firmware p{line-height:1.4}
+#firmware #phase:not(:empty),#firmware #fwNote:not(:empty){padding:12px 0;color:var(--blue);max-width:1440px;margin:auto}
+#firmware #hkOffer{font-size:14px;color:var(--grey)}
+@media(max-width:850px){#firmware .fwGrid{grid-template-columns:100%}#firmware .fwStats{grid-template-columns:1fr 1fr}.fwGrid>div+div{border-top:1px solid var(--line)}}

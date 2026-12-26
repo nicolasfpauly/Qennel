@@ -5,6 +5,30 @@ import WebKit
 import CoreMIDI
 import UniformTypeIdentifiers
 
+func gifData(_ frames:[String],_ delays:[Double]) throws -> Data {
+    let bad = NSError(domain:"qennel",code:1,userInfo:[NSLocalizedDescriptionKey:"could not encode gif."])
+    let output=NSMutableData()
+    guard (2...240).contains(frames.count),frames.count==delays.count,
+          frames.reduce(0,{$0+$1.utf8.count})<=26000000,
+          let dest=CGImageDestinationCreateWithData(output,"com.compuserve.gif" as CFString,frames.count,nil) else {throw bad}
+    CGImageDestinationSetProperties(dest,[kCGImagePropertyGIFDictionary:[kCGImagePropertyGIFLoopCount:0]] as CFDictionary)
+    var width=0
+    for (frame,delay) in zip(frames,delays) {
+        try autoreleasepool {
+            guard let png=Data(base64Encoded:frame),png.starts(with:[137,80,78,71,13,10,26,10]),
+                  let source=CGImageSourceCreateWithData(png as CFData,nil),
+                  let image=CGImageSourceCreateImageAtIndex(source,0,nil),
+                  [320,376,400].contains(image.width), image.width==image.height*2,
+                  width==0 || width==image.width,delay.isFinite else{throw bad}
+            width=image.width
+            let duration=min(655.0,max(0.04,delay))
+            CGImageDestinationAddImage(dest,image,[kCGImagePropertyGIFDictionary:[kCGImagePropertyGIFDelayTime:duration]] as CFDictionary)
+        }
+    }
+    guard CGImageDestinationFinalize(dest) else {throw bad}
+    return output as Data
+}
+
 final class Receiver {
     var buffer = [UInt8]()
     let lock = NSLock()
@@ -212,6 +236,13 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
                 guard let self=self else{return}
                 var bytes=[UInt8]()
                 packets.unsafeSequence().forEach { packet in bytes.append(contentsOf:packet.bytes()) }
+                if bytes.contains(175) {
+                    let sample=bytes
+                    DispatchQueue.main.async {
+                        if server { self.js.objectForKeyedSubscript("receiveCapture").call(withArguments:[sample]) }
+                        else { self.view.evaluateJavaScript("receiveCapture(\(sample))") }
+                    }
+                }
                 for message in self.receiver.parse(bytes) {
                     DispatchQueue.main.async {if server {self.js.objectForKeyedSubscript("receiveMIDI").call(withArguments:[message]);return};self.view.evaluateJavaScript("receiveMIDI(\(message))")}
                 }
@@ -261,10 +292,30 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             UserDefaults.standard.set(sounds,forKey:"generatedSounds")
             return reply(true,nil)
         }
+        if !server, let scopes=(body as? Obj)?["presetScopes"] as? [String], scopes.count==2,
+           ["","installed","absent"].contains(scopes[0]),["","present","missing"].contains(scopes[1]){
+            UserDefaults.standard.set(scopes,forKey:"presetScopes")
+            return reply(true,nil)
+        }
+        if !server, body as? String == "workshopVersion" {
+            let request=URLRequest(url:workshopURL,timeoutInterval:8)
+            URLSession(configuration:.ephemeral).dataTask(with:request){data,response,_ in
+                var version=""
+                if let data=data,data.count<2000000,response?.url?.host==workshopURL.host,
+                   (response as? HTTPURLResponse)?.statusCode==200,
+                   let page=String(data:data,encoding:.utf8)?.lowercased(),
+                   let title=page.range(of:#"<title>[^<]*hundekraft [0-9]+\.[0-9]+ beta [0-9]+"#,options:.regularExpression){
+                    version=String(page[title]).components(separatedBy:"hundekraft ").last ?? ""
+                }
+                let result=version
+                DispatchQueue.main.async{reply(result,nil)}
+            }.resume()
+            return
+        }
         if !server, body as? String == "presetBank" {
             guard let url=Bundle.main.url(forResource:"presets",withExtension:"json"),
                   let text=try? String(contentsOf:url,encoding:.utf8) else{return reply(nil,"missing catalogue")}
-            return reply([text,UserDefaults.standard.stringArray(forKey:"presetStars") ?? [],UserDefaults.standard.string(forKey:"generatedSounds") ?? "[]"] as [Any],nil)
+            return reply([text,UserDefaults.standard.stringArray(forKey:"presetStars") ?? [],UserDefaults.standard.string(forKey:"generatedSounds") ?? "[]",UserDefaults.standard.stringArray(forKey:"presetScopes") ?? ["",""]] as [Any],nil)
         }
         if !server, let req=body as? Obj,let stars=req["presetStars"] as? [String],stars.count<=10000 {
             UserDefaults.standard.set(stars,forKey:"presetStars")
@@ -296,7 +347,33 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             }
             return
         }
-        guard let raw=body as? [Int], (9...96).contains(raw.count),raw.starts(with:[240,0,32,118,125]),(server ? [1,7,8,15,19].contains(raw[5]) : ((1...11).contains(raw[5]) || [13,14,15,19].contains(raw[5]))),raw.last==247,raw.dropFirst().dropLast().allSatisfy({(0...127).contains($0)}),dst != 0 else{return reply(nil,"op-1 disconnected or invalid message.")}
+        if !server,body as? String=="bundledCapture" {
+            guard let url=Bundle.main.url(forResource:"capture",withExtension:"knl"),
+                  let bytes=try? Data(contentsOf:url) else{return reply(nil,"capture.knl missing.")}
+            return reply(bytes.base64EncodedString(),nil)
+        }
+        if !server,let req=body as? Obj,let frames=req["gif"] as? [String],let delays=req["delays"] as? [Double] {
+            let panel=NSSavePanel()
+            panel.allowedContentTypes=[.gif]
+            panel.nameFieldStringValue="op-1-\(Int(Date().timeIntervalSince1970)).gif"
+            panel.beginSheetModal(for:win){ r in
+                guard r == .OK,let url=panel.url else{return reply(false,nil)}
+                DispatchQueue.global(qos:.userInitiated).async {
+                    do {
+                        try gifData(frames,delays).write(to:url,options:.atomic)
+                        DispatchQueue.main.async{reply(true,nil)}
+                    } catch { DispatchQueue.main.async{reply(nil,error.localizedDescription)} }
+                }
+            }
+            return
+        }
+        let raw:[Int]
+        if let req=body as? Obj,let block=req["capture"] as? Int, dst != 0, (0..<14000).contains(block) || block==16378 || block==16379 || block==16381 || block==16382 {
+            raw=[174,127,124,174,block>>7,block&127]
+        } else {
+        guard let packet=body as? [Int], (9...96).contains(packet.count),packet.starts(with:[240,0,32,118,125]),(server ? [1,7,8,15,19].contains(packet[5]) : ((1...11).contains(packet[5]) || [13,14,15,19].contains(packet[5]))),packet.last==247,packet.dropFirst().dropLast().allSatisfy({(0...127).contains($0)}),dst != 0 else{return reply(nil,"op-1 disconnected or invalid message.")}
+            raw=packet
+        }
         var list=MIDIPacketList()
         let status:OSStatus=withUnsafeMutablePointer(to:&list){ ptr in
             let start=MIDIPacketListInit(ptr)

@@ -17,6 +17,11 @@ func regular(_ u:URL,_ limit:Int)throws->Data{
  try ensure(v.isRegularFile==true && v.isSymbolicLink != true && (v.fileSize ?? Int.max)<=limit,"file not allowed")
  return try Data(contentsOf:u)
 }
+let workshopURL=URL(string:"https://hundekraft.github.io/op1-workshop/beta/")!
+func checkBase(_ path:String)throws{
+ let bytes=try regular(URL(fileURLWithPath:path),32*1024*1024)
+ try ensure(hashData(bytes)=="c5315218f825f143b415ca554516541898abee843d3a236df0b54c04e1fb13a9","expected the official op-1 original os 246 image. checksum mismatch.")
+}
 struct Build {
  let folder:URL, meta:Obj, id:String
  init(_ url:URL)throws{
@@ -271,6 +276,21 @@ extension App {
    let saved=try String(contentsOf:cfg,encoding:.utf8)
    try ensure(saved.contains("[mcp_servers.qennel]") && saved.contains(exe.path),"registration not confirmed")
    return "mcp registered. restart chatgpt and open a new codex session."
+  case "workshop":
+   return NSWorkspace.shared.open(workshopURL)
+  case "base","chooseBase":
+   let defaults=UserDefaults.standard
+   if op=="chooseBase" {
+    let panel=NSOpenPanel()
+    panel.message="select the official op-1 original os 246 file (.op1). it stays on your mac."
+    guard panel.runModal() == .OK,let file=panel.url else{return [:] as Obj}
+    try checkBase(file.path)
+    defaults.set(file.path,forKey:"teBasePath")
+   }
+   let sibling=Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Firmwares/op1_246.op1").path
+   let path=defaults.string(forKey:"teBasePath") ?? (fm.fileExists(atPath:sibling) ? sibling : "")
+   if path.isEmpty{return ["path":"","valid":false] as Obj}
+   return ["path":path,"valid":(try? checkBase(path)) != nil] as Obj
   case "folder","compile":
    let panel=NSOpenPanel()
    panel.canChooseFiles=false;panel.canChooseDirectories=true
@@ -284,6 +304,10 @@ extension App {
    let p=Process(),log=lib.home.appendingPathComponent("build.log")
    p.executableURL=URL(fileURLWithPath:"/opt/homebrew/bin/python3.14")
    p.arguments=[Bundle.main.path(forResource:"pipeline",ofType:"py")!,folder.path,lib.root.path]
+   if let base=UserDefaults.standard.string(forKey:"teBasePath") ?? req["autoBase"] as? String{
+    try checkBase(base)
+    p.arguments! += ["--base",base]
+   }
    try Data().write(to:log)
    let file=try FileHandle(forWritingTo:log)
    p.standardOutput=file;p.standardError=file
