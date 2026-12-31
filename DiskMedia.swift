@@ -205,7 +205,8 @@ final class DiskMedia {
     private var waves=[String:TapePeaks]()
     private var folders=Set<String>()
     private let types=["clips","loops","recordings","files"]
-    private func clear(){waves.removeAll();key=nil;folders.removeAll();items.removeAll();tracks=[];index=nil}
+    private var localDisk:URL?
+    private func clear(){localDisk=nil;waves.removeAll();key=nil;folders.removeAll();items.removeAll();tracks=[];index=nil}
     private func drive()->Volume? {
         let all=Volume.all().filter{$0.id.opusCandidate}
         return all.count==1 ? all.first : nil
@@ -264,6 +265,29 @@ final class DiskMedia {
     }
     private func perform(_ req:Obj)throws -> Any {
         let action=req["diskMedia"] as? String ?? ""
+        let store=Sessions(),sid=req["session"] as? String ?? ""
+        if action=="sessions"{return store.list()}
+        if action=="restoreMac"{
+            let dest=try store.restore(sid)
+            DispatchQueue.main.async{NSWorkspace.shared.open(dest)}
+            return true
+        }
+        if action=="openSession"{
+            let source=try store.verify(sid)
+            var result=try scan(source)
+            localDisk=source;result["local"]=sid;return result
+        }
+        if action=="saveWav",let raw=req["bytes"] as? String,raw.count<90000000,let bytes=Data(base64Encoded:raw),bytes.count>44,bytes.prefix(4)==Data("RIFF".utf8){
+            let dir=try archive(fm.temporaryDirectory,[],"render")
+            let file=dir.appendingPathComponent("edit.wav")
+            try bytes.write(to:file,options:.withoutOverwriting)
+            DispatchQueue.main.async{NSWorkspace.shared.activateFileViewerSelecting([file])}
+            return true
+        }
+        if let base=localDisk,action != "scan" && action != "poll" {
+            try ensure(["pcm","peaks","export","clip","stems","hashes"].contains(action),"local backup is read only")
+            return try readMedia(req,base,0)
+        }
         guard let v=drive() else{clear();if action=="scan" || action=="poll"{return [:] as Obj};throw Problem("op-1 disconnected")}
         let root=v.url
         if action=="poll" {return ["mounted":String(v.key)]}
@@ -274,6 +298,13 @@ final class DiskMedia {
         try ensure(key==v.key && tracks.count==4,"disk changed. refresh first.")
         func current()throws {try ensure(drive()?.key==v.key,"disk disconnected")}
         func reveal(_ url:URL){DispatchQueue.main.async{NSWorkspace.shared.activateFileViewerSelecting([url])}}
+        if action=="snapshot"{
+            return try store.backup(root,req["name"] as? String ?? "session",current)
+        }
+        if action=="syncPlan" || action=="syncApply" {
+            return try sync(sid,action=="syncApply",v,req["approved"] as? [String] ?? [])
+        }
+        if action=="stems" || action=="hashes"{return try readMedia(req,root,v.key)}
         if action=="eject" {try NSWorkspace.shared.unmountAndEjectDevice(at:root);clear();return true}
         if action=="backup" {
             var files=tracks.compactMap{items[$0]?.url}
@@ -299,21 +330,7 @@ final class DiskMedia {
         }
         guard let id=req["id"] as? String,let f=items[id] else{throw Problem("select a file again")}
         try safe(f.url,root);try f.check()
-        if action=="peaks" {
-            guard let lane=tracks.firstIndex(of:id),f.group=="tape" else{throw Problem("select a tape track")}
-            if waves[id]==nil {
-                waves[id]=TapePeaks(f,lane:lane,clips:index?.clips,mount:v.key,folder:TapePeaks.folder(),force:req["force"] as? Bool==true)
-            }
-            return try waves[id]!.step()
-        }
-        if action=="pcm" {return try f.pcm(req["start"] as? Int ?? -1,req["count"] as? Int ?? 0).base64EncodedString()}
-        if action=="export" {reveal(try archive(root,[f.url],"export"));return true}
-        if action=="clip",let i=req["clip"] as? Int,let clips=index?.clips,clips.indices.contains(i),tracks[clips[i][1]]==id {
-            let c=clips[i],dir=try archive(root,[],"clip")
-            let url=dir.appendingPathComponent("track_\(c[1]+1)_clip_\(c[0]).wav")
-            try exportClip(f,c[2],c[3],url)
-            reveal(url);return true
-        }
+        if ["peaks","pcm","clip","export"].contains(action){return try readMedia(req,root,v.key)}
         try ensure(types.contains(f.group) && ["rename","delete"].contains(action),"tape is read only")
         let dir=try archive(root,[f.url],"before "+action)
         try current();try safe(f.url,root);try f.check()
@@ -328,6 +345,46 @@ final class DiskMedia {
             try fm.moveItem(at:f.url,to:to)
         }
         items[id]=nil;return true
+    }
+    private func readMedia(_ req:Obj,_ root:URL,_ mount:UInt64)throws->Any{
+        let action=req["diskMedia"] as? String ?? ""
+        func reveal(_ url:URL){DispatchQueue.main.async{NSWorkspace.shared.activateFileViewerSelecting([url])}}
+        if action=="hashes"{
+            var result=[String:String]()
+            for (id,f) in items where f.group != "tape"{
+                try safe(f.url,root);try f.check()
+                result[id]=hashData(try Data(contentsOf:f.url))
+            }
+            return result
+        }
+        if action=="stems" {
+            let dir=try archive(root,[],"stems")
+            let stems=tracks.compactMap{items[$0]}
+            try ensure(stems.count==4 && Set(stems.map{$0.frames}).count==1,"track lengths differ")
+            for (i,f) in stems.enumerated(){
+                try safe(f.url,root);try f.check()
+                try exportClip(f,0,f.frames,dir.appendingPathComponent("track_\(i+1).wav"))
+            }
+            reveal(dir);return true
+        }
+        guard let id=req["id"] as? String,let f=items[id] else{throw Problem("select audio again")}
+        try safe(f.url,root);try f.check()
+        if action=="peaks" {
+            guard let lane=tracks.firstIndex(of:id),f.group=="tape" else{throw Problem("select a tape track")}
+            if waves[id]==nil {
+                waves[id]=TapePeaks(f,lane:lane,clips:index?.clips,mount:mount,folder:mount==0 ? nil:TapePeaks.folder(),force:req["force"] as? Bool==true)
+            }
+            return try waves[id]!.step()
+        }
+        if action=="pcm" {return try f.pcm(req["start"] as? Int ?? -1,req["count"] as? Int ?? 0).base64EncodedString()}
+        if action=="export" {reveal(try archive(root,[f.url],"export"));return true}
+        if action=="clip",let i=req["clip"] as? Int,let clips=index?.clips,clips.indices.contains(i),tracks[clips[i][1]]==id {
+            let c=clips[i],dir=try archive(root,[],"clip")
+            let url=dir.appendingPathComponent("track_\(c[1]+1)_clip_\(c[0]).wav")
+            try exportClip(f,c[2],c[3],url)
+            reveal(url);return true
+        }
+        throw Problem("unknown file request")
     }
     private func receive(_ bytes:Data,_ name:String,_ dir:URL,_ root:URL,_ current:()throws->Void)throws {
         try safe(dir,root)
@@ -437,6 +494,16 @@ extension DiskMedia {
             catch let error as Problem where error.text != "unsafe write allowed" {}
         }
         try ensure(disk.items.count==6 && disk.index==nil && !valid("../tape") && !valid("hello/world"),"safe fallback")
+        let base=fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer{try? fm.removeItem(at:base)}
+        let sessions=Sessions(base)
+        let row=try sessions.backup(root,"test"){}
+        let sid=row["id"] as! String
+        let local=try sessions.verify(sid)
+        let snapLocal=try DiskMedia().scan(local)
+        try ensure((snapLocal["rows"] as? [Obj])?.count==7,"offline library")
+        try Data([1]).write(to:local.appendingPathComponent("tape/track_1.aif"))
+        try ensure((try? sessions.verify(sid))==nil,"session damage")
         print("Disk mode, tape index, clip export, library and loops OK")
     }
 }
@@ -485,8 +552,9 @@ extension DiskMedia {
                     guard demo.count<=26000000,let bytes=Data(base64Encoded:demo),bytes.prefix(4)==Data("RIFF".utf8),bytes.count>=44,bytes[8..<12]==Data("WAVE".utf8),to.pathExtension.lowercased()=="wav" else{throw Problem("invalid demo audio")}
                     try bytes.write(to:to,options:.withoutOverwriting)
                 }else{
-                    guard let v=self.drive(),v.key==self.key,let id=req["id"] as? String,let f=self.items[id] else{throw Problem("disk changed")}
-                    try self.safe(f.url,v.url);try f.check()
+                    let device=self.drive()
+                    guard let source=self.localDisk ?? (device?.key==self.key ? device?.url:nil),let id=req["id"] as? String,let f=self.items[id] else{throw Problem("disk changed")}
+                    try self.safe(f.url,source);try f.check()
                     if f.group=="tape" {
                         guard let i=req["clip"] as? Int,let clips=self.index?.clips,clips.indices.contains(i),self.tracks[clips[i][1]]==id else{throw Problem("select a clip")}
                         let c=clips[i],tmp=fm.temporaryDirectory.appendingPathComponent(UUID().uuidString+".wav")
@@ -498,5 +566,128 @@ extension DiskMedia {
                 finish(nil)
             }catch{finish(error)}
         }
+    }
+}
+
+struct Sessions {
+    let root:URL
+    init(_ base:URL=Library().home){root=base.appendingPathComponent("Sessions",isDirectory:true)}
+    func folder(_ id:String)throws->URL {
+        try ensure(UUID(uuidString:id) != nil,"invalid session")
+        let u=root.appendingPathComponent(id)
+        try ensure(u.resolvingSymlinksInPath().path==u.standardizedFileURL.path,"unexpected session link")
+        return u
+    }
+    func manifest(_ id:String)throws->Obj{
+        let u=try folder(id)
+        let m=try load(u.appendingPathComponent("index.json"))
+        try ensure(m["id"] as? String==id && m["files"] is [String:String],"invalid session index")
+        return m
+    }
+    func list()->[Obj] {
+        (try? fm.contentsOfDirectory(atPath:root.path))?.compactMap{ id -> Obj? in
+            guard var m=try? manifest(id) else{return nil}
+            m["files"]=nil;return m
+        }.sorted{($0["date"] as? String ?? "")>($1["date"] as? String ?? "")} ?? []
+    }
+    func checked(_ base:URL,_ path:String)throws->URL {
+        let u=base.appendingPathComponent(path)
+        try ensure(!path.isEmpty && !path.split(separator:"/",omittingEmptySubsequences:false).contains{["",".",".."].contains(String($0))} && u.resolvingSymlinksInPath().path==u.standardizedFileURL.path && u.standardizedFileURL.path.hasPrefix(base.standardizedFileURL.path+"/"),"invalid session path")
+        return u
+    }
+    func verify(_ id:String)throws->URL {
+        let base=try folder(id).appendingPathComponent("disk")
+        let files=try manifest(id)["files"] as! [String:String]
+        let names=Set(files.keys.map{$0.lowercased()})
+        for n in 1...4 {try ensure(names.contains("tape/track_\(n).aif"),"missing track")}
+        for (name,hash) in files {
+            let url=try checked(base,name)
+            let bytes=try Data(contentsOf:url,options:.mappedIfSafe)
+            try ensure(hashData(bytes)==hash,"damaged session · "+name)
+        }
+        return base
+    }
+    func backup(_ disk:URL,_ label:String,_ check:()throws->Void)throws->Obj{
+        let id=UUID().uuidString,dir=try folder(id),base=dir.appendingPathComponent("disk")
+        try fm.createDirectory(at:base,withIntermediateDirectories:true)
+        var finished=false
+        defer{if !finished{try? fm.removeItem(at:dir)}}
+        var files=[String:String](),size=0,failed=false
+        guard let iter=fm.enumerator(at:disk,includingPropertiesForKeys:[.isDirectoryKey,.isSymbolicLinkKey,.isRegularFileKey],options:[],errorHandler:{_,_ in failed=true;return false}) else{throw Problem("disk unreadable")}
+        for case let u as URL in iter {
+            let path=String(u.standardizedFileURL.path.dropFirst(disk.standardizedFileURL.path.count+1))
+            if [".Trashes",".Spotlight-V100",".fseventsd",".TemporaryItems",".DS_Store"].contains(String(path.split(separator:"/").first ?? "")) || u.lastPathComponent.hasPrefix("._"){iter.skipDescendants();continue}
+            let a=try u.resourceValues(forKeys:[.isDirectoryKey,.isRegularFileKey,.isSymbolicLinkKey])
+            try ensure(a.isSymbolicLink != true,"unexpected symlink")
+            let output=try checked(base,path)
+            if a.isDirectory==true {try fm.createDirectory(at:output,withIntermediateDirectories:true);continue}
+            try ensure(a.isRegularFile==true,"unexpected disk entry")
+            let bytes=try Data(contentsOf:u)
+            try bytes.write(to:output,options:.withoutOverwriting)
+            files[path]=hashData(bytes);size+=bytes.count
+        }
+        try ensure(!failed,"incomplete disk read")
+        try check()
+        var row:Obj=["id":id,"date":ISO8601DateFormatter().string(from:Date()),"name":String(label.prefix(60)),"count":files.count,"bytes":size,"files":files]
+        try json(row).write(to:dir.appendingPathComponent("index.json"),options:.atomic)
+        _=try verify(id);finished=true;row["files"]=nil;return row
+    }
+    func restore(_ id:String)throws->URL{
+        let source=try verify(id)
+        let base=fm.homeDirectoryForCurrentUser.appendingPathComponent("Music/Qennel/session "+UUID().uuidString)
+        try ensure(!base.resolvingSymlinksInPath().path.hasPrefix("/Volumes/"),"use local music storage")
+        try fm.createDirectory(at:base,withIntermediateDirectories:true)
+        let files=try manifest(id)["files"] as! [String:String]
+        for (path,hash) in files{
+            let dest=try checked(base,path)
+            try fm.createDirectory(at:dest.deletingLastPathComponent(),withIntermediateDirectories:true)
+            try fm.copyItem(at:checked(source,path),to:dest)
+            let copy=try Data(contentsOf:dest)
+            try ensure(hashData(copy)==hash,"restore verification failed")
+        }
+        return base
+    }
+}
+extension DiskMedia {
+    func mcpMedia(_ op:String,_ id:String)throws->Any{
+        let store=Sessions()
+        switch op{
+        case "list_audio_sessions":return store.list()
+        case "verify_audio_session":_=try store.verify(id);return ["verified":true,"id":id]
+        case "list_session_audio":
+            let disk=try store.verify(id)
+            return try scan(disk)
+        case "list_device_audio","backup_audio_session":
+            guard let v=drive() else{throw Problem("connect one original op-1 in disk mode")}
+            let s=try scan(v.url)
+            if op=="list_device_audio"{return s}
+            return try store.backup(v.url,"mcp backup"){try ensure(self.drive()?.key==v.key,"disk changed")}
+        default:throw Problem("unknown audio command")
+        }
+    }
+    func sync(_ id:String,_ apply:Bool,_ v:Volume,_ approved:[String])throws->Obj {
+        let store=Sessions(),base=try store.verify(id),hashes=try store.manifest(id)["files"] as! [String:String]
+        var present=Set<String>(),names=Set<String>(),todo=[String](),conflicts=[String](),same=[String]()
+        for f in items.values where f.group != "tape" {
+            let bytes=try Data(contentsOf:f.url)
+            present.insert(hashData(bytes))
+            names.insert(String(f.url.deletingPathExtension().path.dropFirst(v.url.path.count+1)).lowercased())
+        }
+        for path in hashes.keys.sorted() where path.hasPrefix("library/") {
+            let u=try store.checked(base,path),folder=String((path as NSString).deletingLastPathComponent.dropFirst(8))
+            guard ["aif","aiff","wav","loop"].contains(u.pathExtension.lowercased()) else{continue}
+            if present.contains(hashes[path]!){same.append(path);continue}
+            let name=(path as NSString).deletingPathExtension.lowercased()
+            if !folders.contains(folder) || names.contains(name) || folder=="loops" || !Self.valid(u.deletingPathExtension().lastPathComponent,limit:folder=="clips" ? 14:42){conflicts.append(path);continue}
+            todo.append(path);names.insert(name);present.insert(hashes[path]!)
+        }
+        if apply{
+            try ensure(todo==approved,"inventory changed · review sync again")
+            for path in todo{
+                let u=try store.checked(base,path),target=try store.checked(v.url,path)
+                try receive(Data(contentsOf:u),u.lastPathComponent,target.deletingLastPathComponent(),v.url){try ensure(self.drive()?.key==v.key,"disk changed")}
+            }
+        }
+        return ["missing":todo,"skipped":conflicts,"same":same]
     }
 }

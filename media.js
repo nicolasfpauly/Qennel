@@ -1,6 +1,7 @@
 ;(()=>{
  const groups=['clips','loops','recordings','files'],rate=44100
  let page='',data={},demo=null,epoch=0,working=false,ctx,token=0,sources=[],playing=false,offset=0,origin=0,limit=0
+ let zoom=1,pan=0
  let group='',chosen=null,clip=-1,muted=new Set(),solo=-1,filter='',peakCache=new Map(),waveID=0
  const sec=f=>f.frames/f.rate,tracks=()=>data.rows.filter(r=>r.group==='tape')
  const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
@@ -164,7 +165,7 @@
    const end=deck==='tape'?tapeLength():chosen?sec(chosen):0
    const time=$(deck+'Clock')
    if(time)time.textContent=clock(saved[deck])+' / '+clock(end)
-   for(const h of $(page).querySelectorAll((deck==='tape'?'.dmLane':'.dmWave')+' .dmHead'))h.style.left=(end?100*saved[deck]/end:0)+'%'
+   for(const h of $(page).querySelectorAll((deck==='tape'?'.dmLane':'.dmWave')+' .dmHead'))h.style.left=(end?100*(deck==='tape'?(saved[deck]/end-pan)*zoom:saved[deck]/end):0)+'%'
   }
  }
  function stop(){
@@ -224,7 +225,7 @@
   return btoa(s)
  }
  function demoWave(f){
-  const a=signal(f,0,f.frames),buf=new ArrayBuffer(44+2*a.length),d=new DataView(buf)
+  const a=f.pcm||signal(f,0,f.frames),buf=new ArrayBuffer(44+2*a.length),d=new DataView(buf)
   function tag(pos,s){for(const c of s)d.setUint8(pos++,c.charCodeAt(0))}
   tag(0,'RIFF');d.setUint32(4,buf.byteLength-8,true);tag(8,'WAVEfmt ');d.setUint32(16,16,true)
   d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,f.rate,true);d.setUint32(28,2*f.rate,true)
@@ -232,22 +233,219 @@
   for(let i=0;i<a.length;i++)d.setInt16(44+2*i,Math.round(Math.max(-1,Math.min(1,a[i]))*32767),true)
   return encode(new Uint8Array(buf))
  }
+ // Non-destructive renders. All positions are in source seconds.
+ function renderEdit(src,hz,opt){
+  const start=Math.round(opt.start*hz),last=Math.min(src.length,Math.round(opt.end*hz)),ratio=2**(opt.pitch/12)
+  if(!(start>=0&&last>start&&ratio>=.5&&ratio<=2))throw Error('check in, out and pitch')
+  const n=Math.ceil((last-start)/ratio)
+  if(n>26000000)throw Error('shorten selection')
+  const result=new Float32Array(n)
+  for(let i=0;i<n;i++){
+   const at=Math.min(last-1,start+(opt.reverse?n-1-i:i)*ratio),a=Math.floor(at),frac=at-a
+   const gain=Math.min(1,opt.fadeIn?i/(hz*opt.fadeIn):1,opt.fadeOut?(n-1-i)/(hz*opt.fadeOut):1)
+   result[i]=(src[a]*(1-frac)+src[Math.min(a+1,last-1)]*frac)*gain
+  }
+  return result
+ }
+ function analyse(a,hz){
+  // 10 ms energy flux and octave-folded spectral energy using Goertzel filters.
+  const hop=Math.round(hz/100),env=[],chroma=Array(12).fill(0)
+  let previous=0
+  for(let i=0;i+hop<=a.length;i+=hop){
+   let sum=0;for(let j=i;j<i+hop;j++)sum+=a[j]*a[j]
+   const v=Math.sqrt(sum/hop);env.push(Math.max(0,v-previous));previous=v
+  }
+  let best=0,bpm=0
+  if(env.length>=300)for(let lag=32;lag<=100;lag++){
+   let x=0,y=0,z=0
+   for(let i=lag;i<env.length;i++){x+=env[i]*env[i-lag];y+=env[i]**2;z+=env[i-lag]**2}
+   const score=x/Math.sqrt(y*z||1)
+   if(score>best+.01){best=score;bpm=Math.round(6000/lag)}
+  }
+  const n=Math.min(a.length,Math.round(hz*.16))
+  if(n>128)for(let m=36;m<=83;m++){
+   const k=2*Math.cos(2*Math.PI*440*2**((m-69)/12)/hz)
+   for(let block=0;block<24;block++){
+    const at=Math.floor((a.length-n)*block/23)
+    let x=0,y=0
+    for(let i=0;i<n;i++){const p=a[at+i]+k*x-y;y=x;x=p}
+    chroma[m%12]+=Math.sqrt(Math.max(0,x*x+y*y-k*x*y))
+   }
+  }
+  const total=chroma.reduce((x,y)=>x+y,0)
+  let key='—',confidence=0
+  for(let i=0;i<12;i++)for(const third of [3,4]){
+   const triad=[i,(i+third)%12,(i+7)%12].map(j=>chroma[j]/(total||1))
+   const v=triad[0]+triad[1]+triad[2]
+   if(v>confidence&&Math.min(...triad)>.07){confidence=v;key='c c♯ d e♭ e f f♯ g a♭ a b♭ b'.split(' ')[i]+(third===3?' minor':' major')}
+  }
+  return (best>.26?bpm:'—')+' bpm · '+(confidence>.46?key:'—')+' · estimate'
+ }
+ function modal(title){
+  const d=el(document.body,'dialog','','studio')
+  const h=el(d,'div','','dmTools');el(h,'strong',title);button(h,'close',()=>d.close(),'dmPush')
+  d.onclose=()=>{d._stop?.();d.remove()};d.showModal();return d
+ }
+ async function audioBuffer(f,seconds=600){
+  const id=epoch,n=Math.min(f.frames,Math.round(seconds*f.rate))
+  if(n>26000000)throw Error('audio exceeds render limit')
+  const a=new Float32Array(n)
+  for(let i=0;i<n;i+=480000){
+   if(id!==epoch)throw Error('audio view changed')
+   a.set(await samples(f,i,Math.min(n-i,480000)),i)
+  }
+  return a
+ }
+ async function editor(f){
+  if(working)return
+  stop()
+  const id=epoch,d=modal(f.name+' · edit a copy'),status=el(d,'p','reading audio…')
+  let source,src
+  d._stop=()=>{source?.stop();source=null}
+  try{
+   src=await audioBuffer(f)
+   if(!d.open||id!==epoch)return
+   status.textContent=analyse(src.subarray(0,f.rate*30),f.rate)
+  }catch(e){status.textContent=e.message;return}
+  const lane=el(d,'div','','dmWave'),canvas=el(lane,'canvas')
+  const grid=el(d,'div','','editGrid'),fields={}
+  const len=sec(f)
+  for(const [label,key,value,max,step] of [['in · s','start',0,len,.001],['out · s','end',len,len,.001],['fade in · s','fadeIn',0,len,.01],['fade out · s','fadeOut',0,len,.01],['pitch · st','pitch',0,12,1]]){
+   const field=el(el(grid,'label',label),'input');field.type='number';field.min=key==='pitch'?-12:0;field.max=max;field.step=step;field.value=Number(value.toFixed(5));fields[key]=field
+  }
+  const reverse=el(el(grid,'label','reverse'),'input');reverse.type='checkbox'
+  const tools=el(d,'div','','dmTools'),info=el(d,'p','mono wav · pitch also changes duration')
+  let rendered
+  function update(){
+   d._stop();rendered=null
+   try{
+    const values={reverse:reverse.checked}
+    for(const [k,v] of Object.entries(fields)){
+     if(!v.value||+v.value<+v.min||+v.value>+v.max+.00001)throw Error('check '+k)
+     values[k]=+v.value
+    }
+    const pcm=renderEdit(src,f.rate,values)
+    rendered={pcm,id:'edit',frames:pcm.length,rate:f.rate,name:'edit.wav',group:'files'}
+    peakCache.delete('edit');remember(rendered,0,pcm);wave(canvas,rendered,0,pcm.length)
+    info.textContent=sec(rendered).toFixed(2)+' s · mono wav · originals stay untouched'
+   }catch(e){info.textContent=e.message}
+  }
+  grid.onchange=update;update()
+  button(tools,'▷ preview',async()=>{
+   if(!rendered)return
+   d._stop();ctx??=new AudioContext();await ctx.resume()
+   if(!d.open)return
+   const buf=ctx.createBuffer(1,rendered.frames,rendered.rate);buf.copyToChannel(rendered.pcm,0)
+   source=ctx.createBufferSource();source.buffer=buf;source.connect(ctx.destination);source.start()
+  })
+  button(tools,'stop',d._stop)
+  button(tools,'save wav ↗',async()=>{
+   if(!rendered)return
+   try{await bridge({diskMedia:'saveWav',bytes:demoWave(rendered)});info.textContent='saved in music/qennel'}catch(e){info.textContent=e.message}
+  },'black dmPush')
+  if(!data.local&&data.folders.includes('files'))button(tools,'add to files…',async()=>{
+   if(!rendered||id!==epoch)return
+   d.close();await putCopy(rendered,'files')
+  })
+ }
+ async function putCopy(f,folder){
+  if(working||data.local||!folder||!data.folders.includes(folder)||folder==='loops')return
+  const id=epoch
+  try{
+   if(sec(f)>90)throw Error('trim to 90 seconds or less first')
+   if(f.group==='loops')throw Error('use edit to render a mono copy of the loop')
+   const name=(f.source?'t'+(f.source.group==='tape'?data.clips[f.cut][1]+1:1)+' clip '+data.clips[f.cut][0]:f.name.replace(/\.[^.]+$/,'')).slice(0,14).trim()+'.wav'
+   const raw=demoWave({...f,pcm:f.pcm||await audioBuffer(f)})
+   if(epoch!==id)return
+   const bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0))
+   await importFiles([new File([bytes],name,{type:'audio/wav'})],folder)
+  }catch(e){note(e.message)}
+ }
+ let internal=null
  function dragSource(row,f){
   row.onmousedown=e=>{
    if(e.button!==0||working||e.target.closest('input,.dmFlat'))return
    const id=epoch
-   function clear(){window.removeEventListener('mousemove',move);window.removeEventListener('mouseup',clear)}
+   function clear(){window.removeEventListener('mousemove',move);window.removeEventListener('mouseup',up);window.removeEventListener('blur',clear);internal=null;unmark()}
+   function up(u){
+    const destination=hover?.dataset.folder,dragging=internal
+    clear()
+    if(dragging&&destination){u.preventDefault();putCopy(f,destination)}
+   }
    function move(m){
     if(!m.buttons||id!==epoch)return clear()
     if(Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<5)return
-    clear();m.preventDefault()
+    m.preventDefault();internal=f;unmark()
+    const target=document.elementFromPoint?.(m.clientX,m.clientY)?.closest('[data-folder]')
+    if(target&&!data.local){hover=target;target.classList.add('dmTarget')}
+    // Use native Finder promises once the drag reaches a window edge.
+    if(f.source&&window.innerWidth&&m.clientX>16&&m.clientX<window.innerWidth-16&&m.clientY>16&&m.clientY<window.innerHeight-16)return
+    clear()
     const req={diskMedia:'drag',id:f.source?.id||f.id,name:f.name}
+    if(f.pcm||mock){req.demoWav=demoWave(f);req.name=f.name.replace(/\.[^.]+$/,'.wav')}
     if(f.source)req.clip=f.cut
-    if(mock){req.demoWav=demoWave(f);req.name=f.name.replace(/\.[^.]+$/,'.wav')}
     bridge(req).catch(err=>note(err.message))
    }
-   window.addEventListener('mousemove',move);window.addEventListener('mouseup',clear)
+   window.addEventListener('mousemove',move);window.addEventListener('mouseup',up);window.addEventListener('blur',clear)
   }
+ }
+ let meta={},filterMode='',duplicates=new Set()
+ const tagKey=f=>(mock?'demo/':'')+f.path
+ function tags(f){return meta[tagKey(f)]||{}}
+ function editTags(f){
+  const d=modal(f.name),old=tags(f)
+  const fav=el(el(d,'label',' favourite '),'input');fav.type='checkbox';fav.checked=!!old.fav
+  const collection=el(d,'input');collection.placeholder='collection';collection.value=old.collection||''
+  const text=el(d,'input');text.placeholder='tags, comma separated';text.value=old.tags||''
+  const submit=button(d,'save',async()=>{
+   meta[tagKey(f)]={fav:fav.checked,collection:collection.value.trim(),tags:text.value.trim()}
+   if(!mock)try{await bridge({catalogue:JSON.stringify(meta)})}catch(e){note(e.message);return}
+   d.close();$(page)._fill?.()
+  },'black')
+ }
+ async function sessionPanel(){
+  const d=modal('sessions'),status=el(d,'p','save the active tape and all files visible in disk mode. restore opens a new copy on your mac.')
+  const controls=el(d,'div','','dmTools'),list=el(d,'div')
+  let active=false
+  async function task(label,fn){
+   if(active||working)return
+   stop();active=working=true;status.textContent=label
+   try{await fn()}catch(e){status.textContent=e.message}finally{active=working=false}
+  }
+  if(data.rows&&!data.local){
+   const input=el(controls,'input');input.placeholder='session name'
+   button(controls,'save session',()=>task('copying and verifying…',async()=>{
+    if(mock){status.textContent='demo · use disk mode to create a verified backup';return}
+    const result=await call('snapshot',{name:input.value.trim()||'session'})
+    status.textContent=result.count+' files verified';await refresh()
+   }),'black')
+   button(controls,'export 4 stems ↗',()=>task('exporting…',async()=>{
+    if(mock){status.textContent='stem export requires a real tape';return}
+    await call('stems');status.textContent='four aligned wav files in music/qennel'
+   }))
+  }
+  if(data.local)button(controls,'export 4 stems ↗',()=>task('exporting…',async()=>{await call('stems');status.textContent='stems exported'}))
+  async function refresh(){
+   list.replaceChildren()
+   if(mock){el(list,'p','demo · no device writes');return}
+   const rows=await call('sessions')
+   if(!rows.length)el(list,'p','no saved sessions yet')
+   for(const r of rows){
+    const line=el(list,'div','','dmTools sessionRow')
+    el(line,'span',r.name+' · '+r.date.slice(0,16).replace('T',' ')+' · '+r.count+' files')
+    button(line,'open',()=>{if(working)return;d.close();scan(false,r.id)},'dmPush')
+    button(line,'restore to mac',()=>task('verifying…',async()=>{await call('restoreMac',{session:r.id});status.textContent='restored in music/qennel'}))
+    if(data.rows&&!data.local)button(line,'sync…',()=>task('comparing file contents…',async()=>{
+     const plan=await call('syncPlan',{session:r.id})
+     status.textContent=plan.same.length+' matching · '+plan.skipped.length+' skipped (loop, conflict or missing folder) · '+plan.missing.length+' to add'
+     if(plan.missing.length&&await confirmAction('copy missing sounds to op-1?',plan.missing.join('\n')+'\nno replacements or deletions.')){
+      await call('syncApply',{session:r.id,approved:plan.missing})
+      d.close();working=false;await scan();note('sync complete · eject before leaving disk mode')
+     }
+    }))
+   }
+  }
+  try{await refresh()}catch(e){status.textContent=e.message}
  }
  function cutFile(i){
   const [id,ch,start,end]=data.clips[i],source=tracks()[ch]
@@ -358,6 +556,27 @@
   const picker=el(bar,'input');picker.type='file';picker.hidden=true;picker.multiple=true;picker.accept='.aif,.aiff,.wav'
   picker.onchange=()=>{importFiles([...picker.files],group);picker.value=''}
   const add=button(bar,'+ import',()=>picker.click(),'dmPush')
+  const mode=el(bar,'select');mode.setAttribute('aria-label','filter sounds')
+  for(const [v,t] of [['','all'],['stars','favourites'],['dup','duplicates'],...Array.from(new Set(files.map(f=>tags(f).collection).filter(Boolean))).map(c=>['c:'+c,c])]){
+   const option=el(mode,'option',t);option.value=v
+  }
+  mode.value=filterMode
+  mode.onchange=async()=>{
+   const id=epoch
+   filterMode=mode.value
+   if(filterMode==='dup'){
+    try{
+     note('checking file contents…')
+     const hashes=mock?Object.fromEntries(files.map(f=>[f.id,f.id])):await call('hashes')
+     if(id!==epoch)return
+     const counts=new Map()
+     for(const h of Object.values(hashes))counts.set(h,(counts.get(h)||0)+1)
+     duplicates=new Set(files.filter(f=>counts.get(hashes[f.id])>1).map(f=>f.id))
+     note(duplicates.size+' identical files · no files removed')
+    }catch(e){note(e.message);mode.value=filterMode=''}
+   }
+   fill()
+  }
   const list=el(middle,'div','','dmList')
   let rows=[]
   function tree(){
@@ -367,7 +586,7 @@
    root.setAttribute('aria-pressed',String(!group))
    if(!group)el(top,'span','all · '+files.length,'dmQuiet dmPush')
    search.placeholder='search '+(group.split('/').pop()||'library')
-   if(group.split('/')[0]==='files')button(top,'+ folder',()=>{
+   if(!data.local&&group.split('/')[0]==='files')button(top,'+ folder',()=>{
     const field=el(top,'input');field.placeholder='name ↵';field.maxLength=14;field.focus()
     field.onkeydown=e=>{if(e.key==='Escape')field.remove();if(e.key==='Enter'){const name=field.value.trim();field.remove();newFolder(name)}}
     field.onblur=()=>field.remove()
@@ -392,7 +611,7 @@
    }
    for(const k of groups)if(data.folders.includes(k))branch(k,0)
    add.title=group?'import into '+group:'select a destination folder to import'
-   add.disabled=group==='loops'||!data.folders.includes(group)
+   add.disabled=!!data.local||group==='loops'||!data.folders.includes(group)
    if(add.disabled)delete middle.dataset.folder;else middle.dataset.folder=group
   }
   function select(f,listen=false){
@@ -415,10 +634,12 @@
     lane.onclick=e=>{focusDeck('library');seek((e.clientX-lane.getBoundingClientRect().left)/lane.clientWidth*sec(f))}
     const controls=el(panel,'div','','dmTools')
     transport(controls,'library')
+    button(controls,'edit',()=>editor(f))
+    if(!f.source)button(controls,tags(f).fav?'★':'☆',()=>editTags(f)).title='favourite, collection and tags'
     if(f.source)button(controls,'export ↗',()=>action('clip',{id:f.source.id,clip:f.cut}),'dmPush')
     else {
      button(controls,'export ↗',()=>action('export',{id:f.id}),'dmPush')
-     const actions=el(panel,'div','','dmTools')
+     const actions=el(panel,'div','','dmTools');actions.hidden=!!data.local
      const input=el(actions,'input');input.value=f.name.replace(/\.[^.]+$/,'');input.maxLength=['clips','loops'].includes(f.group)?14:42;input.setAttribute('aria-label','file name')
      const rename=()=>action('rename',{id:f.id,name:input.value})
      input.onkeydown=e=>{if(e.key==='Enter')rename()}
@@ -431,7 +652,7 @@
   p._select=select
   function fill(){
    list.replaceChildren()
-   rows=files.filter(f=>(!group||folderOf(f)===group||folderOf(f).startsWith(group+'/'))&&f.path.toLowerCase().includes(filter.trim().toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))
+   rows=files.filter(f=>(!group||folderOf(f)===group||folderOf(f).startsWith(group+'/'))&&[f.path,tags(f).tags,tags(f).collection].join(' ').toLowerCase().includes(filter.trim().toLowerCase())&&(!filterMode||(filterMode==='stars'?tags(f).fav:filterMode==='dup'?duplicates.has(f.id):'c:'+tags(f).collection===filterMode))).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))
    const paths=!group||rows.some(f=>folderOf(f)!==group)
    list.scrollTop=0
    const labels=el(list,'div','','dmLabels')
@@ -441,7 +662,7 @@
     const r=el(list,'div','','dmEntry')
     r.onclick=()=>{select(f);focusDeck('library')};r.title=f.path+' · drag to finder';dragSource(r,f)
     button(r,'▷',e=>{e.stopPropagation();select(f,true)},'dmFlat').setAttribute('aria-label','play '+f.name)
-    const label=el(r,'div',f.name)
+    const label=el(r,'div',(tags(f).fav?'★ ':'')+f.name)
     if(paths){
      r.dataset.path=folderOf(f)
      const path=el(label,'span',r.dataset.path,'dmPath')
@@ -453,6 +674,7 @@
    select(rows.find(f=>f.path===lastPath)|| (rows.includes(chosen)?chosen:rows[0]));lastPath=''
   }
   search.oninput=()=>{filter=search.value;fill()}
+  p._fill=()=>{draw()}
   tree();fill()
   p._move=dir=>{if(!rows.length)return;const next=rows[Math.min(rows.length-1,Math.max(0,rows.indexOf(chosen)+dir))];if(next!==chosen)select(next,true);list.querySelector('.on')?.scrollIntoView({block:'nearest'})}
  }
@@ -476,7 +698,7 @@
   await scan()
  }
  async function importFiles(files,folder){
-  if(!files.length||working||!page||!data.folders?.includes(folder)||folder==='loops')return
+  if(data.local||!files.length||working||!page||!data.folders?.includes(folder)||folder==='loops')return
   const id=epoch,mode=mock
   if(!mode&&!(await confirmAction('import '+files.length+' to '+folder+'?',files.map(f=>f.name).join('\n')+'\n\nexisting files will be kept. eject before leaving disk mode.')))return
   if(id!==epoch)return
@@ -517,7 +739,7 @@
   if(kind==='dragleave'){if(!e.relatedTarget)unmark();return}
   const target=e.target.closest('[data-folder]')
   unmark()
-  if(!target){e.dataTransfer.dropEffect='none';if(kind==='drop')note('drop on clips, recordings or a folder in files');return}
+  if(!target||data.local){e.dataTransfer.dropEffect='none';if(kind==='drop')note('drop on clips, recordings or a folder in files');return}
   if(kind==='dragover'){e.dataTransfer.dropEffect='copy';hover=target;target.classList.add('dmTarget');return}
   return importFiles([...e.dataTransfer.files],target.dataset.folder)
  },true)
@@ -525,14 +747,16 @@
   const length=tapeLength(),bar=p.querySelector('.dmBar')||p
   transport(bar,'tape')
   el(bar,'span',tapeLabel(),'dmPush').id='tapeWaveStatus'
-  button(bar,'back up tape ↗',()=>action('backup'))
+  const minus=button(bar,'−',()=>viewport(zoom/2,.5,0),'dmFlat')
+  const plus=button(bar,'+',()=>viewport(zoom*2,.5,0),'dmFlat')
+  minus.title='zoom out';plus.title='zoom in'
   const ruler=el(p,'div','','dmRuler')
   for(let j=0;j<=10;j++)el(ruler,'span',clock(j*length/10))
   const [loop,a,b]=data.markers
   if(loop&&a>=0&&b>a&&b<=length*rate){const m=el(ruler,'i','','dmLoop');m.style.left=a/rate/length*100+'%';m.style.width=(b-a)/rate/length*100+'%';m.title='loop · '+clock(a/rate)+' – '+clock(b/rate)}
-  const jump=e=>{focusDeck('tape');const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*length)}
+  const jump=e=>{focusDeck('tape');const r=e.currentTarget.getBoundingClientRect();seek((pan+(e.clientX-r.left)/r.width/zoom)*length)}
   ruler.onclick=jump
-  const lanes=el(p,'div'),regions=[]
+  const lanes=el(p,'div','','dmTracks'),regions=[]
   p._lights=tapeLights(regions)
   function selection(){
    lanes.querySelectorAll('.dmClip').forEach(x=>x.classList.toggle('on',clip>=0&&+x.dataset.cut===clip))
@@ -550,24 +774,49 @@
    cuts.forEach(([id,ch,start,end],j)=>{
     if(ch!==i)return
     const b=button(lane,'',e=>{if(data.indexed){e.stopPropagation();clip=j;focusDeck('tape');selection();pickCut(j);redraw();seek(start/rate)}},'dmClip')
-    regions.push({start,end,lane:i,button:b,lit:false})
+    regions.push({start,end,lane:i,button:b,lit:false,f})
     if(data.indexed)dragSource(b,cutFile(j))
     b.dataset.cut=data.indexed?j:-1;b.title='track '+(i+1)+' · '+(data.indexed?'clip '+id+' · ':'')+clock(start/rate)+' – '+clock(end/rate)
     b.style.left=start/rate/length*100+'%';b.style.width=(end-start)/rate/length*100+'%'
     wave(el(b,'canvas'),f,start,end)
    })
   })
+  function viewport(z,anchor,delta){
+   z=clamp(z,1,32)
+   pan=clamp(pan+anchor/zoom-anchor/z+delta/zoom,0,1-1/z);zoom=z
+   for(let i=0;i<=10;i++)ruler.children[i].textContent=clock(length*(pan+i/(10*z)))
+   if(ruler.children[11]){
+    const m=ruler.children[11],lo=clamp((a/rate/length-pan)*z,0,1),hi=clamp((b/rate/length-pan)*z,0,1)
+    m.style.left=lo*100+'%';m.style.width=(hi-lo)*100+'%'
+   }
+   const scale=length*rate
+   for(const r of regions){
+    const from=Math.max(r.start,Math.floor(pan*scale)),to=Math.min(r.end,Math.ceil((pan+1/z)*scale))
+    const b=r.button;b.hidden=from>=to
+    if(!b.hidden){b.style.left=Math.max(0,(from/scale-pan)*z*100)+'%';b.style.width=(to-from)/scale*z*100+'%';wave(b.children[0],r.f,from,to)}
+   }
+   minus.disabled=z===1;plus.disabled=z===32;position()
+  }
+  ruler.onwheel=lanes.onwheel=e=>{
+   if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX))return
+   e.preventDefault()
+   const box=ruler.getBoundingClientRect()
+   if(e.ctrlKey||e.metaKey)viewport(zoom*Math.exp(-e.deltaY*.015),clamp((e.clientX-box.left)/box.width,0,1),0)
+   else viewport(zoom,0,(e.deltaX||e.deltaY)/box.width)
+  }
+  if(zoom!==1)viewport(zoom,0,0)
   selection();mix()
  }
  function draw(){
   if(!page)return
   const p=$(page);p.replaceChildren();p._move=null;p._select=null;p._layout=null;p._lights=null
   const head=el(p,'div','','dmBar');el(head,'h1',page)
-  el(head,'span',mock?'demo · tape read only':data.rows?'op-1 / disk · tape read only':'offline')
+  el(head,'span',mock?'demo · tape read only':data.local?'local · read only':data.rows?'op-1 / disk · tape read only':'offline')
   if(data.rows)tape(p)
+  button(head,'sessions',sessionPanel)
   if(!mock){
-   button(head,'refresh',()=>scan(true))
-   if(data.rows)button(head,'eject ↗',()=>action('eject'))
+   button(head,data.local?'device':'refresh',()=>scan(true))
+   if(data.rows&&!data.local)button(head,'eject ↗',()=>action('eject'))
   }
   if(!data.rows){
    const box=el(p,'div','','dmWelcome')
@@ -579,7 +828,7 @@
    position()
   }
   el(p,'p','','dmNote').id='dmNotice'
-  note(!data.rows?'waiting for an original op-1…':(mock?'demo · temporary library':(data.skipped?data.skipped+' files skipped · ':'')+'eject before leaving disk mode')+'   /   drop wav or aiff on a folder · drag a sound or tape clip to finder')
+  note(!data.rows?'waiting for an original op-1…':(mock?'demo · temporary library':data.local?'local snapshot':(data.skipped?data.skipped+' files skipped · ':'')+'eject before leaving disk mode')+'   /   drop wav or aiff on a folder · drag a sound or tape clip to finder')
  }
  const tapeLabel=()=>data.indexed?data.clips.length+' clips':'raw tracks'
  // One native request in flight. Rotate lanes so a long first take cannot
@@ -612,13 +861,14 @@
    $('tapeWaveStatus').textContent=queue.length?'wave '+percent+'%':failed?'partial':tapeLabel()
   }
  }
- async function scan(force=false){
+ async function scan(force=false,session=''){
   if(working||!page)return
   const id=++epoch
+  zoom=1;pan=0;filterMode=''
   stop();chosen=null;clip=-1;offset=0;if(!mock)peakCache.clear();deckNow='tape';saved={tape:0,library:0}
   note('reading disk…')
   try{
-   const result=mock?(demo??=simulation()):await call('scan')
+   const result=mock?(demo??=simulation()):session?await call('openSession',{session}):await call('scan')
    if(id!==epoch)return
    data=result;if(data.folders&&!data.folders.includes(group))group='';draw()
    if(!mock&&data.rows)void loadTape(id,force)
@@ -648,6 +898,7 @@
   if(['delete','rename','eject'].includes(kind)||id!==epoch)await scan()
   note((mock?'demo · ':'')+({backup:'tape backed up',export:'original exported',clip:'clip exported',delete:'deleted',rename:'renamed',import:'added to files',eject:'ejected · leave disk mode on your op-1'})[kind]+(!mock&&['rename','delete','import'].includes(kind)?' · eject before leaving disk mode':''))
  }
+ if(window.webkit)bridge({catalogue:'read'}).then(raw=>{meta=JSON.parse(raw.value)}).catch(()=>{})
  window.diskActive=()=>page
  window.diskTab=id=>{
   ++epoch;++waveID;stop()
@@ -659,7 +910,7 @@
  }
  let polling=false
  setInterval(async()=>{
-  if(!page||mock||working||polling||playing)return
+  if(!page||mock||data.local||working||polling||playing)return
   polling=true
   const id=epoch
   try{const r=await call('poll');if(id===epoch&&r.mounted!==data.mounted)await scan()}catch{}finally{polling=false}
@@ -669,4 +920,60 @@
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)play()}
   if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();$(page)._move?.(e.key==='ArrowUp'?-1:1)}
  })
+})()
+
+;(()=>{
+ if(!window.webkit||!$('studioPanel'))return
+ window.beforeDiskFlash=async()=>{
+  requireThat(!mock,'leave demo first')
+  if(!await confirmAction('back up before flashing','switch the original op-1 to disk mode. once mounted, confirm to copy and verify visible files on your mac, then eject. keep it connected.'))return
+  msg('checking disk and backing up…')
+  await bridge({diskMedia:'scan'})
+  const session=await bridge({diskMedia:'snapshot',name:'before firmware'})
+  await bridge({diskMedia:'eject'})
+  if(await confirmAction('backup verified · '+session.count+' files','leave disk mode and return to usb midi on the same op-1. confirm once connected to review the flash.'))return session.id
+ }
+ const result=s=>$('studioStatus').textContent=s
+ let building=false
+ const wrap=fn=>async()=>{
+  if(building||busy||sent||window.fwLocked)return
+  building=true
+  try{await fn()}catch(e){result(e.message)}finally{building=false}
+ }
+ const setup=async studio=>{
+  const name=await bridge({studio})
+  $('studioName').textContent=name
+  $('studioBuild').disabled=!name
+ }
+ setup('read').catch(e=>result(e.message))
+ $('studioSetup').onclick=wrap(()=>setup('setup'))
+ $('studioBuild').onclick=wrap(async()=>{
+  requireThat(!plugin&&!selected.size,'clear the current selection and queue first')
+  result('compiling in a temporary folder…')
+  const f=await bridge({studio:'build'})
+  requireThat(f?.data&&!plugin&&!selected.size,'check source and queue, then try again')
+  result('build complete · review in plugins')
+  if(await queueFinderPlugin(f.name,f.data)){
+   if(inventory&&!offline&&!mock&&plugin?.length===1&&!selected.size)send.click()
+  }
+ })
+ $('studioRam').onclick=wrap(async()=>{
+  const builds=(await bridge({studio:'pair'})).map(f=>{
+   const b=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0)),p=describePlugin(f.name,b)
+   const key=b.length+'-'+p.digest,ram=memoryIndex[key]
+   requireThat(ram,'missing ram metadata')
+   return {ram,text:f.name+' · '+ram.toLocaleString()+' bytes ('+poolIndex[key]+')'}
+  })
+  const delta=builds[1].ram-builds[0].ram
+  result('estimated static ram · '+builds.map(b=>b.text).join(' → ')+' · '+(delta>0?'+':'')+delta.toLocaleString()+' bytes')
+ })
+ $('studioShot').onchange=()=>result($('studioShot').checked?'show the plugin on your op-1 before opening its inspector. current screen saved to music/qennel/captures.':'capture off')
+ window.pluginShot=r=>{
+  if(!$('studioShot').checked||busy||sent||offline||mock||liveOn||window.fwLocked||!loadedCapture(inventory)||stateOf(r)!=='loaded')return
+  run(async()=>{
+   msg('capturing the current op-1 screen…')
+   await bridge({studio:'shot',name:r[1],png:await captureScreen()})
+   msg('saved in music/qennel/captures')
+  })
+ }
 })()

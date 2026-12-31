@@ -285,6 +285,16 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             UserDefaults.standard.set(sizes,forKey:"audioLayout")
             return reply(true,nil)
         }
+        if !server,message.name=="midi",let req=message.body as? Obj {
+            if let op=req["studio"] as? String {return Studio.handle(op,req,reply)}
+            if let text=req["catalogue"] as? String {
+                let key="audioCatalogue"
+                if text=="read"{return reply(["value":UserDefaults.standard.string(forKey:key) ?? "{}"],nil)}
+                guard text.utf8.count<2000000,(try? JSONSerialization.jsonObject(with:Data(text.utf8))) is Obj else{return reply(nil,"invalid catalogue")}
+                UserDefaults.standard.set(text,forKey:key)
+                return reply(true,nil)
+            }
+        }
         if !server, message.name=="midi",let req=message.body as? Obj,req["diskMedia"] != nil {
             if req["diskMedia"] as? String == "drag" {
                 do{try AudioDrag.shared.begin(req,view);reply(true,nil)}catch{reply(nil,error.localizedDescription)}
@@ -296,6 +306,9 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         send(message.body,reply:reply)
     }
     func send(_ body:Any,reply:@escaping (Any?,String?)->Void){
+        if server,let req=body as? Obj,let op=req["op"] as? String,op.contains("_audio") {
+            do{return reply(try DiskMedia().mcpMedia(op,req["id"] as? String ?? ""),nil)}catch{return reply(nil,error.localizedDescription)}
+        }
         if let req=body as? Obj,req["op"] != nil{
             do{return reply(try dev(req),nil)}catch{return reply(nil,error.localizedDescription)}
         }

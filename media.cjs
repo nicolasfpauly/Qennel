@@ -14,7 +14,7 @@ class Element{
 }
 const $=id=>byId[id]??=new Element()
 const context={window,btoa,AudioContext:class{async decodeAudioData(){return {duration:1,numberOfChannels:1,sampleRate:44100,getChannelData:()=>new Float32Array(44100)}}},document:{createElement:()=>new Element(),querySelector:()=>null},$,mock:true,inventory:null,matchMedia:()=>({addEventListener(){}}),getComputedStyle:()=>({color:'black'}),setInterval(){},bridge(){throw Error('demo hit native bridge')},confirmAction:async()=>true}
-vm.runInNewContext(fs.readFileSync('media.js','utf8').replace(' window.diskActive=', ' window.lights=tapeLights;window.ink=audioInk;window.splitters=splitters;window.compactClip=compactClip;window.dimensions=dimensions;window.bins=peakCache;window.testContour=contour;window.diskActive='),context)
+vm.runInNewContext(fs.readFileSync('media.js','utf8').replace(' window.diskActive=', ' window.editPCM=renderEdit;window.lights=tapeLights;window.ink=audioInk;window.splitters=splitters;window.compactClip=compactClip;window.dimensions=dimensions;window.bins=peakCache;window.testContour=contour;window.diskActive='),context)
 const flatten=e=>[e,...e.children.flatMap(flatten)]
 const find=(name,c)=>flatten($(name)).filter(e=>e.className===c)
 async function test(){
@@ -134,3 +134,10 @@ async function test(){
  console.log('Audio timeline, library, nested folders and clip selection OK')
 }
 test().catch(e=>{console.error(e);process.exitCode=1})
+{
+ const a=[0,1,2,3,4,5],opt={start:1,end:5,pitch:0,reverse:true}
+ assert.deepEqual([...window.editPCM(a,1,opt)],[4,3,2,1])
+ assert.deepEqual([...window.editPCM(a,1,{...opt,fadeIn:1,fadeOut:1})],[0,3,2,0])
+ assert.deepEqual([...window.editPCM(a,1,{...opt,pitch:12,reverse:false})],[1,3])
+ assert.throws(()=>window.editPCM(a,1,{...opt,end:0}))
+}

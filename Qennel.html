@@ -305,12 +305,17 @@ button.name:hover{box-shadow:none}
 <button id=memoryClear>clear</button><button class=black id=memoryDisable>disable selected</button></div>
 </div></section>
 <section id=developer class=page hidden><h1>developer</h1><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button></div><p id=devNote></p><pre id=deviceLog></pre>
+<section id=studioPanel>
+<div class=gTop><h2>plugin workshop</h2><small id=studioName></small><button id=studioSetup>choose source &amp; sdk</button><button class=black id=studioBuild disabled>build &amp; install</button></div>
+<div class=line><button id=studioRam>compare ram</button><label><input type=checkbox id=studioShot> capture on inspect</label></div>
+<small id=studioStatus aria-live=polite>select a local plugin.json, kennel sdk and bfin toolchain. builds go to the queue for review.</small>
+</section>
 <section id=gesturePanel>
 <div class=gTop><h2>gestures</h2><small id=gestureMatch></small><button id=gestureReset>reset map</button><button class=black id=gestureQueue disabled>queue gestures.knl</button></div>
 <div class=gOpen>start renaming <select id=gestureOpen aria-label="start renaming"><option value=shift>shift + green</option><option value=plain>green</option></select><small>changing an action swaps its assignment. hold orange to delete stays fixed.</small></div>
 <div id=gestureGrid></div>
 <p id=gestureStatus role=status>one shared map · stored on this mac · installation requires t1 on the op-1</p>
-</section><small>qennel 2.5.1 · apple silicon</small></section>
+</section><small>qennel 2.8.0 · apple silicon</small></section>
 <section id=guide hidden>
 <div id=guideBar role=group aria-label="guides">
 <button id=chooseField aria-pressed=true>field guide</button><button id=chooseKnls aria-pressed=false>nfp’s knls</button>
@@ -1553,7 +1558,7 @@ function drawTable(locked,batch){
  title.onclick=()=>{
    if(title.disabled)return
    const same=inspected===r;closeInfo()
-   if(!same){showItem(r);title.setAttribute('aria-expanded','true')}
+   if(!same){showItem(r);window.pluginShot?.(r);title.setAttribute('aria-expanded','true')}
  }
  let badge=node('span',({loaded:'●',disabled:'○',failed:'!',skipped:'–'}[state]||'?')+'  '+state,'state');badge.title=r[10]||state
  row.append(title)
@@ -2160,12 +2165,12 @@ async function rpc(line){
  if(req.id===undefined)return ''
  id=req.id
  const {method,params}=req
- if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'2.5.1'}})
+ if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'2.8.0'}})
  if(method==='ping')return result({})
- const tools=Object.keys(operations).map(name=>({name,description:operations[name],inputSchema:{type:'object',properties:byId.includes(name)?{id:{type:'string',pattern:'^[0-9a-f]{64}$'}}:{},required:byId.includes(name)?['id']:[],additionalProperties:false},annotations:{readOnlyHint:!['prepare_flash','install_plugin','register_firmware_build'].includes(name)}}))
+ const tools=Object.keys(operations).map(name=>({name,description:operations[name],inputSchema:{type:'object',properties:byId.includes(name)?{id:{type:'string',pattern:sessionTools.includes(name)?'^[0-9a-fA-F-]{36}$':'^[0-9a-f]{64}$'}}:{},required:byId.includes(name)?['id']:[],additionalProperties:false},annotations:{readOnlyHint:!['backup_audio_session','prepare_flash','install_plugin','register_firmware_build'].includes(name)}}))
  if(method==='tools/list')return result({tools})
  if(method!=='tools/call')return error(-32601,'Unknown method')
- if(!tools.some(t=>t.name===params?.name)||Object.keys(params.arguments??{}).some(k=>k!=='id')||(byId.includes(params.name)?!/^[0-9a-f]{64}$/.test(params.arguments?.id):params.arguments?.id!==undefined))return error(-32602,'Invalid tool or arguments')
+ if(!tools.some(t=>t.name===params?.name)||Object.keys(params.arguments??{}).some(k=>k!=='id')||(byId.includes(params.name)?!((sessionTools.includes(params.name)?/^[0-9a-fA-F-]{36}$/:/^[0-9a-f]{64}$/).test(params.arguments?.id)):params.arguments?.id!==undefined))return error(-32602,'Invalid tool or arguments')
  try{
   const item=['op1_capture','capture_screen'].includes(params.name)?{type:'image',mimeType:'image/png',data:await captureScreen()}:{type:'text',text:JSON.stringify(await toolCall(params.name,params.arguments?.id))}
   return result({content:[item]})
@@ -2234,10 +2239,16 @@ const operations={
  install_plugin:'Request Transfer 1.0.3 review in Qennel. Never sends MIDI writes.',
  capture_screen:'Capture the original OP-1 display as PNG',
  get_device_logs:'Read the HK RAM log',
+ list_device_audio:'List four tracks, tape regions and library on an original OP-1 in disk mode',
+ list_audio_sessions:'List verified-at-creation local backups',
+ list_session_audio:'Verify and list the audio in a local session by its UUID',
+ verify_audio_session:'Recheck every backup file against its SHA-256 by session UUID',
+ backup_audio_session:'Copy the mounted original OP-1 disk to a new local backup and verify it. No device writes.',
  preview_migration:'Compare current inventory to a verified build',
  op1_inventory:'Read plugin inventory',op1_capture:'Capture display as PNG'
 }
-const byId=['prepare_flash','register_firmware_build','verify_firmware','install_plugin','preview_migration']
+const sessionTools=['list_session_audio','verify_audio_session']
+const byId=[...sessionTools,'prepare_flash','register_firmware_build','verify_firmware','install_plugin','preview_migration']
 async function toolCall(name,id){
  switch(name){
  case 'list_firmware_builds':{
@@ -2249,6 +2260,7 @@ async function toolCall(name,id){
  case 'get_flash_status':{const {state,requested}=await fw('status');return {state,requested}}
  case 'prepare_flash':return fw('prepare',id)
  case 'install_plugin':return fw('install',id)
+ case 'list_device_audio':case 'list_audio_sessions':case 'list_session_audio':case 'verify_audio_session':case 'backup_audio_session':return fw(name,id)
  case 'get_device_logs':return deviceLog()
  case 'preview_migration':{
   const b=(await fw('list')).builds.find(x=>x.id===id&&x.trusted)
@@ -2449,10 +2461,12 @@ function setupManager(){
  $('arm').onclick=()=>run(async()=>{
   const b=chosen,old=JSON.stringify(inventory)
   requireThat(!plugin&&!selected.size,'clear plugin selection before flashing.')
+  const session=await window.beforeDiskFlash()
+  if(!session)return
   inventory=await scan()
   const plan=show(b,inventory)
   requireThat(reviewed===b.id&&old===JSON.stringify(inventory),'inventory changed. review the plan.')
-  if(await fw('arm',b.id,{inventory,plan})){offline=true;reviewed=null;await sync()}
+  if(await fw('arm',b.id,{inventory,plan,session})){offline=true;reviewed=null;await sync()}
  })
  $('resume').onclick=resume
  $('abortFlash').onclick=guarded(async()=>{await fw('cancel',lib.state.id);await sync()})
