@@ -78,6 +78,7 @@ enum Studio {
                 let file=try pick("choose a trusted local plugin.json")[0]
                 let sdk=try pick("select the trusted HK ext/kennel folder containing synth_sdk and tools",folder:true)[0]
                 let tc=try pick("select the trusted bfin folder containing bin/bfin-elf-gcc",folder:true)[0]
+                prefs.removeObject(forKey:"approvedCompiler")
                 prefs.set([file.path,sdk.path,tc.path],forKey:"localCompiler")
                 return reply(file.deletingLastPathComponent().lastPathComponent,nil)
             case "build","read":

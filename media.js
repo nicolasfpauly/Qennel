@@ -948,7 +948,7 @@
   $('studioBuild').disabled=!name
  }
  setup('read').catch(e=>result(e.message))
- $('studioSetup').onclick=wrap(()=>setup('setup'))
+ $('studioSetup').onclick=wrap(()=>setup('setup').finally(()=>window.refreshBuildPermission?.()))
  $('studioBuild').onclick=wrap(async()=>{
   requireThat(!plugin&&!selected.size,'clear the current selection and queue first')
   result('compiling in a temporary folder…')

@@ -227,7 +227,7 @@ button.name:hover{box-shadow:none}
 </style>
 <header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=audio>audio</button><button data-tab=storage>storage</button><button data-tab=firmware>firmware</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button><button data-tab=guide>guide</button></nav>
 <div class=connection><button id=demo hidden>demo</button><button id=connect class=plain></button><span id=mode></span><div class=dots><i></i><i></i><i></i><i></i></div></div></header>
-<section id=plugins><aside><button id=oplug title="browse oplug"><span>oplug</span>→</button><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small>
+<section id=plugins><aside><button id=oplug title="browse oplug"><span>oplug</span>→</button><button id=plans class=plain>profiles &amp; updates</button><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small>
 <button id=ramPeek><span>plugin ram</span><span id=ramPercent></span><i></i></button>
 <button id=diskPeek><span>storage</span><span id=diskPercent></span><i></i></button></div></aside>
 <article><div class=toolbar><h1 id=heading>all plugins</h1><span id=count></span><label class=search><span id=magnify></span><input id=search type=search autocorrect="off" spellcheck="false" autocomplete=off autocapitalize=none placeholder="search plugins" aria-label="search plugins"><small>⌘ f</small></label><select id=filter aria-label="filter"><option>filter</option><option>loaded</option><option>disabled</option><option>failed</option><option>skipped</option><option>removable</option></select><button id=pick title="hundekraft usb midi · .knl + .opmod" class=black>+ install plugin</button><input id=file hidden type=file multiple accept=".knl,.opmod"></div>
@@ -310,12 +310,13 @@ button.name:hover{box-shadow:none}
 <div class=line><button id=studioRam>compare ram</button><label><input type=checkbox id=studioShot> capture on inspect</label></div>
 <small id=studioStatus aria-live=polite>select a local plugin.json, kennel sdk and bfin toolchain. builds go to the queue for review.</small>
 </section>
+<div class=line><button id=inbox33>mcp inbox</button><label><input type=checkbox id=allowBuild33> allow mcp builds for selected source</label></div>
 <section id=gesturePanel>
 <div class=gTop><h2>gestures</h2><small id=gestureMatch></small><button id=gestureReset>reset map</button><button class=black id=gestureQueue disabled>queue gestures.knl</button></div>
 <div class=gOpen>start renaming <select id=gestureOpen aria-label="start renaming"><option value=shift>shift + green</option><option value=plain>green</option></select><small>changing an action swaps its assignment. hold orange to delete stays fixed.</small></div>
 <div id=gestureGrid></div>
 <p id=gestureStatus role=status>one shared map · stored on this mac · installation requires t1 on the op-1</p>
-</section><small>qennel 3.1.0 · apple silicon</small></section>
+</section><small>qennel 3.3.0 · apple silicon</small></section>
 <section id=guide hidden>
 <div id=guideBar role=group aria-label="guides">
 <button id=chooseField aria-pressed=true>field guide</button><button id=chooseKnls aria-pressed=false>nfp’s knls</button>
@@ -1781,7 +1782,7 @@ function confirmAction(title,body){
  let d=$('modal');d.returnValue='no';d.showModal();return new Promise(resolve=>d.onclose=()=>resolve(d.returnValue==='yes'))
 }
 send.onclick=()=>{if(plugin&&inventory&&!offline&&!sent)action('put',null,'install',inventory.rows.filter(x=>selected.has(x[3])))}
-function action(type,r,label,targets=[r],fromMemory=false){return run(async()=>{
+function action(type,r,label,targets=[r],fromMemory=false,profile=null){return run(async()=>{
  const put=type==='put',del=type==='del',toggle=type==='toggle'
  requireThat(inventory&&!offline&&!sent,'connect your op-1.')
  requireThat(!put||plugin,'choose a .knl or .opmod file.')
@@ -1816,14 +1817,17 @@ function action(type,r,label,targets=[r],fromMemory=false){return run(async()=>{
  if(del)requireThat(canRemove(r),'protected file.')
  requireThat(paths.length+batch.length<=128,'maximum 128 files per operation.')
  const affected=targets.map(x=>x[1])
- const next=toggle?(label==='enable'?inventory.off.filter(n=>!affected.includes(n)):[...new Set([...inventory.off,...affected])]):null
+ const next=toggle?profile?.off??(label==='enable'?inventory.off.filter(n=>!affected.includes(n)):[...new Set([...inventory.off,...affected])]):null
  const reviewedInventory=inventory
  if(del&&!mock){
    msg('checking selected files…')
    await verifyPlugins(reviewedInventory)
  }
  const warning=toggle?'settings are saved immediately, even if you cancel the restart with t2.':del?'t1 deletes the file. keep a copy for reinstallation.':(replacing?'the current version will be overwritten. ':'')+'install only trusted plugins.'+(off?' this plugin will remain disabled.':'')
- if(toggle&&targets.length>1){
+ if(toggle&&profile){
+   requireThat(profile.inv===inventory&&targets.every(x=>inventory.rows.includes(x)),'inventory changed')
+   if(!await confirmAction('apply '+profile.name+'?',targets.map(x=>(next.includes(x[1])?'disable':'enable')+' · '+x[1]).join('\n')+'\n\n'+warning))return
+ }else if(toggle&&targets.length>1){
    if(!await confirmAction(label+' '+targets.length+' plugins?',affected.join('\n')+'\n\n'+warning))return
  }else if(put){
    const lines=batch.map(p=>(inventory.rows.some(x=>x[3]===p.path)?'replace':'install')+' · '+p.path+(p.mod?'   opus '+p.core:'   API '+p.api)+(inventory.off?.includes(p.name)?' (disabled)':''))
@@ -2165,14 +2169,27 @@ async function rpc(line){
  if(req.id===undefined)return ''
  id=req.id
  const {method,params}=req
- if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'3.1.0'}})
+ if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'3.3.0'}})
  if(method==='ping')return result({})
- const tools=Object.keys(operations).map(name=>({name,description:operations[name],inputSchema:{type:'object',properties:byId.includes(name)?{id:{type:'string',pattern:sessionTools.includes(name)?'^[0-9a-fA-F-]{36}$':'^[0-9a-f]{64}$'}}:{},required:byId.includes(name)?['id']:[],additionalProperties:false},annotations:{readOnlyHint:!['backup_audio_session','prepare_flash','install_plugin','register_firmware_build'].includes(name)}}))
+ const uuid={type:'string',pattern:'^[0-9a-fA-F-]{36}$'}
+ const custom={
+  make_audio_kit:{properties:{id:uuid,name:{type:'string',pattern:'^[a-z0-9 _-]{1,24}$'},paths:{type:'array',items:{type:'string'},minItems:1,maxItems:24},fit:{type:'boolean',default:false}},required:['id','name','paths']},
+  plan_plugin_ram:{properties:{kib:{type:'integer',minimum:1,maximum:16384},keep:{type:'array',items:{type:'string'},maxItems:128}},required:['kib']}
+ }
+ const tools=Object.keys(operations).map(name=>({name,description:operations[name],inputSchema:{type:'object',properties:byId.includes(name)?{id:{type:'string',pattern:sessionTools.includes(name)?'^[0-9a-fA-F-]{36}$':'^[0-9a-f]{64}$'}}:{},required:byId.includes(name)?['id']:[],additionalProperties:false},annotations:{readOnlyHint:!['make_audio_kit','export_audio_stems','compile_local_plugin','backup_audio_session','prepare_flash','install_plugin','register_firmware_build'].includes(name)}}))
+ for(const t of tools)if(Object.hasOwn(custom,t.name))Object.assign(t.inputSchema,custom[t.name])
  if(method==='tools/list')return result({tools})
  if(method!=='tools/call')return error(-32601,'Unknown method')
- if(!tools.some(t=>t.name===params?.name)||Object.keys(params.arguments??{}).some(k=>k!=='id')||(byId.includes(params.name)?!((sessionTools.includes(params.name)?/^[0-9a-fA-F-]{36}$/:/^[0-9a-f]{64}$/).test(params.arguments?.id)):params.arguments?.id!==undefined))return error(-32602,'Invalid tool or arguments')
+ const t=tools.find(t=>t.name===params?.name),args=params?.arguments===undefined?{}:params.arguments
+ function conforms(x,s){
+  if(s.type==='string')return typeof x==='string'&&(!s.pattern||new RegExp(s.pattern).test(x))
+  if(s.type==='array')return Array.isArray(x)&&x.length>=(s.minItems||0)&&x.length<=s.maxItems&&x.every(v=>conforms(v,s.items))
+  if(s.type==='integer')return Number.isInteger(x)&&x>=s.minimum&&x<=s.maximum
+  return typeof x===s.type
+ }
+ if(!t||!args||typeof args!=='object'||Array.isArray(args)||t.inputSchema.required.some(k=>!Object.hasOwn(args,k))||Object.keys(args).some(k=>!Object.hasOwn(t.inputSchema.properties,k)||!conforms(args[k],t.inputSchema.properties[k])))return error(-32602,'Invalid tool or arguments')
  try{
-  const item=['op1_capture','capture_screen'].includes(params.name)?{type:'image',mimeType:'image/png',data:await captureScreen()}:{type:'text',text:JSON.stringify(await toolCall(params.name,params.arguments?.id))}
+  const item=['op1_capture','capture_screen'].includes(params.name)?{type:'image',mimeType:'image/png',data:await captureScreen()}:{type:'text',text:JSON.stringify(await toolCall(params.name,args.id,args))}
   return result({content:[item]})
  }catch(e){return result({isError:true,content:[{type:'text',text:String(e.message||e)}]})}
 }
@@ -2239,6 +2256,11 @@ const operations={
  install_plugin:'Request Transfer 1.0.3 review in Qennel. Never sends MIDI writes.',
  capture_screen:'Capture the original OP-1 display as PNG',
  get_device_logs:'Read the HK RAM log',
+ make_audio_kit:'Create a local OP-1 .aif in the developer inbox from 1–24 ordered 44.1 kHz library paths in a verified session. fit optionally trims long tails.',
+ export_audio_stems:'Export four aligned WAV tracks from a verified session into a new Music/Qennel folder for Logic.',
+ audit_audio_clips:'Find exact mono audio matches against indexed tape regions in a verified session. No deletion or inference of non-use.',
+ plan_plugin_ram:'Estimate an OP-1 disable plan in KiB, excluding keep names and system plugins. Review only.',
+ compile_local_plugin:'Compile current local sources with the pre-authorised SDK into the Qennel inbox. Never uploads.',
  list_device_audio:'List four tracks, tape regions and library on an original OP-1 in disk mode',
  list_audio_sessions:'List verified-at-creation local backups',
  list_session_audio:'Verify and list the audio in a local session by its UUID',
@@ -2247,10 +2269,21 @@ const operations={
  preview_migration:'Compare current inventory to a verified build',
  op1_inventory:'Read plugin inventory',op1_capture:'Capture display as PNG'
 }
-const sessionTools=['list_session_audio','verify_audio_session']
+const sessionTools=['export_audio_stems','audit_audio_clips','list_session_audio','verify_audio_session']
 const byId=[...sessionTools,'prepare_flash','register_firmware_build','verify_firmware','install_plugin','preview_migration']
-async function toolCall(name,id){
+function ramPlan(inv,kib,keep=[]){
+ const reserved=new Set(['settings','gestures','browser','library','fxpresets','capture','notifications',...keep.map(n=>n.toLowerCase())])
+ const options=inv.rows.filter(r=>memoryEligible(r,inv)&&!reserved.has(r[1].toLowerCase())&&kind(r)!==8&&+r[6]>0)
+  .map(r=>({name:r[1],pool:ramPool(r)||'unknown',...estimatedLoad(r)})).sort((a,b)=>b.bytes-a.bytes)
+ let bytes=0;const proposed=[]
+ for(const item of options){if(bytes>=kib*1024)break;bytes+=item.bytes;proposed.push(item)}
+ return {targetKiB:kib,estimatedBytes:bytes,met:bytes>=kib*1024,proposed,notice:'estimate across pools after restart · review dependencies before disabling · no device changes'}
+}
+async function toolCall(name,id,args={}){
  switch(name){
+ case 'plan_plugin_ram':return ramPlan(await scan(),args.kib,args.keep)
+ case 'make_audio_kit':return window.sessionKit(args)
+ case 'compile_local_plugin':case 'audit_audio_clips':case 'export_audio_stems':return fw(name,id)
  case 'list_firmware_builds':{
   const lib=await fw('list')
   return {builds:lib.builds.map(({migration,...b})=>b),issues:lib.issues,root:lib.root,validated:lib.validated}

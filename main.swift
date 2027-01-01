@@ -286,6 +286,30 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             return reply(true,nil)
         }
         if !server,message.name=="midi",let req=message.body as? Obj {
+            if let names=req["releaseCheck"] as? [String]{
+                Task { @MainActor in reply(await Companion.releases(names),nil) };return
+            }
+            if let op=req["companion"] as? String{
+                do{
+                    let prefs=UserDefaults.standard
+                    if op=="inbox"{return reply(try Companion.inbox(req["id"] as? String ?? ""),nil)}
+                    if op=="profiles"{
+                        let key=req["demo"] as? Bool==true ? "demoProfiles":"pluginProfiles"
+                        if let text=req["value"] as? String{
+                            try ensure(text.utf8.count<500000,"profile limit reached")
+                            prefs.set(text,forKey:key)
+                        }
+                        return reply(["value":prefs.string(forKey:key) ?? "[]"],nil)
+                    }
+                    let paths=prefs.stringArray(forKey:"localCompiler") ?? []
+                    if op=="authorise"{
+                        if req["allow"] as? Bool==true{prefs.set(try Companion.approved(paths),forKey:"approvedCompiler")}
+                        else{prefs.removeObject(forKey:"approvedCompiler")}
+                    }
+                    let approved=prefs.string(forKey:"approvedCompiler")
+                    return reply(approved != nil && approved == (try? Companion.approved(paths)),nil)
+                }catch{return reply(nil,error.localizedDescription)}
+            }
             if let cmd=req["sampleStudio"] as? String {return SampleStudio.shared.handle(cmd,req,win,reply)}
             if let op=req["studio"] as? String {return Studio.handle(op,req,reply)}
             if let text=req["catalogue"] as? String {
@@ -307,6 +331,12 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         send(message.body,reply:reply)
     }
     func send(_ body:Any,reply:@escaping (Any?,String?)->Void){
+        if server,let req=body as? Obj,let op=req["op"] as? String{
+            do{
+                if ["compile_local_plugin","store_audio_kit"].contains(op){return reply(try Companion.service(op,req),nil)}
+                if ["prepare_audio_samples","audit_audio_clips","export_audio_stems"].contains(op){return reply(try DiskMedia().sessionTool(op,req),nil)}
+            }catch{return reply(nil,error.localizedDescription)}
+        }
         if server,let req=body as? Obj,let op=req["op"] as? String,op.contains("_audio") {
             do{return reply(try DiskMedia().mcpMedia(op,req["id"] as? String ?? ""),nil)}catch{return reply(nil,error.localizedDescription)}
         }
@@ -463,7 +493,8 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
     func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping(WKNavigationActionPolicy)->Void){
         if action.navigationType == .linkActivated,let url=action.request.url {
             let repos=["clipeditor","expression","keyvel","transfer","library","qatsi"]
-            if url.absoluteString=="https://oplug1.dev/" ||
+            if Companion.repos.values.contains(where:{url.absoluteString=="https://github.com/nicolasfpauly/"+$0+"/releases/latest"}) ||
+                url.absoluteString=="https://oplug1.dev/" ||
                 url.absoluteString.range(of:"^https://oplug1[.]dev/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+/$",options:.regularExpression) != nil ||
                 url.absoluteString.hasPrefix("https://hundekraft.github.io/op1-workshop/beta/manual.html#") ||
                 repos.contains(where:{url.absoluteString=="https://github.com/nicolasfpauly/"+$0 || url.absoluteString=="https://github.com/nicolasfpauly/"+$0+"#readme"}) ||
@@ -566,9 +597,10 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         let media=try! String(contentsOf:resources.appendingPathComponent("media.js"),encoding:.utf8)
             .replacingOccurrences(of:"/*audio-layout*/",with:layout.map{String($0)}.joined(separator:","))
         let sample=try! String(contentsOf:resources.appendingPathComponent("sample.js"),encoding:.utf8)
+        let extra=try! String(contentsOf:resources.appendingPathComponent("intelligence.js"),encoding:.utf8)
         let artwork=":root{--op1-art:url(data:image/svg+xml;base64,\(hardware.base64EncodedString()))}"
         view.loadHTMLString(html.replacingOccurrences(of:"/*fonts*/",with:css+faces)
-            .replacingOccurrences(of:"/*disk-media*/",with:sample+"\n"+media)
+            .replacingOccurrences(of:"/*disk-media*/",with:sample+"\n"+media+"\n"+extra)
             .replacingOccurrences(of:"__OPLUG_VIEW__",with:UserDefaults.standard.string(forKey:"oplugView") == "list" ? "list" : "cards")
             .replacingOccurrences(of:"/*guide-ui*/",with:artwork+guide),baseURL:nil)
         if server {return}
@@ -596,6 +628,8 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             self.send(body){value,error in answer = error ?? value ?? false}
             return answer
         } as @convention(block) (Any)->Any)
+        bind("bytes64",{(raw:[UInt8])->String in Data(raw).base64EncodedString()} as @convention(block) ([UInt8])->String)
+        bind("from64",{(raw:String)->[UInt8] in Array(Data(base64Encoded:raw) ?? Data())} as @convention(block) (String)->[UInt8])
         bind("utf8",{ (bytes:[UInt8]) in String(decoding:bytes,as:UTF8.self) } as @convention(block) ([UInt8])->String)
         bind("png",{ (bytes:[UInt8],w:Int,h:Int) -> String in
             guard w>0,h>0,w<=512,h<=256,bytes.count==w*h*4,
@@ -618,6 +652,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         let html=try! String(contentsOf:Bundle.main.url(forResource:"Qennel",withExtension:"html")!,encoding:.utf8)
         js.evaluateScript(try! String(contentsOf:Bundle.main.url(forResource:"headless",withExtension:"js")!,encoding:.utf8))
         js.evaluateScript(html.components(separatedBy:"<script>")[1].components(separatedBy:"</script>")[0])
+        js.evaluateScript(try! String(contentsOf:Bundle.main.url(forResource:"sample",withExtension:"js")!,encoding:.utf8))
         if CommandLine.arguments.contains("--check-png"){
             let ok=js.evaluateScript("new ImageData(Uint8Array.of(255,0,0,255),1,1).data.startsWith('iVBOR') && new TextDecoder().decode([65])==='A'").toBool()
             exit(ok ? 0:1)

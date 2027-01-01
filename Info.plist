@@ -4,8 +4,8 @@
 <key>CFBundleIdentifier</key><string>design.nfp.Qennel</string>
 <key>CFBundleExecutable</key><string>Qennel</string>
 <key>CFBundleIconFile</key><string>Qennel.icns</string>
-<key>CFBundleShortVersionString</key><string>3.1.0</string>
-<key>CFBundleVersion</key><string>93</string>
+<key>CFBundleShortVersionString</key><string>3.3.0</string>
+<key>CFBundleVersion</key><string>94</string>
 <key>NSMicrophoneUsageDescription</key><string>Record a sample in Qennel when you press record in sample studio.</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>

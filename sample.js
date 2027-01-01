@@ -90,6 +90,22 @@
   return blank().map((_,i)=>i<points.length?{audio:s.audio,lo:points[i],hi:points[i+1]||s.hi,name:'slice '+(i+1)}:null)
  }
  if(typeof window==='undefined')return
+ if(typeof bytes64==='function'){
+  window.sessionKit=async args=>{
+   const {samples}=await fw('prepare_audio_samples',args.id,{paths:args.paths})
+   const slots=blank()
+   samples.forEach((raw,i)=>{
+    const pcm=Uint8Array.from(from64(raw))
+    const audio=Float32Array.from(new Int16Array(pcm.buffer),x=>x/32768)
+    slots[i]={audio,lo:0,hi:audio.length}
+   })
+   const plan=layout(slots,false,!!args.fit)
+   const file=build(slots,false,!!args.fit,args.name)
+   const result=await fw('store_audio_kit','',{name:file.name,bytes:bytes64(Array.from(file.bytes))})
+   return {...result,sourceFrames:plan.raw,frames:plan.used,shortened:plan.used<plan.raw}
+  }
+  return
+ }
  const decode=async data=>{
   const ctx=new OfflineAudioContext(1,1,hz)
   const buf=await ctx.decodeAudioData(data)

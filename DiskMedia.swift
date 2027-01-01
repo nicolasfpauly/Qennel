@@ -1,3 +1,4 @@
+import CryptoKit
 import Accelerate
 import Cocoa
 import AVFoundation
@@ -222,15 +223,16 @@ final class DiskMedia {
             try safe(url,root)
             let f=try DiskAudio(url,group),id=UUID().uuidString
             items[id]=f
-            rows.append(["id":id,"name":url.lastPathComponent,"group":group,"path":String(url.path.dropFirst(root.path.count+1)),"frames":f.frames,"rate":f.rate,"bytes":f.size])
+            rows.append(["id":id,"name":url.lastPathComponent,"group":group,"path":String(url.standardizedFileURL.path.dropFirst(root.standardizedFileURL.path.count+1)),"frames":f.frames,"rate":f.rate,"bytes":f.size])
             return id
         }
         for n in 1...4 {tracks.append(try add(root.appendingPathComponent("tape/track_\(n).aif"),"tape"))}
         let db=root.appendingPathComponent("tape.db")
-        try safe(db,root)
+        if fm.fileExists(atPath:db.path){try safe(db,root)}
         index=try? TapeIndex(db,tracks.map{items[$0]!.frames})
         for group in types {
             let dir=root.appendingPathComponent("library/"+group)
+            guard fm.fileExists(atPath:dir.path) else{continue}
             try safe(dir,root)
             guard let list=fm.enumerator(at:dir,includingPropertiesForKeys:[.isSymbolicLinkKey],options:group=="files" ? [.skipsHiddenFiles]:[.skipsHiddenFiles,.skipsSubdirectoryDescendants]) else{continue}
             guard (try? dir.resourceValues(forKeys:[.isDirectoryKey]).isDirectory)==true else{continue}
@@ -240,7 +242,7 @@ final class DiskMedia {
                 if (try? u.resourceValues(forKeys:[.isSymbolicLinkKey]).isSymbolicLink) != false {list.skipDescendants();continue}
                 if group=="files",u.hasDirectoryPath {
                     try safe(u,root)
-                    folders.insert(String(u.standardizedFileURL.path.dropFirst(root.path.count+9)))
+                    folders.insert(String(u.standardizedFileURL.path.dropFirst(root.standardizedFileURL.path.count+9)))
                     continue
                 }
                 if !(group=="loops" ? ["loop"]:["wav","aif","aiff","aifc"]).contains(u.pathExtension.lowercased()){continue}
@@ -250,7 +252,8 @@ final class DiskMedia {
         return ["rows":rows,"folders":folders.sorted(),"skipped":skipped,"indexed":index != nil,"clips":index?.clips ?? [],"markers":index?.markers ?? []]
     }
     private func archive(_ root:URL,_ files:[URL],_ title:String)throws -> URL {
-        let dir=fm.homeDirectoryForCurrentUser.appendingPathComponent("Music/Qennel/"+title+" "+ISO8601DateFormatter().string(from:Date()).replacingOccurrences(of:":",with:"-")+" "+UUID().uuidString.prefix(5))
+        let out=ProcessInfo.processInfo.environment["QENNEL_HOME"]==nil ? fm.homeDirectoryForCurrentUser.appendingPathComponent("Music/Qennel"):Library().home
+        let dir=out.appendingPathComponent(title+" "+ISO8601DateFormatter().string(from:Date()).replacingOccurrences(of:":",with:"-")+" "+UUID().uuidString.prefix(5))
         try ensure(!dir.resolvingSymlinksInPath().path.hasPrefix("/Volumes/"),"choose local music storage")
         try fm.createDirectory(at:dir,withIntermediateDirectories:true)
         for file in files {
@@ -267,6 +270,19 @@ final class DiskMedia {
         let action=req["diskMedia"] as? String ?? ""
         let store=Sessions(),sid=req["session"] as? String ?? ""
         if action=="sessions"{return store.list()}
+        if action=="sessionPlugins"{
+            let base=try store.verify(sid)
+            let files=try store.manifest(sid)["files"] as! [String:String]
+            var result=[Obj](),size=0
+            for path in files.keys.sorted() where path.lowercased().hasPrefix("plugins/") && path.lowercased().hasSuffix(".knl") && path.split(separator:"/").count==2{
+                let url=try store.checked(base,path)
+                let data=try Data(contentsOf:url,options:.mappedIfSafe)
+                size+=data.count
+                try ensure(size<=16777216 && result.count<128 && hashData(data)==files[path],"session plugins too large or changed")
+                result.append(["name":url.lastPathComponent,"data":data.base64EncodedString()])
+            }
+            return result
+        }
         if action=="restoreMac"{
             let dest=try store.restore(sid)
             DispatchQueue.main.async{NSWorkspace.shared.open(dest)}
@@ -365,7 +381,7 @@ final class DiskMedia {
                 try safe(f.url,root);try f.check()
                 try exportClip(f,0,f.frames,dir.appendingPathComponent("track_\(i+1).wav"))
             }
-            reveal(dir);return true
+            if req["quiet"] as? Bool==true{return ["folder":dir.path,"tracks":4] as Obj};reveal(dir);return true
         }
         guard let id=req["id"] as? String,let f=items[id] else{throw Problem("select audio again")}
         try safe(f.url,root);try f.check()
@@ -689,5 +705,50 @@ extension DiskMedia {
             }
         }
         return ["missing":todo,"skipped":conflicts,"same":same]
+    }
+}
+
+extension DiskMedia {
+    func sessionTool(_ op:String,_ req:Obj)throws->Obj{
+        let id=req["id"] as? String ?? ""
+        let base=try Sessions().verify(id)
+        let listing=try scan(base)
+        if op=="export_audio_stems"{
+            return try readMedia(["diskMedia":"stems","quiet":true],base,0) as! Obj
+        }
+        if op=="prepare_audio_samples"{
+            guard let paths=req["paths"] as? [String],(1...24).contains(paths.count),
+                  let rows=listing["rows"] as? [Obj] else{throw Problem("choose 1–24 session sounds")}
+            var samples=[String](),total=0
+            for path in paths{
+                guard let row=rows.first(where:{$0["path"] as? String==path}),let key=row["id"] as? String,
+                      let f=items[key],row["group"] as? String != "tape",!f.loop,f.rate==44100,f.frames>0 else{throw Problem("select 44.1 khz library samples from list_session_audio")}
+                total+=f.frames
+                try ensure(total<=44100*45,"trim the source samples to 45 s total before fitting")
+                samples.append(try f.pcm(0,f.frames).base64EncodedString())
+            }
+            return ["samples":samples]
+        }
+        guard op=="audit_audio_clips",let index=index else{throw Problem("no readable tape index")}
+        var matches=Set<String>(),report=[Obj](),bounded=0
+        func digest(_ audio:DiskAudio,_ start:Int,_ count:Int)throws->String{
+            var hash=SHA256()
+            for offset in stride(from:0,to:count,by:262144){
+                hash.update(data:try audio.pcm(start+offset,min(262144,count-offset)))
+            }
+            return hash.finalize().map{String(format:"%02x",$0)}.joined()
+        }
+        let clips=items.values.filter{$0.group=="clips" && $0.rate==44100}
+        let lengths=Set(clips.map{$0.frames})
+        for c in index.clips where lengths.contains(c[3]-c[2]){
+            bounded+=c[3]-c[2]
+            try ensure(bounded<=44100*3600,"tape index too large")
+            matches.insert(try digest(items[tracks[c[1]]]!,c[2],c[3]-c[2]))
+        }
+        for f in clips{
+            let hash=try digest(f,0,f.frames)
+            report.append(["name":f.url.lastPathComponent,"bytes":f.size,"exactMonoMatch":matches.contains(hash),"pcmHash":hash])
+        }
+        return ["files":report.sorted{($0["bytes"] as? Int ?? 0)>($1["bytes"] as? Int ?? 0)},"scope":"44.1 kHz library clips vs indexed regions, mono PCM only. Edits and other projects are not tracked. No match does not imply unused.","skipped":listing["skipped"] ?? 0]
     }
 }

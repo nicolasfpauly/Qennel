@@ -17,3 +17,9 @@ const surface=document.getElementById('screen')
 surface.getContext=()=>({putImageData:image=>surface.image=image})
 surface.toDataURL=()=> 'data:image/png;base64,'+surface.image.data
 function request(line){rpc(line).then(outputLine,()=>outputLine('{"jsonrpc":"2.0","id":null,"error":{"code":-32603,"message":"Internal error"}}'))}
+function btoa(s){return bytes64(Array.from(s,c=>c.charCodeAt(0)))}
+function atob(s){
+ const b=from64(s);let out=''
+ for(let i=0;i<b.length;i+=8192)out+=String.fromCharCode(...b.slice(i,i+8192))
+ return out
+}
