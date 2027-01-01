@@ -502,8 +502,20 @@ header nav{gap:clamp(13px,calc(5vw - 39px),38px)}
 #sampleStudio.ssBusy :is(input,select,button):not(.ssPush),#sampleStudio.ssRec :is(input,select,button):not(.ssMic,.ssPush){pointer-events:none;opacity:.5}
 #sampleStudio.ssRec .ssMic{background:var(--blue);color:var(--paper)}
 @media(max-width:1130px){#audio .dmBar>span:first-of-type{display:none}#audio .dmBar{gap:5px;flex-wrap:wrap}#audio .dmBar button{padding-inline:7px}}
-#plugins #plans{font-size:13px;min-height:26px;text-align:left;color:var(--ink);padding-left:12px}
-#plugins #plans:hover{color:var(--blue);text-decoration:underline}
+#plugins :is(#oplug,#plans){display:flex;align-items:center;justify-content:space-between;flex:none;height:32px;margin:0;padding:0 14px;border:0;background:none;color:var(--ink);font-size:15px}
+#plugins :is(#oplug,#plans):hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+#plugins .updateRule{flex:none;margin:11px 12px 17px}
+#plans i{width:8px;height:8px;margin-right:3px;border-radius:50%}
+#plans[data-available=yes] i{background:var(--blue)}
+@media(max-width:910px){
+ #plugins :is(#oplug,#plans){justify-content:center;padding:0;font-size:19px;position:relative}
+ #plans:before{content:'↓'}
+ #plans i{position:absolute;right:1px;top:4px}
+}
+dialog.companion.updatesOnly{width:min(740px,94vw)}
+.updatesOnly .cpRow{grid-template-columns:1.35fr 1fr 1fr 1fr 1fr}
+.updatesOnly .cpRow>*{overflow-wrap:anywhere}
+.updatesOnly .cpRow button{justify-self:end}
 dialog.companion{width:min(1000px,96vw);max-width:96vw;padding:22px 26px;border-radius:9px;max-height:92vh;overflow:auto;box-shadow:0 16px 56px #0003}
 .companion .cpBar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .companion h2{font-size:31px;font-weight:400;letter-spacing:-.05em;margin:0}

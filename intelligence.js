@@ -22,6 +22,14 @@
    return {name,now,row,target,change}
   })
  }
+ function updateFor(x,catalog,tags){
+  const {name,now,change}=x
+  const matches=catalog.flatMap(p=>storeChoices(p,'hundekraft').filter(f=>f.filename.toLowerCase()===name.toLowerCase()+'.knl').map(f=>({p,f})))
+  const match=matches.length===1?matches[0]:matches.length?'ambiguous':null
+  const version=match?.p?.latest_version||'',gh=Object.hasOwn(tags,name)?tags[name]:''
+  const available=newer(version,now?.version)===true,git=newer(gh,now?.version)===true
+  return {match,version,gh,available,git,eligible:change!=='conflict'&&(available||git)}
+ }
  if(!window.webkit||!$('plans'))return
  const el=(p,t,text='',c='')=>{const x=node(t,text,c);p.append(x);return x}
  function modal(title){
@@ -60,13 +68,53 @@
    }
   })()
  }
- $('plans').onclick=()=>openPlans()
+ let cache,watchKey=''
+ function indicator(n){
+  const b=$('plans'),label=n?n+' plugin update'+(n===1?'':'s')+' available':'updates'
+  b.setAttribute('data-available',n?'yes':'no')
+  b.setAttribute('aria-label',label);b.title=label
+ }
+ function checkKey(inv,demo){
+  return JSON.stringify([demo,inv.core,inv.rows.map(r=>[r[1],r[2],r[3],r[4],r[8],r[10]])])
+ }
+ function versions(inv,demo,force=false){
+  const key=checkKey(inv,demo)
+  if(cache?.key===key&&(!force||cache.pending))return cache.promise
+  const entry=cache={key,pending:true}
+  entry.promise=(async()=>{
+   if(demo){
+    const first=snapshot(inv).find(x=>newer('9.0',x.version))
+    const catalog=first?[{latest_version:'9.0',releases:[{version:'9.0',withdrawn:false,files:[{format:'knl',firmwares:['hundekraft'],filename:first.name+'.knl'}]}]}]:[]
+    return {catalog,tags:{},message:'demo · simulated update · no network or device writes'}
+   }
+   const [a,b]=await Promise.allSettled([bridge({oplug:'catalog'}),bridge({releaseCheck:snapshot(inv).map(r=>r.name)})])
+   const tags=b.value||{},catalog=a.value?JSON.parse(a.value).plugins||[]:[]
+   const message=(catalog.length?'oplug · '+catalog.length+' entries':'oplug unavailable')+' / '+(b.status==='fulfilled'?'github · '+Object.values(tags).filter(Boolean).length+' releases matched':'github unavailable')
+   return {catalog,tags,message}
+  })().then(result=>{
+   if(cache===entry&&inventory&&!offline&&checkKey(inventory,mock)===key){
+    indicator(compare(inv,[]).filter(x=>updateFor(x,result.catalog,result.tags).eligible).length)
+   }
+   return result
+  }).finally(()=>{entry.pending=false})
+  return entry.promise
+ }
+ window.refreshUpdates=()=>{
+  const key=inventory&&!offline?checkKey(inventory,mock):''
+  if(key===watchKey)return
+  watchKey=key;indicator(0)
+  if(!key){cache=null;return}
+  versions(inventory,mock).catch(()=>{})
+ }
+ $('plans').onclick=()=>openPlans('',true)
+ $('profiles').onclick=()=>openPlans()
  window.reviewProjectPlugins=id=>openPlans(id)
- async function openPlans(session=''){
+ async function openPlans(session='',updates=false){
   if(locked())return
   if(!inventory||offline){msg('connect your op-1 or start demo first');return}
-  const inv=inventory,demo=mock,d=modal('profiles & updates')
-  const fresh=()=>requireThat(d.open&&inv===inventory&&!offline&&demo===mock&&!locked(),'inventory changed · reopen profiles')
+  const inv=inventory,demo=mock,d=modal(updates?'updates':'plugin profiles')
+  if(updates)d.className+=' updatesOnly'
+  const fresh=()=>requireThat(d.open&&inv===inventory&&!offline&&demo===mock&&!locked(),'inventory changed · reopen this window')
   const bar=el(d,'div','','cpBar'),pick=el(bar,'select'),name=el(bar,'input')
   name.placeholder='project or profile name';name.maxLength=48
   const save=el(bar,'button','save profile'),forget=el(bar,'button','forget')
@@ -75,6 +123,10 @@
   const bottom=el(d,'div','','cpBar'),summary=el(bottom,'small')
   const deps=el(bottom,'button','queue missing','cpEnd'),apply=el(bottom,'button','apply profile','black')
   const note=el(d,'p','profiles remember installed knls, versions and enabled states. unlisted plugins stay unchanged.')
+  if(updates){
+   for(const item of [pick,name,save,forget,deps,apply])item.hidden=true
+   note.textContent='only newer versions are shown. review the queue before sending.'
+  }
   const store=value=>bridge({companion:'profiles',demo,value:value??null})
   const edits=new Map()
   let sessions=[],archives=[],profiles=[],catalog=[],tags={},loading=false,transaction=false,report=[],candidates=[],ready=false
@@ -83,43 +135,46 @@
    for(const [key,label] of [['','current setup'],...profiles.map(p=>[p.id,p.name]),...sessions.map(s=>[s.id,'session · '+s.name+' · '+s.date.slice(0,10)])])el(pick,'option',label).value=key
    pick.value=id
   }
-  function find(key){
-   const matches=catalog.flatMap(p=>storeChoices(p,'hundekraft').filter(f=>f.filename.toLowerCase()===key.toLowerCase()+'.knl').map(f=>({p,f})))
-   return matches.length===1?matches[0]:matches.length?'ambiguous':null
-  }
   function draw(){
    const profile=profiles.find(p=>p.id===pick.value)
    forget.disabled=!profile;save.disabled=!!pick.value||!Array.isArray(inv.off)||!ready
    report=compare(inv,profile?.items||archives.map(a=>({name:a.name,on:true,path:a.path,version:'saved'})))
    table.replaceChildren();candidates=[]
    const addLine=(values,c='')=>{const row=el(table,'div','','cpRow '+c);for(const v of values)el(row,'span',v);return row}
-   addLine(['plugin','installed',pick.value?'profile':'enabled','oplug / github','ram · est.','action'],'cpHead')
+   if(updates)addLine(['plugin','installed','oplug','github',''],'cpHead')
+   else addLine(['plugin','installed',pick.value?'profile':'enabled','oplug / github','ram · est.','action'],'cpHead')
    let count=0,conflicts=0
    for(const x of report){
-    const {name,now,target,change}=x,match=find(name),gh=Object.hasOwn(tags,name)?tags[name]:''
-    const version=match?.p?.latest_version||'',available=newer(version,now?.version)===true,git=newer(gh,now?.version)===true
-    if(git||available)count++
+    const {name,now,target,change}=x
+    const {match,version,gh,available,git,eligible}=updateFor(x,catalog,tags)
+    if(updates&&!eligible)continue
+    if(eligible)count++
     if(change==='conflict'||match==='ambiguous')conflicts++
     const saved=archives.find(a=>a.name===name)
     const candidate=saved?change==='missing':match?.f&&change!=='conflict'&&(available||change==='missing')
     if(change==='missing'&&candidate)candidates.push({...x,...match,saved})
     const mem=now?.ram,ram=mem?.bytes?(mem.rough?'~ ':'')+memorySize(mem.bytes):'—'
-    const line=addLine([name,(now?.version||'—')+(now&&!now.on?' · off':''),target?(target.version||'—')+(target.on?'':' · off'):'—',
+    const line=updates?addLine([name,now.version,version||'—',gh||'—']):addLine([name,(now?.version||'—')+(now&&!now.on?' · off':''),target?(target.version||'—')+(target.on?'':' · off'):'—',
       (match==='ambiguous'?'multiple':version||'—')+' / '+(gh||'—'),ram,change],change==='conflict'||available||git?'cpFlag':'')
-    if(!pick.value&&now&&change!=='conflict'&&inv.off){
+    if(!updates&&!pick.value&&now&&change!=='conflict'&&inv.off){
      const box=el(line.children[2],'input');box.type='checkbox';box.checked=edits.get(name)??now.on
      box.setAttribute('aria-label',name+' enabled in new profile')
      box.onchange=()=>{edits.set(name,box.checked);note.textContent='save this profile to review changes · the device is unchanged'}
     }
     if(x.row?.[10])line.title=x.row[10]
     if(target?.ram?.bytes&&mem?.bytes)line.children[4].title='current minus saved · '+(mem.bytes-target.ram.bytes)+' bytes'
-    if(candidate){
-     const b=el(line,'button',change==='missing'?'queue':'update')
+    if(candidate&&!(updates&&git&&newer(gh,version))){
+     const b=el(line,'button',updates?'queue':change==='missing'?'queue':'update')
      b.onclick=safe(note,()=>stage([{...x,...match,saved}]))
     }else if(git){
      const link=el(line,'a','github ↗')
      link.href='https://github.com/nicolasfpauly/'+(name==='shanti'?'tanpura-shanti':name)+'.knl/releases/latest'
     }
+   }
+   if(updates){
+    summary.textContent=count?count+' update'+(count===1?'':'s')+' available':'no newer versions found in available sources'
+    table.hidden=!count
+    return
    }
    const changes=report.filter(x=>['enable','disable'].includes(x.change))
    const missing=report.filter(x=>x.change==='missing')
@@ -149,24 +204,19 @@
      const ram=memoryIndex[item.bytes.length+'-'+item.digest],delta=ram-(now?.ram?.bytes||0)
      lines.push(name+' by '+p.owner+' · '+(now?.version||'missing')+' → '+p.latest_version+(target?.version?' · profile '+target.version:'')+' · '+(ram?(delta>0?'+':'')+delta+' bytes est.':'ram unknown'))
     }
-    if(!await confirmAction('queue '+batch.length+' plugins?',lines.join('\n')+'\n\nlatest releases may differ from the saved profile. verify authors and compatibility. no transfer yet.'))return
+    if(!await confirmAction('queue '+batch.length+' plugins?',lines.join('\n')+'\n\nverify authors and compatibility. no transfer yet.'))return
     fresh();requireThat(plugin===before&&!selected.size,'queue changed')
     plugin=[...(before||[]),...batch];d.close();render();msg(batch.length+' queued · review before sending')
    }finally{transaction=false}
   }
-  async function load(){
+  async function load(force=false){
    if(loading||transaction)return
-   loading=true;reload.disabled=true
+   loading=true;reload.disabled=true;info.textContent='checking versions…'
    try{
-    if(demo){
-     const first=snapshot(inv).find(x=>x.version)
-     catalog=first?[{latest_version:'9.0',releases:[{version:'9.0',withdrawn:false,files:[{format:'knl',firmwares:['hundekraft'],filename:first.name+'.knl'}]}]}]:[]
-     info.textContent='demo · simulated update · no network or device writes'
-    }else{
-     const [a,b]=await Promise.allSettled([bridge({oplug:'catalog'}),bridge({releaseCheck:inv.rows.map(r=>r[1])})])
-     tags=b.value||{};catalog=a.value?JSON.parse(a.value).plugins||[]:[]
-     info.textContent=(catalog.length?'oplug · '+catalog.length+' entries':'oplug unavailable')+' / github · '+Object.values(tags).filter(Boolean).length+' releases matched · — unknown'
-    }
+    const result=await versions(inv,demo,force)
+    if(!d.open)return
+    if(inv!==inventory||offline||demo!==mock){info.textContent='inventory changed · reopen this window';table.hidden=true;return}
+    tags=result.tags;catalog=result.catalog;info.textContent=result.message
     draw()
    }finally{loading=false;reload.disabled=false}
   }
@@ -184,7 +234,7 @@
    archives=items;draw()
    note.textContent=items.length+' session knls · '+(files.length-items.length)+' unreadable · only missing files will be queued. enabled states are not stored on disk.'
   })
-  reload.onclick=safe(note,load)
+  reload.onclick=safe(note,()=>load(true))
   save.onclick=safe(note,async()=>{
    fresh();const text=name.value.trim().toLowerCase()
    requireThat(text&&!profiles.some(p=>p.name===text),'choose a unique profile name')
@@ -207,6 +257,7 @@
    if(rows.length){d.close();return action('toggle',rows[0],'profile',rows,false,{inv,off:[...off],name:pick.selectedOptions[0].textContent})}
   })
   save.disabled=forget.disabled=apply.disabled=deps.disabled=true
+  if(updates)return safe(info,()=>load(false))()
   await safe(note,async()=>{profiles=JSON.parse((await store()).value);if(!demo)sessions=await bridge({diskMedia:"sessions"});ready=true;choices();draw();if(session&&sessions.some(x=>x.id===session)){pick.value=session;await pick.onchange()}await load()})()
  }
 })()

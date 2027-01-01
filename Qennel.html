@@ -227,7 +227,7 @@ button.name:hover{box-shadow:none}
 </style>
 <header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=audio>audio</button><button data-tab=storage>storage</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button><button data-tab=guide>guide</button></nav>
 <div class=connection><button id=demo hidden>demo</button><button id=connect class=plain></button><span id=mode></span><div class=dots><i></i><i></i><i></i><i></i></div></div></header>
-<section id=plugins><aside><button id=oplug title="browse oplug"><span>oplug</span>→</button><button id=plans class=plain>profiles &amp; updates</button><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small>
+<section id=plugins><aside><button id=oplug title="browse oplug"><span>oplug</span>→</button><button id=plans aria-label="updates"><span>updates</span><i aria-hidden=true></i></button><hr class=updateRule><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small>
 <button id=ramPeek><span>plugin ram</span><span id=ramPercent></span><i></i></button>
 <button id=diskPeek><span>storage</span><span id=diskPercent></span><i></i></button></div></aside>
 <article><div class=toolbar><h1 id=heading>all plugins</h1><span id=count></span><label class=search><span id=magnify></span><input id=search type=search autocorrect="off" spellcheck="false" autocomplete=off autocapitalize=none placeholder="search plugins" aria-label="search plugins"><small>⌘ f</small></label><select id=filter aria-label="filter"><option>filter</option><option>loaded</option><option>disabled</option><option>failed</option><option>skipped</option><option>removable</option></select><button id=pick title="hundekraft usb midi · .knl + .opmod" class=black>+ install plugin</button><input id=file hidden type=file multiple accept=".knl,.opmod"></div>
@@ -305,7 +305,7 @@ button.name:hover{box-shadow:none}
 <div id=memoryActions><div aria-live=polite><div id=memoryEstimate></div><div id=memoryDetail></div></div>
 <button id=memoryClear>clear</button><button class=black id=memoryDisable>disable selected</button></div>
 </div></section>
-<section id=developer class=page hidden><div class=fwHero><h1>tools</h1><div class=fwArt aria-hidden=true></div></div><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button></div><p id=devNote></p><pre id=deviceLog></pre>
+<section id=developer class=page hidden><div class=fwHero><h1>tools</h1><div class=fwArt aria-hidden=true></div></div><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button><button id=profiles>plugin profiles</button></div><p id=devNote></p><pre id=deviceLog></pre>
 <section id=studioPanel>
 <div class=gTop><h2>plugin workshop</h2><small id=studioName></small><button id=studioSetup>choose source &amp; sdk</button><button class=black id=studioBuild disabled>build &amp; install</button></div>
 <div class=line><button id=studioRam>compare ram</button><label><input type=checkbox id=studioShot> capture on inspect</label></div>
@@ -1665,6 +1665,7 @@ function render(){
  send.disabled=locked||!inventory||!plugin||offline
  send.textContent=label+(batch.length>1?' ('+batch.length+')':'')
  $('core').textContent=inventory?'core crc / '+inventory.core:'coremidi / sysex'
+ if(browserUI)window.refreshUpdates?.()
  window.fwRefresh?.();drawTable(locked,batch);window.drawOplug?.();if(browserUI&&!$('presets').hidden)window.refreshSynths?.()
  $('logs').disabled=locked||mock||!inventory||offline
 }
