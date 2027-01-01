@@ -1246,7 +1246,7 @@ function closeInfo(){
  $('inspect').hidden=true
  document.querySelector('.name[aria-expanded=true]')?.setAttribute('aria-expanded','false')
 }
-const knlSections=new Set('carlton clipeditor library library-clips library-loops library-sources transfer cue countin ploc shanti qatsi jackpot keyvel expression-keyboard expression-drum capture browser fxpresets gestures scale trigguard notifications dictate'.split(' '))
+const knlSections=new Set('speak spell carlton clipeditor library library-clips library-loops library-sources transfer cue countin ploc shanti qatsi jackpot keyvel expression-keyboard expression-drum capture browser fxpresets gestures scale trigguard notifications dictate'.split(' '))
 function knlSection(name,path){
  if(path?.toLowerCase()==='content/countin.knl')return ''
  for(const raw of [path?.split('/').pop(),name]){
