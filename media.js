@@ -811,12 +811,11 @@
  function draw(){
   if(!page)return
   const p=$(page);p.replaceChildren();p._move=null;p._select=null;p._layout=null;p._lights=null
-  const head=el(p,'div','','dmBar');el(head,'h1',page)
+  const head=el(p,'div','','dmBar');const title=el(head,'h1',page);window.sectionTitle?.(title,page)
   el(head,'span',data.local?(data.projectName||'project').slice(0,22)+' · read only':mock?'demo · tape read only':data.rows?'op-1 / disk · tape read only':'offline')
   if(data.rows)tape(p)
   button(head,'sample studio',()=>{stop();window.openSamples()})
   button(head,'sessions',sessionPanel)
-  if(data.local)button(head,'projects',()=>tab('projects'))
   if(!mock){
    button(head,data.local?'device':'refresh',()=>scan(true))
    if(data.rows&&!data.local)button(head,'eject ↗',()=>action('eject'))

@@ -125,7 +125,7 @@
   if(lastMode!==mock){selectedId='';lastMode=mock}
   pane.replaceChildren()
   const head=add(pane,'div','','prTop')
-  add(head,'h1','projects');const count=add(head,'small')
+  window.sectionTitle(add(head,'h1','projects'),'projects');const count=add(head,'small')
   const search=add(head,'input','','prPush');search.type='search';search.placeholder='search projects';search.setAttribute('aria-label','search projects')
   button(head,'refresh',()=>window.projectsTab('projects'))
   button(head,'+ new project',()=>saveDialog(null),'black')

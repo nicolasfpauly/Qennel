@@ -5,7 +5,7 @@ const html=fs.readFileSync('Qennel.html','utf8')
 const create=document.createElement
 document.createElement=tag=>{
  const n=create(tag),classes=new Set()
- return Object.assign(n,{focus(){},validity:{valid:true},classList:{toggle(k,v){if(v)classes.add(k);else classes.delete(k)},contains:k=>classes.has(k)}})
+ return Object.assign(n,{focus(){},validity:{valid:true},classList:{add(k){classes.add(k)},toggle(k,v){if(v)classes.add(k);else classes.delete(k)},contains:k=>classes.has(k)}})
 }
 const setInterval=()=>0,matchMedia=()=>({addEventListener(){}}),addEventListener=()=>{}
 window.addEventListener=addEventListener

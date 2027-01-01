@@ -225,7 +225,7 @@ button.name:hover{box-shadow:none}
 
 @media(max-width:1060px){nav{gap:12px}.brand{width:122px}}
 </style>
-<header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=audio>audio</button><button data-tab=projects>projects</button><button data-tab=storage>storage</button><button data-tab=firmware>firmware</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button><button data-tab=guide>guide</button></nav>
+<header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=audio>audio</button><button data-tab=storage>storage</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button><button data-tab=guide>guide</button></nav>
 <div class=connection><button id=demo hidden>demo</button><button id=connect class=plain></button><span id=mode></span><div class=dots><i></i><i></i><i></i><i></i></div></div></header>
 <section id=plugins><aside><button id=oplug title="browse oplug"><span>oplug</span>→</button><button id=plans class=plain>profiles &amp; updates</button><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small>
 <button id=ramPeek><span>plugin ram</span><span id=ramPercent></span><i></i></button>
@@ -1068,6 +1068,21 @@ function setupOplug(){
  $('storeQuery').oninput=$('storeFormat').onchange=$('storeSort').onchange=()=>{$('storeScroll').scrollTop=0;draw()}
  window.showOplug=load;window.drawOplug=draw
 }
+const sectionParent={projects:'audio',firmware:'developer',store:'plugins'}
+const lastSection={audio:'audio',developer:'developer'}
+window.sectionTitle=(title,id)=>{
+ const root=sectionParent[id]||id
+ const items=root==='audio'?[['audio','tape'],['projects','projects']]:[['developer','tools'],['firmware','firmware']]
+ title.replaceChildren()
+ title.classList.add('sectionTitle')
+ for(const [target,label] of items){
+  const b=node('button',label)
+  b.setAttribute('aria-pressed',String(target===id))
+  b.setAttribute('aria-controls',target)
+  b.onclick=()=>{if(target!==id)tab(target)}
+  title.append(b)
+ }
+}
 function tab(id,anchor=''){
  if(typeof hideStorageHint==='function')hideStorageHint()
  if(!browserUI)return
@@ -1078,7 +1093,15 @@ function tab(id,anchor=''){
  if(id!=='capture'&&liveOn)endLive()
  if(id==='presets')window.refreshSynths?.();else window.stopAudition?.()
  closeInfo()
- for(const b of document.querySelectorAll('[data-tab]')){b.classList.toggle('active',b.dataset.tab===id||(id==='store'&&b.dataset.tab==='plugins'));$(b.dataset.tab).hidden=b.dataset.tab!==id}
+ const root=sectionParent[id]||id
+ if(Object.hasOwn(lastSection,root))lastSection[root]=id
+ for(const b of document.querySelectorAll('[data-tab]')){
+  const target=b.dataset.tab
+  b.classList.toggle('active',target===root)
+  $(target).hidden=target!==id
+ }
+ $('projects').hidden=id!=='projects'
+ $('firmware').hidden=id!=='firmware'
  window.diskTab?.(id)
  window.projectsTab?.(id)
  $('store').hidden=id!=='store';if(id==='store')window.showOplug()
@@ -1606,9 +1629,13 @@ if(browserUI){
  $('retryGuide').onclick=()=>reader('retry')
  setupOplug()
  $('magnify').innerHTML=glyphs.search
- for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab)
+ for(const id of ['developer','firmware'])window.sectionTitle($(id).querySelector('h1'),id)
+ for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{
+  const target=lastSection[b.dataset.tab]||b.dataset.tab
+  if(!lastSection[b.dataset.tab]||$(target).hidden)tab(target)
+ }
  cols.forEach((label,i)=>{const b=node('button',label);b.id='col'+i;b.onclick=()=>{dir=sort===i?-dir:1;sort=i;render()};$('head').append(b)})
- window.addEventListener('keydown',e=>{if(e.metaKey&&e.key==='f'&&!document.querySelector('dialog[open]')){e.preventDefault();if(!$('guide').hidden)return reader('find');if(!$('store').hidden)return $('storeQuery').select();if(!$('presets').hidden)return $('patchSearch').select();tab('plugins');$('search').select()}})
+ window.addEventListener('keydown',e=>{if(e.metaKey&&e.key==='f'&&!document.querySelector('dialog[open]')){e.preventDefault();if(!$('guide').hidden)return reader('find');if(!$('store').hidden)return $('storeQuery').select();if(!$('projects').hidden)return $('projects').querySelector('input[type=search]')?.select();if(!$('presets').hidden)return $('patchSearch').select();tab('plugins');$('search').select()}})
  $('logs').onclick=()=>run(async()=>{$('deviceLog').textContent=await deviceLog()})
  $('note').onclick=()=>$('note').hidden=true
 }
@@ -1699,7 +1726,7 @@ connect.onclick=()=>mock?$('demo').onclick():run(async()=>{
 $('demo').onclick=()=>{
  selected.clear();mock=!mock;offline=false;plugin=null;$('filter').selectedIndex=0;$('search').value=''
  resetFilters();inventory=mock&&browserUI?sample():mock?{core:'demo',off:[],rows:['chordmaster','keyview','tanpura','settings'].map((n,i)=>[i===2?'synth':'feature',n,i===3?'builtin':'file',i===3?'':'plugins/'+n+'.knl','','',i?'':'295120','','loaded'])}:null
- window.presetDemo?.();tab(window.diskActive?.() || (browserUI&&!$('projects').hidden?'projects':null) || (browserUI&&!$('presets').hidden?'presets':'plugins'));
+ window.presetDemo?.();tab(window.diskActive?.() || (browserUI&&!$('developer').hidden?'developer':null) || (browserUI&&!$('firmware').hidden?'firmware':null) || (browserUI&&!$('projects').hidden?'projects':null) || (browserUI&&!$('presets').hidden?'presets':'plugins'));
  msg(mock?'simulation only. no midi messages will be sent.':'demo closed. connect your op-1.');render()
 }
 $('search').oninput=$('filter').onchange=render
