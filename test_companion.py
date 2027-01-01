@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as tmp:
         reply=rpc('tools/call',name=tool,arguments=dict(id=sid,**args))
         assert not reply.get('error') and not reply['result'].get('isError'),reply
         return json.loads(reply['result']['content'][0]['text'])
-    assert rpc('initialize')['result']['serverInfo']['version']=='3.3.0'
+    assert rpc('initialize')['result']['serverInfo']['version']=='3.4.0'
     assert 'error' in rpc('tools/call',name='plan_plugin_ram',arguments={'kib':0})
     assert 'error' in rpc('tools/call',name='compile_local_plugin',arguments={'source':'x'})
     assert 'error' in rpc('tools/call',name='make_audio_kit',arguments={'id':sid,'name':'x','paths':[]})

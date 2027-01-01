@@ -26,7 +26,7 @@
   if(f.pcm)return f.pcm.subarray(at,at+count)
   if(f.source)return signal(f.source,f.start+at,count)
   const a=new Float32Array(count),k=Number(f.id.slice(1)),ch=k%4
-  const cuts=f.group==='tape'?demo.clips.filter(c=>c[1]===ch):null
+  const cuts=f.group==='tape'?(f.demoClips||data.clips||demo.clips).filter(c=>c[1]===ch):null
   let seed=at+k+1
   for(let i=0;i<count;i++){
    const j=i+at,t=j/rate,p=t%[.5,.25,.75,1][ch]
@@ -812,10 +812,11 @@
   if(!page)return
   const p=$(page);p.replaceChildren();p._move=null;p._select=null;p._layout=null;p._lights=null
   const head=el(p,'div','','dmBar');el(head,'h1',page)
-  el(head,'span',mock?'demo · tape read only':data.local?'local · read only':data.rows?'op-1 / disk · tape read only':'offline')
+  el(head,'span',data.local?(data.projectName||'project').slice(0,22)+' · read only':mock?'demo · tape read only':data.rows?'op-1 / disk · tape read only':'offline')
   if(data.rows)tape(p)
   button(head,'sample studio',()=>{stop();window.openSamples()})
   button(head,'sessions',sessionPanel)
+  if(data.local)button(head,'projects',()=>tab('projects'))
   if(!mock){
    button(head,data.local?'device':'refresh',()=>scan(true))
    if(data.rows&&!data.local)button(head,'eject ↗',()=>action('eject'))
@@ -870,7 +871,7 @@
   stop();chosen=null;clip=-1;offset=0;if(!mock)peakCache.clear();deckNow='tape';saved={tape:0,library:0}
   note('reading disk…')
   try{
-   const result=mock?(demo??=simulation()):session?await call('openSession',{session}):await call('scan')
+   const result=mock?(session?window.demoProject(session):(demo??=simulation())):session?await call('openSession',{session}):await call('scan')
    if(id!==epoch)return
    data=result;if(data.folders&&!data.folders.includes(group))group='';draw()
    if(!mock&&data.rows)void loadTape(id,force)
@@ -901,14 +902,26 @@
   note((mock?'demo · ':'')+({backup:'tape backed up',export:'original exported',clip:'clip exported',delete:'deleted',rename:'renamed',import:'added to files',eject:'ejected · leave disk mode on your op-1'})[kind]+(!mock&&['rename','delete','import'].includes(kind)?' · eject before leaving disk mode':''))
  }
  if(window.webkit)bridge({catalogue:'read'}).then(raw=>{meta=JSON.parse(raw.value)}).catch(()=>{})
+ window.projectTape=()=>demo??=simulation()
+ window.projectSignal=(f,clips,n)=>signal({...f,demoClips:clips},0,n)
+ let pendingProject=''
+ window.openProject=id=>{
+  if(working)throw Error('audio operation in progress')
+  pendingProject=id;tab('audio')
+ }
  window.diskActive=()=>page
  window.diskTab=id=>{
   ++epoch;++waveID;stop()
   if(page){$(page)._layout=null;$(page)._lights=null;$(page).replaceChildren()}
   page=id==='audio'?id:''
+  if(data.local)peakCache.clear()
   data={};offset=0;chosen=null;clip=-1;muted.clear();solo=-1;filter=''
   if(!mock){demo=null;peakCache.clear()}
-  if(page){draw();if(!working)scan()}
+  if(page){
+   const project=pendingProject;pendingProject=''
+   if(project){peakCache.clear();group='';solo=-1;muted.clear()}
+   draw();if(!working)scan(false,project)
+  }
  }
  let polling=false
  setInterval(async()=>{

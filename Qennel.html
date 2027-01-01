@@ -225,7 +225,7 @@ button.name:hover{box-shadow:none}
 
 @media(max-width:1060px){nav{gap:12px}.brand{width:122px}}
 </style>
-<header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=audio>audio</button><button data-tab=storage>storage</button><button data-tab=firmware>firmware</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button><button data-tab=guide>guide</button></nav>
+<header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=audio>audio</button><button data-tab=projects>projects</button><button data-tab=storage>storage</button><button data-tab=firmware>firmware</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button><button data-tab=guide>guide</button></nav>
 <div class=connection><button id=demo hidden>demo</button><button id=connect class=plain></button><span id=mode></span><div class=dots><i></i><i></i><i></i><i></i></div></div></header>
 <section id=plugins><aside><button id=oplug title="browse oplug"><span>oplug</span>→</button><button id=plans class=plain>profiles &amp; updates</button><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small>
 <button id=ramPeek><span>plugin ram</span><span id=ramPercent></span><i></i></button>
@@ -286,6 +286,7 @@ button.name:hover{box-shadow:none}
 </div>
 <div id=capHelp><span id=capHint></span><button id=addCapture>queue capture.knl 0.2.0</button><button id=saveGif class=black hidden>save gif…</button><button id=clearGif hidden>discard gif</button></div></section>
 
+<section id=projects class=page hidden></section>
 <section id=audio class="page diskPage" hidden></section>
 <section id=storage class=page hidden>
 <div class=spaceHead><h1>storage</h1><span id=memoryDevice></span><button id=refreshSpace class=black>refresh</button></div>
@@ -316,7 +317,7 @@ button.name:hover{box-shadow:none}
 <div class=gOpen>start renaming <select id=gestureOpen aria-label="start renaming"><option value=shift>shift + green</option><option value=plain>green</option></select><small>changing an action swaps its assignment. hold orange to delete stays fixed.</small></div>
 <div id=gestureGrid></div>
 <p id=gestureStatus role=status>one shared map · stored on this mac · installation requires t1 on the op-1</p>
-</section><small>qennel 3.3.0 · apple silicon</small></section>
+</section><small>qennel 3.4.0 · apple silicon</small></section>
 <section id=guide hidden>
 <div id=guideBar role=group aria-label="guides">
 <button id=chooseField aria-pressed=true>field guide</button><button id=chooseKnls aria-pressed=false>nfp’s knls</button>
@@ -1079,6 +1080,7 @@ function tab(id,anchor=''){
  closeInfo()
  for(const b of document.querySelectorAll('[data-tab]')){b.classList.toggle('active',b.dataset.tab===id||(id==='store'&&b.dataset.tab==='plugins'));$(b.dataset.tab).hidden=b.dataset.tab!==id}
  window.diskTab?.(id)
+ window.projectsTab?.(id)
  $('store').hidden=id!=='store';if(id==='store')window.showOplug()
  if(id==='presets'&&anchor!=='import'&&!mock&&!busy&&!sent&&!plugin&&!window.fwLocked)run(syncPresetDevice)
 }
@@ -1697,7 +1699,7 @@ connect.onclick=()=>mock?$('demo').onclick():run(async()=>{
 $('demo').onclick=()=>{
  selected.clear();mock=!mock;offline=false;plugin=null;$('filter').selectedIndex=0;$('search').value=''
  resetFilters();inventory=mock&&browserUI?sample():mock?{core:'demo',off:[],rows:['chordmaster','keyview','tanpura','settings'].map((n,i)=>[i===2?'synth':'feature',n,i===3?'builtin':'file',i===3?'':'plugins/'+n+'.knl','','',i?'':'295120','','loaded'])}:null
- window.presetDemo?.();tab(window.diskActive?.() || (browserUI&&!$('presets').hidden?'presets':'plugins'));
+ window.presetDemo?.();tab(window.diskActive?.() || (browserUI&&!$('projects').hidden?'projects':null) || (browserUI&&!$('presets').hidden?'presets':'plugins'));
  msg(mock?'simulation only. no midi messages will be sent.':'demo closed. connect your op-1.');render()
 }
 $('search').oninput=$('filter').onchange=render
@@ -2169,7 +2171,7 @@ async function rpc(line){
  if(req.id===undefined)return ''
  id=req.id
  const {method,params}=req
- if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'3.3.0'}})
+ if(method==='initialize')return result({protocolVersion:['2024-11-05','2025-03-26','2025-06-18','2025-11-25'].includes(params?.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'Qennel',version:'3.4.0'}})
  if(method==='ping')return result({})
  const uuid={type:'string',pattern:'^[0-9a-fA-F-]{36}$'}
  const custom={

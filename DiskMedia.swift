@@ -270,6 +270,18 @@ final class DiskMedia {
         let action=req["diskMedia"] as? String ?? ""
         let store=Sessions(),sid=req["session"] as? String ?? ""
         if action=="sessions"{return store.list()}
+        if action=="projectDetails"{return try store.projectDetails(sid)}
+        if action=="projectPreview"{return try store.preview(sid)}
+        if action=="projectSave"{
+            guard let v=drive(),v.id.pid==2,let mounted=req["mounted"] as? String,mounted==String(v.key) else{throw Problem("disk changed · reconnect original op-1 in disk mode")}
+            let prior=sid.isEmpty ? nil:sid
+            let name=(req["name"] as? String ?? "").trimmingCharacters(in:.whitespacesAndNewlines)
+            let bpm=req["bpm"] as? Int ?? 0
+            try ensure(!name.isEmpty && name.count<=60 && (bpm==0 || (20...300).contains(bpm)),"check project name and bpm")
+            return try store.backup(v.url,name,previous:prior,bpm:bpm){
+                try ensure(self.drive()?.key==v.key,"disk disconnected")
+            }
+        }
         if action=="sessionPlugins"{
             let base=try store.verify(sid)
             let files=try store.manifest(sid)["files"] as! [String:String]
@@ -291,6 +303,7 @@ final class DiskMedia {
         if action=="openSession"{
             let source=try store.verify(sid)
             var result=try scan(source)
+            result["projectName"]=try store.manifest(sid)["name"]
             localDisk=source;result["local"]=sid;return result
         }
         if action=="saveWav",let raw=req["bytes"] as? String,raw.count<90000000,let bytes=Data(base64Encoded:raw),bytes.count>44,bytes.prefix(4)==Data("RIFF".utf8){
@@ -518,7 +531,15 @@ extension DiskMedia {
         let local=try sessions.verify(sid)
         let snapLocal=try DiskMedia().scan(local)
         try ensure((snapLocal["rows"] as? [Obj])?.count==7,"offline library")
+        let next=try sessions.backup(root,"test",previous:sid,bpm:112){}
+        let nextID=next["id"] as! String
+        try ensure(next["project"] as? String==sid && next["bpm"] as? Int==112,"project version")
+        let details=try sessions.projectDetails(nextID)
+        let preview=try sessions.preview(nextID)
+        try ensure(details["indexed"] as? Bool==false && (preview["pcm"] as? String)?.isEmpty==false,"project playback")
         try Data([1]).write(to:local.appendingPathComponent("tape/track_1.aif"))
+        _=try sessions.verify(nextID)
+        print("Project versions, independent copies and offline preview OK")
         try ensure((try? sessions.verify(sid))==nil,"session damage")
         print("Disk mode, tape index, clip export, library and loops OK")
     }
@@ -623,7 +644,11 @@ struct Sessions {
         }
         return base
     }
-    func backup(_ disk:URL,_ label:String,_ check:()throws->Void)throws->Obj{
+    func backup(_ disk:URL,_ label:String,previous:String?=nil,bpm:Int=0,_ check:()throws->Void)throws->Obj{
+        let parent=try previous.map{try manifest($0)}
+        let prior=parent?["files"] as? [String:String] ?? [:]
+        let old=try previous.map{try folder($0).appendingPathComponent("disk")}
+        var reused=0
         let id=UUID().uuidString,dir=try folder(id),base=dir.appendingPathComponent("disk")
         try fm.createDirectory(at:base,withIntermediateDirectories:true)
         var finished=false
@@ -639,12 +664,26 @@ struct Sessions {
             if a.isDirectory==true {try fm.createDirectory(at:output,withIntermediateDirectories:true);continue}
             try ensure(a.isRegularFile==true,"unexpected disk entry")
             let bytes=try Data(contentsOf:u)
-            try bytes.write(to:output,options:.withoutOverwriting)
-            files[path]=hashData(bytes);size+=bytes.count
+            let digest=hashData(bytes)
+            // Clone identical local files when possible. Never hard-link two versions.
+            var cloned=false
+            if let old=old,prior[path]==digest,let local=try? checked(old,path),
+               clonefile(local.path,output.path,0)==0{
+                if let data=try? Data(contentsOf:output,options:.mappedIfSafe),hashData(data)==digest {
+                    cloned=true;reused+=bytes.count
+                }else{try fm.removeItem(at:output)}
+            }
+            if !cloned{try bytes.write(to:output,options:.withoutOverwriting)}
+            files[path]=digest;size+=bytes.count
         }
         try ensure(!failed,"incomplete disk read")
         try check()
         var row:Obj=["id":id,"date":ISO8601DateFormatter().string(from:Date()),"name":String(label.prefix(60)),"count":files.count,"bytes":size,"files":files]
+        row["project"]=parent?["project"] as? String ?? previous ?? id
+        row["parent"]=previous
+        row["bpm"]=bpm
+        row["reused"]=reused
+        row["created"]=Date().timeIntervalSince1970
         try json(row).write(to:dir.appendingPathComponent("index.json"),options:.atomic)
         _=try verify(id);finished=true;row["files"]=nil;return row
     }

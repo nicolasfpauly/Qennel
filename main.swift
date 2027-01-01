@@ -598,9 +598,10 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             .replacingOccurrences(of:"/*audio-layout*/",with:layout.map{String($0)}.joined(separator:","))
         let sample=try! String(contentsOf:resources.appendingPathComponent("sample.js"),encoding:.utf8)
         let extra=try! String(contentsOf:resources.appendingPathComponent("intelligence.js"),encoding:.utf8)
+        let projects=try! String(contentsOf:resources.appendingPathComponent("projects.js"),encoding:.utf8)
         let artwork=":root{--op1-art:url(data:image/svg+xml;base64,\(hardware.base64EncodedString()))}"
         view.loadHTMLString(html.replacingOccurrences(of:"/*fonts*/",with:css+faces)
-            .replacingOccurrences(of:"/*disk-media*/",with:sample+"\n"+media+"\n"+extra)
+            .replacingOccurrences(of:"/*disk-media*/",with:sample+"\n"+media+"\n"+extra+"\n"+projects)
             .replacingOccurrences(of:"__OPLUG_VIEW__",with:UserDefaults.standard.string(forKey:"oplugView") == "list" ? "list" : "cards")
             .replacingOccurrences(of:"/*guide-ui*/",with:artwork+guide),baseURL:nil)
         if server {return}

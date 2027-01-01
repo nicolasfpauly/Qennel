@@ -148,3 +148,9 @@ Unzip Qennel and move the app to Applications. Back up your instrument before ma
 Qennel uses the Kennel USB MIDI SysEx protocol documented in [Hundekraft’s OP-1 Workshop](https://github.com/Hundekraft/op1-workshop/blob/main/op1push.js). This is an independent project. The app bundles [capture.knl](https://github.com/nicolasfpauly/hundekraft-mods/blob/main/dist/capture.knl). Supply your own firmware.
 
 The preview engines include adapted Hundekraft sources. See [NOTICE](dsp/NOTICE) and [LICENSE](dsp/LICENSE). Reference images are listed in [WORKSHOP-SOURCES.txt](WORKSHOP-SOURCES.txt). Font licences are included in the fonts directory.
+
+### Projects · development build 95
+
+Choose **projects → + new project** in DISK mode to archive the original OP-1’s visible files on your Mac. Enter an optional BPM. Previous Qennel sessions appear automatically. Use **save new version** to capture the current device again. Each version reads the full device and verifies its contents. Identical local files can share APFS storage while remaining independent.
+
+Select a version to see its four-track layout, preview up to 12 seconds or open it in Audio offline. **Restore to mac** verifies and exports to a new folder without writing to the OP-1. Plugin comparisons cover visible plugin files and require MIDI inventory. Demo projects and changes stay in memory until you quit.

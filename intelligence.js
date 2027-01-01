@@ -60,7 +60,9 @@
    }
   })()
  }
- $('plans').onclick=async()=>{
+ $('plans').onclick=()=>openPlans()
+ window.reviewProjectPlugins=id=>openPlans(id)
+ async function openPlans(session=''){
   if(locked())return
   if(!inventory||offline){msg('connect your op-1 or start demo first');return}
   const inv=inventory,demo=mock,d=modal('profiles & updates')
@@ -205,6 +207,6 @@
    if(rows.length){d.close();return action('toggle',rows[0],'profile',rows,false,{inv,off:[...off],name:pick.selectedOptions[0].textContent})}
   })
   save.disabled=forget.disabled=apply.disabled=deps.disabled=true
-  await safe(note,async()=>{profiles=JSON.parse((await store()).value);if(!demo)sessions=await bridge({diskMedia:"sessions"});ready=true;choices();draw();await load()})()
+  await safe(note,async()=>{profiles=JSON.parse((await store()).value);if(!demo)sessions=await bridge({diskMedia:"sessions"});ready=true;choices();draw();if(session&&sessions.some(x=>x.id===session)){pick.value=session;await pick.onchange()}await load()})()
  }
 })()
