@@ -256,17 +256,17 @@ button.name:hover{box-shadow:none}
 <section id=storeInfo hidden></section>
 </section>
 <section id=presets hidden>
-<aside><small>library</small><div id=patchSources></div><hr><small>engines</small><div id=patchEngines></div></aside>
+<aside><a id=opFun href="https://op1.fun/" aria-label="open op1.fun in browser" title="open op1.fun in browser"><span>op1.fun</span>→</a><button id=readyPresets disabled aria-label="show missing" aria-pressed=false><span>show missing</span><i aria-hidden=true></i></button><hr class=updateRule><small>library</small><div id=patchSources></div><hr><small>engines</small><div id=patchEngines></div></aside>
 <article><div class=toolbar><h1 id=patchHeading>synth presets</h1><span id=patchCount></span>
 <label class=search><span id=patchLens></span><input id=patchSearch type=search autocorrect=off spellcheck=false autocomplete=off placeholder="search presets" aria-label="search presets"><small>⌘ f</small></label>
 <select id=patchFilter aria-label="engine"><option value="">all engines</option></select><button class=black id=generateSound hidden>generate</button></div>
-<div id=scopes><select id=engineScope aria-label="engine installation"><option value="">all engines</option><option value=installed>installed</option><option value=absent>not installed</option></select><select id=soundScope aria-label="preset availability"><option value="">all presets</option><option value=present>on op-1</option><option value=missing>missing</option></select><span id=scopeHint></span><button id=readyPresets class=plain hidden>ready to install</button></div>
+<div id=scopes><select id=engineScope aria-label="engine installation"><option value="">all engines</option><option value=installed>installed</option><option value=absent>not installed</option></select><select id=soundScope aria-label="preset availability"><option value="">all presets</option><option value=present>on op-1</option><option value=missing>missing</option></select><span id=scopeHint></span></div>
 <div id=aifTray hidden><div id=aifList></div><div class=line><span class=grow>import queue</span><button id=clearAif>clear</button><button class=black id=sendAif>send to op-1</button></div></div>
 <div class=table id=patchTable><div class="row head" id=patchHead></div><div id=patchRows></div></div>
 <div id=presetActions><button id=addAif title="import synth, sampler or drum presets">+ import .aif</button><button id=syncSounds title="refresh presets and installed synths">refresh</button><button id=pickMissing title="select only new presets for loaded synths in this view">select ready</button><button id=pickInstalled title="select all visible presets for loaded synths, including existing files">select loaded</button><button id=clearSounds hidden>clear</button><button class=black id=sendBatch hidden>send to op-1</button></div></article>
 <div id=patchPanel hidden></div></section>
 <section id=firmware class=page hidden>
-<div class=fwHero><h1>firmware</h1><div class=fwArt aria-hidden=true></div></div>
+<div class=fwHero><h1>firmware</h1></div>
 <div class=fwStats><div><small>op-1 original</small><span id=current></span></div><div><small>hk workshop</small><span id=hkVersion>not checked</span></div><div><small>latest local build</small><span id=fwLast></span></div><div><small>hardware verified</small><span id=verified></span></div></div>
 <p id=phase></p><p id=fwNote role=status></p>
 <div class=fwGrid><div>
@@ -305,7 +305,7 @@ button.name:hover{box-shadow:none}
 <div id=memoryActions><div aria-live=polite><div id=memoryEstimate></div><div id=memoryDetail></div></div>
 <button id=memoryClear>clear</button><button class=black id=memoryDisable>disable selected</button></div>
 </div></section>
-<section id=developer class=page hidden><div class=fwHero><h1>tools</h1><div class=fwArt aria-hidden=true></div></div><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button><button id=profiles>plugin profiles</button></div><p id=devNote></p><pre id=deviceLog></pre>
+<section id=developer class=page hidden><div class=fwHero><h1>tools</h1></div><small id=core></small><div class=line><button id=connectMCP class=black>connect mcp</button><button id=inspectUSB>usb diagnostics</button><button id=logs>read device log</button><button id=profiles>plugin profiles</button></div><p id=devNote></p><pre id=deviceLog></pre>
 <section id=studioPanel>
 <div class=gTop><h2>plugin workshop</h2><small id=studioName></small><button id=studioSetup>choose source &amp; sdk</button><button class=black id=studioBuild disabled>build &amp; install</button></div>
 <div class=line><button id=studioRam>compare ram</button><label><input type=checkbox id=studioShot> capture on inspect</label></div>
@@ -3088,11 +3088,12 @@ $('sendAif').onclick=()=>run(async()=>{
   const readyCount=new Map()
   for(const r of ready)readyCount.set(r.engine,(readyCount.get(r.engine)||0)+1)
   const shortcut=$('readyPresets')
-  shortcut.hidden=!synced
-  shortcut.disabled=locked()
-  shortcut.textContent=ready.length+' ready to install'
-  shortcut.title='show all new presets for '+readyCount.size+' loaded synths'
-  shortcut.setAttribute('aria-pressed',String(scopes[1]==='missing'))
+  shortcut.disabled=locked()||!synced
+  shortcut.setAttribute('data-available',ready.length?'yes':'no')
+  shortcut.title=!synced?(known?'refresh to check presets':'connect op-1 to check presets'):
+   ready.length+' missing presets across '+readyCount.size+' loaded synths'
+  shortcut.setAttribute('aria-label','show missing · '+shortcut.title)
+  shortcut.setAttribute('aria-pressed',String(synced&&scopes[1]==='missing'))
   es.disabled=!known;ps.disabled=!synced
   es.value=known?scopes[0]:'';ps.value=synced?scopes[1]:''
   const matches=e=>!es.value||installed.has(e)===(es.value==='installed')
@@ -3107,7 +3108,7 @@ $('sendAif').onclick=()=>run(async()=>{
   labels(es,['all engines','installed','not installed'],known?[engines.length,count,engines.length-count]:null)
   labels(ps,['all presets','on op-1','ready to install'],synced?[subset.length,...['on op-1','missing'].map(k=>subset.filter(r=>status(r)===k).length)]:null)
   ps.options[2].disabled=es.value==='absent'
-  $('scopeHint').textContent=!known?'connect op-1 to filter':!synced?'refresh to check presets':(mock?'demo · ':'')+active.size+' synths loaded'
+  $('scopeHint').textContent=ps.value==='missing'?ready.length+' missing · '+readyCount.size+' synths':!known?'connect op-1 to filter':!synced?'refresh to check presets':(mock?'demo · ':'')+active.size+' synths loaded'
   const pool=byEngine.filter(r=>!ps.value||status(r)===(ps.value==='present'?'on op-1':'missing'))
   buttons.forEach((b,i)=>{
    const e=engines[i],n=readyCount.get(e)||0

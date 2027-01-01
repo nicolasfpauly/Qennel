@@ -156,11 +156,10 @@ nav button.active:hover:enabled{text-decoration:none}
 #scopeHint{font-size:13px;color:var(--grey)}
 :is(#developer,#firmware){padding:28px 5% 48px}
 :is(#developer,#firmware) .fwHero,#firmware .fwStats,#firmware .fwGrid{display:grid;gap:24px;margin:0 auto;max-width:1440px}
-:is(#developer,#firmware) .fwHero{grid-template-columns:1fr 32%;align-items:center;padding-bottom:24px}
+:is(#developer,#firmware) .fwHero{grid-template-columns:minmax(0,1fr);align-items:center;padding-bottom:24px}
 :is(#developer,#firmware) .fwHero h1{margin:0}
 #developer #core{max-width:1440px;margin:0 auto;padding:17px 0;border-top:1px solid var(--line)}
 #developer #core+.line{margin-top:0}
-.fwArt{background:var(--op1-art) right center/contain no-repeat;height:88px}
 #firmware .fwStats{grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);padding:17px 0;font-size:19px;overflow-wrap:anywhere}
 #firmware small,#firmware #details,#firmware #plan{display:block;font:13px/1.55 te,inter,sans-serif;color:var(--grey);margin:7px 0;overflow-wrap:anywhere}
 #firmware .fwStats small{margin:0 0 6px}
@@ -191,8 +190,6 @@ nav button.active:hover:enabled{text-decoration:none}
 #guideBar svg{fill:none;stroke:currentColor;stroke-width:1.35;width:18px;height:18px}
 #guideFind{margin-left:auto}
 
-#presets #readyPresets{margin-left:auto;color:var(--blue);background:none;padding:0;height:28px;white-space:nowrap}
-#presets #readyPresets:is(:hover,[aria-pressed=true]){text-decoration:underline;text-underline-offset:4px}
 #presets .deviceState.ready{color:var(--blue)}
 
 /* Plugin memory and inventory */
@@ -503,15 +500,17 @@ header nav{gap:clamp(13px,calc(5vw - 39px),38px)}
 #sampleStudio.ssBusy :is(input,select,button):not(.ssPush),#sampleStudio.ssRec :is(input,select,button):not(.ssMic,.ssPush){pointer-events:none;opacity:.5}
 #sampleStudio.ssRec .ssMic{background:var(--blue);color:var(--paper)}
 @media(max-width:1130px){#audio .dmBar>span:first-of-type{display:none}#audio .dmBar{gap:5px;flex-wrap:wrap}#audio .dmBar button{padding-inline:7px}}
-#plugins :is(#oplug,#plans){display:flex;align-items:center;justify-content:space-between;flex:none;height:32px;margin:0;padding:0 14px;border:0;background:none;color:var(--ink);font-size:15px}
-#plugins :is(#oplug,#plans):hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
-#plugins .updateRule{flex:none;margin:11px 12px 17px}
-#plans i{width:8px;height:8px;margin-right:3px;border-radius:50%}
-#plans[data-available=yes] i{background:var(--blue)}
+:is(#plugins,#presets) :is(#oplug,#plans,#opFun,#readyPresets){display:flex;align-items:center;justify-content:space-between;flex:none;height:32px;margin:0;padding:0 14px;border:0;background:none;color:var(--ink);font-size:15px}
+:is(#plugins,#presets) :is(#oplug,#plans,#opFun,#readyPresets):hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+#presets #opFun{text-decoration:none}
+#presets #readyPresets[aria-pressed=true]{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+:is(#plugins,#presets) .updateRule{flex:none;margin:11px 12px 17px}
+:is(#plans,#readyPresets) i{width:8px;height:8px;margin-right:3px;border-radius:50%}
+:is(#plans,#readyPresets)[data-available=yes] i{background:var(--blue)}
 @media(max-width:910px){
- #plugins :is(#oplug,#plans){justify-content:center;padding:0;font-size:19px;position:relative}
- #plans:before{content:'↓'}
- #plans i{position:absolute;right:1px;top:4px}
+ :is(#plugins,#presets) :is(#oplug,#plans,#opFun,#readyPresets){justify-content:center;padding:0;font-size:19px;position:relative}
+ :is(#plans,#readyPresets):before{content:'↓'}
+ :is(#plans,#readyPresets) i{position:absolute;right:1px;top:4px}
 }
 dialog.companion.updatesOnly{width:min(740px,94vw)}
 .updatesOnly .cpRow{grid-template-columns:1.35fr 1fr 1fr 1fr 1fr}
@@ -599,7 +598,6 @@ body :is(#developer,#firmware) .fwHero,body #storage>.spaceHead,body #audio .dmB
  margin:0;max-width:none;padding:0;align-items:center;min-height:var(--title-band);row-gap:4px
 }
 body #capture :is(.capTop,#capTools,#capHelp){margin-inline:var(--pad)}
-.fwHero .fwArt{height:calc(var(--title-band) - 18px)}
 body #audio .dmBar{flex-wrap:wrap}
 body :is(#plugins,#presets,#store) .toolbar{padding-block:0;min-height:var(--title-band);height:auto;align-items:center;row-gap:4px}
 body :is(#plugins,#presets,#store,#audio,#projects,#developer,#firmware,#storage,#capture) h1{
@@ -614,7 +612,7 @@ body #audio .dmBranch .dmFolder{font-size:var(--rail-text);letter-spacing:var(--
 .dmBranch span{font-size:var(--rail-meta)}
 @media(min-width:911px){
  body aside{--inset:14px;padding-top:calc(var(--title-band)/2 - 18px)}
- body aside>small,body aside>#backLibrary,body #plugins :is(#oplug,#plans),
+ body aside>small,body aside>#backLibrary,body :is(#plugins,#presets) :is(#oplug,#plans,#opFun,#readyPresets),
  body aside :is(#categories,#origins,#patchSources,#patchEngines,#storeCats) button{
   display:flex;align-items:center;flex-shrink:0;height:36px;padding:0 var(--inset);margin:0;gap:10px;
   font:400 var(--rail-text)/1.28 te,inter,sans-serif;letter-spacing:var(--tracking)
@@ -626,3 +624,5 @@ body #audio .dmBranch .dmFolder{font-size:var(--rail-text);letter-spacing:var(--
  body aside .num{font-size:var(--rail-meta);flex:none;margin-left:auto}
 }
 @media(min-width:911px) and (max-width:1250px),(min-width:911px) and (max-height:850px){body aside{--inset:9px}}
+
+@media(max-width:910px){#presets aside #readyPresets>span:first-child{display:none}}

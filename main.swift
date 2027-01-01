@@ -495,6 +495,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             let repos=["clipeditor","expression","keyvel","transfer","library","qatsi"]
             if Companion.repos.values.contains(where:{url.absoluteString=="https://github.com/nicolasfpauly/"+$0+"/releases/latest"}) ||
                 url.absoluteString=="https://oplug1.dev/" ||
+                url.absoluteString=="https://op1.fun/" ||
                 url.absoluteString.range(of:"^https://oplug1[.]dev/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+/$",options:.regularExpression) != nil ||
                 url.absoluteString.hasPrefix("https://hundekraft.github.io/op1-workshop/beta/manual.html#") ||
                 repos.contains(where:{url.absoluteString=="https://github.com/nicolasfpauly/"+$0 || url.absoluteString=="https://github.com/nicolasfpauly/"+$0+"#readme"}) ||
