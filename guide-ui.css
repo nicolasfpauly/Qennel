@@ -472,6 +472,7 @@ header nav{gap:clamp(13px,calc(5vw - 39px),38px)}
 .editGrid input[type=checkbox]{width:23px;height:23px}
 .studio p{color:var(--grey);line-height:1.45}
 #studioPanel{border-top:1px solid var(--line,currentColor);margin:22px 0;padding:18px 0 8px}
+#developer > :is(#studioPanel,#gesturePanel){margin-top:56px;padding-top:22px}
 #studioPanel .line{align-items:center;gap:20px;margin:14px 0}
 #studioStatus{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
 
