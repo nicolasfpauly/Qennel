@@ -74,3 +74,21 @@ for(const [name,version] of [['cue','0.1.5'],['countin','0.1.0']]){
  assert.equal(section(name,'plugins/'+name+'.knl'),name)
 }
 assert.equal(section('countin','content/countin.knl'),'')
+const mainTabs=[...app.split('<nav>')[1].split('</nav>')[0].matchAll(/data-tab=(\w+)/g)].map(m=>m[1])
+assert.deepEqual(mainTabs,['plugins','presets','audio','storage','developer','guide'])
+const menu=mainTabs.map(tab=>({dataset:{tab},classList:{toggle(_,on){this.active=on}}}))
+const context={$,browserUI:true,document:{querySelectorAll:()=>menu},window:{},liveOn:false,closeInfo(){},reader(){},busy:false,sent:false}
+vm.runInNewContext(app.slice(app.indexOf('const sectionParent='),app.indexOf('const cols=',app.indexOf('const sectionParent=')))+';window.last=lastSection',context)
+for(const [target,parent] of [['projects','audio'],['firmware','developer'],['capture','developer'],['audio','audio'],['developer','developer']]){
+ context.tab(target)
+ assert.deepEqual(menu.filter(b=>b.classList.active).map(b=>b.dataset.tab),[parent])
+ assert.deepEqual([...mainTabs,'projects','firmware','capture'].filter(id=>!$(id).hidden),[target])
+ assert.equal(context.window.last[parent],target)
+}
+assert(app.includes('data-tab=audio>tape</button>'))
+context.tab('capture')
+context.liveOn=true
+context.endLive=()=>{context.liveOn=false}
+context.tab('firmware')
+assert.equal(context.liveOn,false)
+assert.equal($('capture').hidden,true)

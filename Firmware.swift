@@ -361,13 +361,17 @@ extension App {
    try ensure(armed==nil && !copying && b.trusted && Volume.all().isEmpty,"te drive already mounted, active session or unapproved build.")
    guard let inv=req["inventory"] as? Obj,inv["rows"] is [[String]],let plan=req["plan"] as? [Obj] else{throw Problem("missing inventory")}
    try ensure(!plan.contains{($0["block"] as? Bool)==true},"resolve conflicts before flashing.")
+   guard let session=req["session"] as? String,
+         let row=try? Sessions().manifest(session),let date=row["date"] as? String,
+         let stamp=ISO8601DateFormatter().date(from:date),abs(stamp.timeIntervalSinceNow)<1800
+   else{throw Problem("create a fresh disk backup first")}
    let alert=NSAlert()
    alert.messageText="authorise nfp 4.9.0 on your original op-1?"
-   alert.informativeText="HK 3.4 beta 25 · "+(b.meta["sha256"] as! String)+"\ncheck backups and power. inventory alone does not back up tape, plugins or presets. single use, valid for 3 minutes."
+   alert.informativeText="HK 3.4 beta 25 · "+(b.meta["sha256"] as! String)+"\ncheck backups and power. visible disk files backed up. internal settings may be excluded. single use, valid for 3 minutes."
    alert.addButton(withTitle:"cancel");alert.addButton(withTitle:"authorise flash")
    guard alert.runModal() == .alertSecondButtonReturn else{return false}
    try ensure(Volume.all().isEmpty,"disconnect drive and retry")
-   let snapshot=try json(["inventory":inv,"plan":plan,"build":id])
+   let snapshot=try json(["inventory":inv,"plan":plan,"build":id,"audioSession":session])
    let save=lib.home.appendingPathComponent("before-"+UUID().uuidString+".json")
    try snapshot.write(to:save,options:.atomic)
    let readback=try Data(contentsOf:save);try ensure(snapshot==readback,"unreadable backup")

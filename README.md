@@ -100,6 +100,12 @@ Connect the original OP-1 in normal USB MIDI mode. Open **capture** and choose *
 <details>
 <summary>Developer tools and firmware</summary>
 
+### Profiles and updates · 3.2 dev
+
+Open **plugins → profiles & updates** with an inventory or in demo. Choose enabled plugins, name the setup and save. Review the changes before applying. HK saves the switches immediately. T1 confirms the restart and T2 postpones it. Other plugins are left alone.
+
+The panel checks current Hundekraft files on Oplug and the latest GitHub releases for Carlton, Qatsi, Shanti, Transfer, Jackpot and Ploc. Only numeric versions are ordered. Check the author, firmware and version before installing. The queue accepts verified Oplug files or missing KNL copies from a verified session’s plugins folder. A profile records versions but does not pin downloads or infer hidden dependencies.
+
 ### Local MCP server
 
 In **developer**, choose **connect mcp** to register Qennel with the local Codex CLI. For another trusted MCP client, configure a stdio server using the executable inside the installed bundle.
@@ -113,9 +119,16 @@ Try asking Codex to list the loaded plugins or capture the current screen. The s
 | Task | Tools |
 | --- | --- |
 | Inspect the OP-1 | `get_device_status`, `get_firmware_version`, `list_plugins`, `get_device_logs` |
+| Browse and verify sessions | `list_device_audio`, `backup_audio_session`, `list_audio_sessions`, `list_session_audio`, `verify_audio_session` |
+| Export and analyse a session | `export_audio_stems`, `audit_audio_clips`, `make_audio_kit` |
+| Review plugin options | `plan_plugin_ram`, `compile_local_plugin` |
 | Get a PNG | `capture_screen` |
 | Manage local builds | `list_firmware_builds`, `register_firmware_build`, `verify_firmware` |
 | Review changes | `preview_migration`, `prepare_flash`, `get_flash_status`, `install_plugin` |
+
+Use a session UUID as `id` for exports and clip checks. The audit compares exact mono PCM with indexed regions. Unmatched sounds may still be in use. For a drum kit, supply a lowercase `name` and up to 24 ordered 44.1 kHz library `paths` from `list_session_audio`. Optional `fit` shortens tails. For RAM estimates, give `kib` and an optional `keep` list. Estimates combine memory pools.
+
+Only enable MCP builds in **developer** for a trusted local source, SDK and toolchain. This allows a connected client to run that compiler on the selected source, including later edits. Generated kits and builds stay in **developer → mcp inbox** until manually queued. No MCP tool sends them to the device.
 
 A firmware version match uses the core CRC. Use `verify_firmware` to check the full local image. `prepare_flash` queues a review. Only the user can arm a flash in Qennel. `install_plugin` currently queues a Transfer 1.0.3 review for a compatible build. Use the Plugins tab for other KNL files.
 
@@ -135,3 +148,9 @@ Unzip Qennel and move the app to Applications. Back up your instrument before ma
 Qennel uses the Kennel USB MIDI SysEx protocol documented in [Hundekraft’s OP-1 Workshop](https://github.com/Hundekraft/op1-workshop/blob/main/op1push.js). This is an independent project. The app bundles [capture.knl](https://github.com/nicolasfpauly/hundekraft-mods/blob/main/dist/capture.knl). Supply your own firmware.
 
 The preview engines include adapted Hundekraft sources. See [NOTICE](dsp/NOTICE) and [LICENSE](dsp/LICENSE). Reference images are listed in [WORKSHOP-SOURCES.txt](WORKSHOP-SOURCES.txt). Font licences are included in the fonts directory.
+
+### Projects · development build 95
+
+Choose **projects → + new project** in DISK mode to archive the original OP-1’s visible files on your Mac. Enter an optional BPM. Previous Qennel sessions appear automatically. Use **save new version** to capture the current device again. Each version reads the full device and verifies its contents. Identical local files can share APFS storage while remaining independent.
+
+Select a version to see its four-track layout, preview up to 12 seconds or open it in Audio offline. **Restore to mac** verifies and exports to a new folder without writing to the OP-1. Plugin comparisons cover visible plugin files and require MIDI inventory. Demo projects and changes stay in memory until you quit.

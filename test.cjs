@@ -3,12 +3,45 @@ const html=fs.readFileSync('Qennel.html','utf8')
 const assert=require('assert')
 eval(html.split('<script>')[1].split('</script>')[0].replace('setTimeout(resolve, ms)','setTimeout(resolve, 0)')+'\n;('+ (async()=>{
 // Finder deliveries append without sending MIDI or discarding prior entries.
-function finderFixture(name){
+function finderFixture(name,api=2){
  const b=Buffer.alloc(144)
  b.write('KNPL');b.writeUInt16LE(1,4);b.writeUInt16LE(144,6);b.writeUInt32LE(144,8)
- b.writeUInt16LE(2,16);b[18]=1;b.write(name,20);b.writeUInt32LE(crc32(b,12)>>>0,12)
+ b.writeUInt16LE(api,16);b[18]=1;b.write(name,20);b.writeUInt32LE(crc32(b,12)>>>0,12)
  return b.toString('base64')
 }
+for(const api of [1,2,3]){
+ const bytes=Buffer.from(finderFixture('test',api),'base64')
+ assert.equal(describePlugin('test.knl',bytes).api,api)
+ bytes[140]^=1
+ assert.throws(()=>describePlugin('test.knl',bytes),/crc mismatch/)
+}
+for(const api of [0,4,65535])assert.throws(()=>describePlugin('test.knl',Buffer.from(finderFixture('test',api),'base64')),/incompatible knl/)
+assert(await queueFinderPlugin('third.knl',finderFixture('third',3)))
+assert.equal(plugin[0].api,3)
+// Verify the real preflight dialog. Cancelling must not start any MIDI transaction.
+const originalAsk=ask, requests=[]
+ask=async cmd=>{requests.push(cmd);throw Error('unexpected midi request')}
+inventory={rows:[],off:[],foreign:false}
+globalThis.cancel=true
+for(const versions of [[3],[2,3],[1,2]]){
+ plugin=versions.map((api,i)=>describePlugin('test'+i+'.knl',Buffer.from(finderFixture('test'+i,api),'base64')))
+ $('question').textContent=''
+ await action('put',null,'install',[])
+ const prompt=$('question').textContent
+ assert.match(prompt,/plugins\/test0.knl/)
+ assert.equal(prompt.startsWith('api 3 required'),versions.includes(3))
+ assert.deepEqual(requests,[])
+ assert.equal(plugin.length,versions.length)
+}
+globalThis.cancel=false;ask=originalAsk;inventory=null
+const prefixed=Buffer.concat([Buffer.from('<svg/>\0\0'),Buffer.from(finderFixture('wrapped',3),'base64')])
+prefixed.writeUInt32LE(prefixed.length,16)
+prefixed.writeUInt32LE(crc32(prefixed,20)>>>0,20)
+assert.equal(describePlugin('wrapped.knl',prefixed).api,3)
+prefixed[150]^=1
+assert.throws(()=>describePlugin('wrapped.knl',prefixed),/crc mismatch/)
+console.log('KNL API 1–3, CRC, SVG offset and transfer warnings OK')
+$('discard').onclick()
 assert(await queueFinderPlugin('first.knl',finderFixture('first')))
 assert(await queueFinderPlugin('second.KNL',finderFixture('second')))
 assert(!await queueFinderPlugin('renamed.knl',finderFixture('first')))
