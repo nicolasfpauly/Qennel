@@ -449,7 +449,7 @@ function describePlugin(filename, bytes) {
   const data = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const headerSize = data.getUint16(offset + 6, true);
   const kind = bytes[offset + 18];
-  requireThat(data.getUint16(offset + 4, true) === 1 && [1,2].includes(data.getUint16(offset + 16, true)) &&
+  requireThat(data.getUint16(offset + 4, true) === 1 && [1,2,3].includes(data.getUint16(offset + 16, true)) &&
     headerSize >= 144 && offset + headerSize <= bytes.length && readWord(bytes, offset + 8) === bytes.length &&
     kind >= 1 && kind <= 3 && bytes[offset + 19] <= 31, 'incompatible knl format or version.');
   const digest = readWord(bytes, offset + 12);
@@ -1799,7 +1799,7 @@ function choose(files,target=null){
      requireThat(candidate.name===target[1]&&candidate.path===target[3],'select the matching knl for '+target[1]+'.')
    }
    plugin=list
-   msg(list.length+' file(s) verified. '+(inventory?'review selection.':'connect your op-1.')+(paths.size&&list.some(p=>p.api===2)?' op-1 requires api 2.':''))
+   msg(list.length+' file(s) verified. '+(inventory?'review selection.':'connect your op-1.')+(list.some(p=>p.api===3)?' requires kennel api 3.':paths.size&&list.some(p=>p.api===2)?' requires kennel api 2 or newer.':''))
  })
 }
 fileInput.onchange=()=>{const files=Array.from(fileInput.files);fileInput.value='';return choose(files)}
@@ -1860,6 +1860,7 @@ function action(type,r,label,targets=[r],fromMemory=false,profile=null){return r
    if(!await confirmAction(label+' '+targets.length+' plugins?',affected.join('\n')+'\n\n'+warning))return
  }else if(put){
    const lines=batch.map(p=>(inventory.rows.some(x=>x[3]===p.path)?'replace':'install')+' · '+p.path+(p.mod?'   opus '+p.core:'   API '+p.api)+(inventory.off?.includes(p.name)?' (disabled)':''))
+   if(batch.some(p=>p.api===3))lines.unshift('api 3 required · check that your hundekraft firmware supports kennel api 3 before sending. incompatible plugins may fail to load.','')
    if(wireSummary(uploads))lines.push('',wireSummary(uploads))
    if(kept.length)lines.push('','inactive copies retained',...kept)
    if(paths.length)lines.push('','remove ('+paths.length+')',...paths)
