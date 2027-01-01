@@ -286,6 +286,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             return reply(true,nil)
         }
         if !server,message.name=="midi",let req=message.body as? Obj {
+            if let cmd=req["sampleStudio"] as? String {return SampleStudio.shared.handle(cmd,req,win,reply)}
             if let op=req["studio"] as? String {return Studio.handle(op,req,reply)}
             if let text=req["catalogue"] as? String {
                 let key="audioCatalogue"
@@ -454,8 +455,8 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
     func webView(_ webView:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping ([URL]?)->Void){
         let p=NSOpenPanel()
         p.allowsMultipleSelection = parameters.allowsMultipleSelection
-        webView.evaluateJavaScript("!document.getElementById('audio').hidden"){value,_ in
-            p.allowedContentTypes=(value as? Bool == true ? ["wav","aif","aiff"]:["knl","opmod"]).compactMap { UTType(filenameExtension:$0) }
+        webView.evaluateJavaScript("document.querySelector('#sampleStudio[open]') ? 'sample' : !document.getElementById('audio').hidden"){value,_ in
+            p.allowedContentTypes=(value as? String == "sample" ? ["wav","mp3","aiff","aif","aifc"] : value as? Bool == true ? ["wav","aif","aiff"]:["knl","opmod"]).compactMap { UTType(filenameExtension:$0) }
             p.beginSheetModal(for:self.win){r in completionHandler(r == .OK ? p.urls:nil)}
         }
     }
@@ -564,9 +565,10 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         let layout=UserDefaults.standard.array(forKey:"audioLayout") as? [Double] ?? []
         let media=try! String(contentsOf:resources.appendingPathComponent("media.js"),encoding:.utf8)
             .replacingOccurrences(of:"/*audio-layout*/",with:layout.map{String($0)}.joined(separator:","))
+        let sample=try! String(contentsOf:resources.appendingPathComponent("sample.js"),encoding:.utf8)
         let artwork=":root{--op1-art:url(data:image/svg+xml;base64,\(hardware.base64EncodedString()))}"
         view.loadHTMLString(html.replacingOccurrences(of:"/*fonts*/",with:css+faces)
-            .replacingOccurrences(of:"/*disk-media*/",with:media)
+            .replacingOccurrences(of:"/*disk-media*/",with:sample+"\n"+media)
             .replacingOccurrences(of:"__OPLUG_VIEW__",with:UserDefaults.standard.string(forKey:"oplugView") == "list" ? "list" : "cards")
             .replacingOccurrences(of:"/*guide-ui*/",with:artwork+guide),baseURL:nil)
         if server {return}

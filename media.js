@@ -635,6 +635,7 @@
     const controls=el(panel,'div','','dmTools')
     transport(controls,'library')
     button(controls,'edit',()=>editor(f))
+    button(controls,'sample',()=>{stop();window.openSamples({name:f.name,truncated:sec(f)>30,load:()=>audioBuffer(f,30),rate:f.rate})})
     if(!f.source)button(controls,tags(f).fav?'★':'☆',()=>editTags(f)).title='favourite, collection and tags'
     if(f.source)button(controls,'export ↗',()=>action('clip',{id:f.source.id,clip:f.cut}),'dmPush')
     else {
@@ -734,7 +735,7 @@
  let hover
  function unmark(){hover?.classList.remove('dmTarget');hover=null}
  for(const kind of ['dragover','drop','dragleave'])window.addEventListener(kind,e=>{
-  if(!page)return
+  if(!page||document.querySelector('#sampleStudio[open]'))return
   e.preventDefault();e.stopImmediatePropagation()
   if(kind==='dragleave'){if(!e.relatedTarget)unmark();return}
   const target=e.target.closest('[data-folder]')
@@ -813,6 +814,7 @@
   const head=el(p,'div','','dmBar');el(head,'h1',page)
   el(head,'span',mock?'demo · tape read only':data.local?'local · read only':data.rows?'op-1 / disk · tape read only':'offline')
   if(data.rows)tape(p)
+  button(head,'sample studio',()=>{stop();window.openSamples()})
   button(head,'sessions',sessionPanel)
   if(!mock){
    button(head,data.local?'device':'refresh',()=>scan(true))
