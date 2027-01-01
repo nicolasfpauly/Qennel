@@ -16,7 +16,7 @@
   return [...all.values()]
  }
  const demoRows=[],sources=new Map(),details=new Map()
- let serial=0,visit=0,selection=0,active=false,context,player,playToken=0,playingButton,selectedId='',lastMode=false,saving=false
+ let serial=0,visit=0,active=false,context,player,playToken=0,playingButton,selectedId='',lastMode=false,saving=false
  function demoSave(name,bpm,source,parent='',days=0){
   const id='demo-'+(++serial),created=Date.now()/1000-days*86400
   const copy={...source,projectName:name,local:id,rows:source.rows.map(r=>({...r})),clips:source.clips.map(c=>c.slice()),folders:[...source.folders]}
@@ -44,48 +44,87 @@
   }else info=await call('projectDetails',r.id)
   details.set(r.id,info);return info
  }
- function strip(host,info){
+ function strip(host,info,mix){
   host.replaceChildren()
   if(!info.indexed){add(host,'small','no tape index');return}
+  const solo=new Set(),mute=new Set(),rows=[],cuts=[]
+  function update(){
+   rows.forEach(({row,m,s},i)=>{
+    const audible=!mute.has(i)&&(!solo.size||solo.has(i))
+    m.setAttribute('aria-pressed',String(mute.has(i)));s.setAttribute('aria-pressed',String(solo.has(i)))
+    row.classList.toggle('quiet',!audible)
+    const gain=mix.gains[i]
+    if(gain)gain.gain.setTargetAtTime(audible ? .25 : 0,context.currentTime,.006)
+   })
+  }
+  mix.update=update
   for(let i=0;i<4;i++){
-   const lane=add(host,'div','','prLane')
+   const row=add(host,'div','','prTrack')
+   add(row,'span','0'+(i+1))
+   function toggle(label,set,name){
+    const b=button(row,label,()=>{set.has(i)?set.delete(i):set.add(i);update()})
+    b.setAttribute('aria-label',name+' track '+(i+1));return b
+   }
+   rows.push({row,m:toggle('m',mute,'mute'),s:toggle('s',solo,'solo')})
+   const lane=add(row,'div','','prLane')
    for(const [,ch,from,to] of info.clips){
     if(ch!==i||!info.frames)continue
     const cut=add(lane,'i')
     cut.style.left=from/info.frames*100+'%';cut.style.width=(to-from)/info.frames*100+'%'
+    cuts.push({cut,from,to})
    }
   }
+  const cursor=add(host,'div','','prCursor');cursor.hidden=true
+  mix.draw=frame=>{
+   cursor.hidden=frame<0||!info.frames||frame>info.frames
+   if(!cursor.hidden)cursor.style.left=(100*frame/info.frames)+'%'
+   for(const {cut,from,to} of cuts)cut.classList.toggle('playing',frame>=from&&frame<to)
+  }
+  update()
  }
  function stop(){
   ++playToken
-  if(player){player.onended=null;player.stop();player.disconnect();player=null}
+  if(player){
+   for(const src of player.sources){src.onended=null;src.stop();src.disconnect()}
+   for(const gain of player.gains)gain.disconnect()
+   player.gains=[];player.draw?.(-1);player=null
+  }
   if(playingButton){playingButton.textContent='▷ preview';playingButton=null}
  }
- async function listen(r,b,status){
+ async function listen(r,b,status,mix){
   const same=playingButton===b;stop();if(same)return
   const token=playToken,demo=mock
   playingButton=b;b.textContent='■ stop';status.textContent=demo?'demo · four tracks':'verifying audio…'
   try{
    context??=new AudioContext();await context.resume()
    if(token!==playToken)return
-   let a
+   let count=12*44100,start=0,channels
    if(demo){
     const t=window.demoProject(r.id)
-    a=new Float32Array(12*44100)
-    for(const f of t.rows.slice(0,4)){
-     const samples=window.projectSignal(f,t.clips,a.length)
-     for(let i=0;i<a.length;i++)a[i]+=samples[i]*.42
-    }
+    channels=t.rows.slice(0,4).map(f=>window.projectSignal(f,t.clips,count))
    }else{
-    const data=await call('projectPreview',r.id)
+    const data=await call('projectPreview',r.id,{separate:true})
     if(token!==playToken)return
-    const raw=Uint8Array.from(atob(data.pcm),x=>x.charCodeAt(0))
-    a=Float32Array.from(new Int16Array(raw.buffer),v=>v/32768)
+    count=data.count;start=data.start
+    channels=data.channels.map(pcm=>Float32Array.from(new Int16Array(Uint8Array.from(atob(pcm),x=>x.charCodeAt(0)).buffer),v=>v/32768))
    }
-   const buf=context.createBuffer(1,a.length,44100);buf.copyToChannel(a,0)
-   player=context.createBufferSource();player.buffer=buf;player.connect(context.destination)
-   player.onended=()=>{if(token===playToken){stop();status.textContent='preview complete'}}
-   status.textContent='four-track mix · '+(a.length/44100).toFixed(1)+' s';player.start()
+   player=mix;mix.sources=[]
+   for(const samples of channels){
+    const buf=context.createBuffer(1,count,44100);buf.copyToChannel(samples.subarray(0,count),0)
+    const src=context.createBufferSource(),gain=context.createGain()
+    gain.gain.value=.25;src.buffer=buf;src.connect(gain);gain.connect(context.destination)
+    mix.sources.push(src);mix.gains.push(gain)
+   }
+   mix.update?.()
+   mix.sources[0].onended=()=>{if(token===playToken){stop();status.textContent='preview complete'}}
+   const at=context.currentTime+.04
+   for(const src of mix.sources)src.start(at)
+   function tick(){
+    if(token!==playToken)return
+    mix.draw?.(start+Math.max(0,context.currentTime-at)*44100)
+    requestAnimationFrame(tick)
+   }
+   status.textContent='preview · '+(count/44100).toFixed(1)+' s';tick()
   }catch(e){if(token===playToken){stop();status.textContent=e.message}}
  }
  function saveDialog(previous){
@@ -120,7 +159,7 @@
   d.oncancel=e=>{if(saving)e.preventDefault()};d.onclose=()=>d.remove();d.showModal();name.focus()
  }
  window.projectsTab=async(id,feedback='')=>{
-  stop();const turn=++visit;selection++
+  stop();const turn=++visit
   active=id==='projects';if(!active)return
   if(lastMode!==mock){selectedId='';lastMode=mock}
   pane.replaceChildren()
@@ -141,26 +180,40 @@
    if(!mock&&(!inventory||offline))button(empty,'try demo',()=>$('demo').click())
    return
   }
-  const split=add(pane,'div','','prSplit'),list=add(split,'div','','prList'),side=add(split,'div','','prSide')
-  const buttons=[]
-  async function inspect(versions,r){
-   stop();const ticket=++selection;selectedId=r.id
-   for(const {btn,items} of buttons)btn.classList.toggle('current',items===versions)
-   side.replaceChildren()
-   const top=add(side,'div','','prTop')
-   add(top,'h2',r.name)
-   const picker=add(top,'select','','prPush');picker.setAttribute('aria-label','version history')
+  const list=add(pane,'div','','prList'),buttons=[]
+  function select(entry){
+   if(selectedId!==entry.r.id)stop()
+   selectedId=entry.r.id
+   for(const x of buttons){
+    x.btn.classList.toggle('current',x===entry)
+    x.title.setAttribute('aria-pressed',String(x===entry))
+    if(x!==entry)x.fold.open=false
+   }
+  }
+  async function render(entry,r){
+   const {btn,items:versions}=entry
+   entry.r=r;btn.replaceChildren()
+   const top=add(btn,'div','','prTop'),mix={gains:[]}
+   entry.title=button(top,r.name,()=>select(entry),'prName')
+   entry.title.setAttribute('aria-pressed',String(selectedId===r.id))
+   const picker=add(top,'select');picker.setAttribute('aria-label','version history')
    versions.forEach((v,i)=>{const o=add(picker,'option','v'+(versions.length-i)+' · '+date(v));o.value=v.id;o.selected=v.id===r.id})
-   picker.onchange=()=>inspect(versions,versions.find(v=>v.id===picker.value))
-   const art=add(side,'div','','prTape')
-   const actions=add(side,'div','','prTop')
-   const status=add(side,'p','','prNote')
-   button(actions,'▷ preview',e=>listen(r,e.currentTarget,status),'plain')
-   button(actions,'open in audio',()=>{try{window.openProject(r.id)}catch(e){status.textContent=e.message}},'black prPush')
+   picker.onchange=()=>{const v=versions.find(v=>v.id===picker.value);stop();selectedId=v.id;const result=render(entry,v);select(entry);return result}
+   const meta=add(top,'span','','prTime')
+   const status=add(top,'span','','prStatus');status.setAttribute('role','status')
+   button(top,'▷ preview',e=>{select(entry);listen(r,e.currentTarget,status,mix)},'prPush')
+   button(top,'open in audio',()=>{try{window.openProject(r.id)}catch(e){status.textContent=e.message}},'black')
+   const art=add(btn,'div','','prTape')
+   const foldout=entry.fold=add(btn,'details','','prInfo')
+   add(foldout,'summary','details')
+   const side=add(foldout,'div','','prSide')
+   const bottom=add(side,'div','','prTop')
+   button(bottom,'save new version',()=>saveDialog(versions[0]))
    function field(label,value){const row=add(side,'div','','prField');add(row,'span',label);add(row,'span',value)}
    try{
-    const info=await summary(r);if(ticket!==selection)return
-    strip(art,info)
+    const info=await summary(r);if(turn!==visit||entry.r!==r)return
+    strip(art,info,mix)
+    meta.textContent=(info.indexed?clock(info.frames/info.rate)+' · '+info.clips.length+' clips':'no index')+(r.bpm?' · '+r.bpm+' bpm':'')
     field('tape',info.indexed?clock(info.frames/info.rate)+' · '+info.clips.length+' regions':'no index')
     field('tempo',r.bpm?r.bpm+' bpm':'—')
     field('library',info.library+' files')
@@ -172,8 +225,6 @@
      if(inventory&&!offline)button(fold,'review plugins',()=>window.reviewProjectPlugins(r.id))
      else add(fold,'p','connect in midi mode to compare plugins')
     }
-    const bottom=add(side,'div','','prTop')
-    button(bottom,'save new version',()=>saveDialog(versions[0]))
     if(!mock)button(bottom,'restore to mac ↗',async e=>{
      const btn=e.currentTarget;stop();btn.disabled=true
      try{
@@ -181,33 +232,26 @@
       status.textContent='verifying…';await call('restoreMac',r.id);status.textContent='restored on mac'
      }catch(err){status.textContent=err.message}finally{btn.disabled=false}
     },'prPush')
-   }catch(e){if(ticket===selection)status.textContent=e.message}
+   }catch(e){if(entry.r===r)status.textContent=e.message}
   }
   for(const items of groups){
-   const r=items[0],btn=button(list,'',()=>inspect(items,items[0]),'prEntry')
-   const thumb=add(btn,'span','','prTape'),label=add(btn,'span')
-   add(label,'strong',r.name);add(label,'small',date(r)+' · v'+items.length)
-   const meta=add(btn,'span','','prTime')
-   buttons.push({btn,items,thumb,meta})
+   const btn=add(list,'section','','prEntry'),r=items.find(x=>x.id===selectedId)||items[0]
+   const entry={btn,items,r}
+   buttons.push(entry)
+   btn.onclick=()=>select(entry)
+   await render(entry,r)
+   if(turn!==visit)return
   }
   search.oninput=()=>{
    const q=search.value.trim().toLowerCase()
    for(const {btn,items} of buttons)btn.hidden=!items.some(x=>x.name.toLowerCase().includes(q))
    const found=buttons.find(x=>!x.btn.hidden)
-   side.hidden=!found
+   list.hidden=!found
    if(!found){stop();message.textContent='no matching projects';return}
    message.textContent=mock?'demo · temporary projects':'local archive · original tape stays read only'
-   if(!buttons.some(x=>!x.btn.hidden&&x.btn.classList.contains('current')))inspect(found.items,found.items[0])
+   if(!buttons.some(x=>!x.btn.hidden&&x.btn.classList.contains('current')))select(found)
   }
-  const group=groups.find(a=>a.some(x=>x.id===selectedId))||groups[0]
-  await inspect(group,group.find(x=>x.id===selectedId)||group[0])
-  for(const {items,thumb,meta} of buttons){
-   if(turn!==visit)return
-   try{
-    const info=await summary(items[0]);strip(thumb,info)
-    add(meta,'span',info.indexed?clock(info.frames/info.rate):'—')
-    add(meta,'small',items[0].bpm?items[0].bpm+' bpm':'—')
-   }catch{meta.textContent='unavailable'}
-  }
+  select(buttons.find(x=>x.r.id===selectedId)||buttons[0])
+
  }
 })()

@@ -271,7 +271,7 @@ final class DiskMedia {
         let store=Sessions(),sid=req["session"] as? String ?? ""
         if action=="sessions"{return store.list()}
         if action=="projectDetails"{return try store.projectDetails(sid)}
-        if action=="projectPreview"{return try store.preview(sid)}
+        if action=="projectPreview"{return try store.preview(sid,separate:req["separate"] as? Bool == true)}
         if action=="projectSave"{
             guard let v=drive(),v.id.pid==2,let mounted=req["mounted"] as? String,mounted==String(v.key) else{throw Problem("disk changed · reconnect original op-1 in disk mode")}
             let prior=sid.isEmpty ? nil:sid
@@ -535,6 +535,9 @@ extension DiskMedia {
         let nextID=next["id"] as! String
         try ensure(next["project"] as? String==sid && next["bpm"] as? Int==112,"project version")
         let details=try sessions.projectDetails(nextID)
+        let separate=try sessions.preview(nextID,separate:true)
+        let parts=separate["channels"] as? [String] ?? []
+        try ensure(parts.count==4 && parts.allSatisfy{!$0.isEmpty && Data(base64Encoded:$0) != nil},"four project tracks")
         let preview=try sessions.preview(nextID)
         try ensure(details["indexed"] as? Bool==false && (preview["pcm"] as? String)?.isEmpty==false,"project playback")
         try Data([1]).write(to:local.appendingPathComponent("tape/track_1.aif"))

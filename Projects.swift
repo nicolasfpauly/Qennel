@@ -24,7 +24,7 @@ extension Sessions {
             return track
         }
     }
-    func preview(_ id:String)throws->Obj {
+    func preview(_ id:String, separate:Bool=false)throws->Obj {
         let root=try verify(id),files=try manifest(id)["files"] as! [String:String]
         let tracks=try projectTracks(root,files)
         let info=try projectDetails(id)
@@ -32,6 +32,13 @@ extension Sessions {
         let last=info["frames"] as? Int ?? 0
         let count=min(12*44100,(last>start ? last:tracks.map{$0.frames}.max() ?? 0)-start)
         try ensure(count>0,"no audio")
+        if separate {
+            let channels=try tracks.map { track -> String in
+                if track.frames<=start {return ""}
+                return try track.pcm(start,min(count,track.frames-start)).base64EncodedString()
+            }
+            return ["channels":channels,"count":count,"start":start,"rate":44100]
+        }
         var mix=[Int32](repeating:0,count:count)
         for track in tracks where track.frames>start {
             let data=try track.pcm(start,count)

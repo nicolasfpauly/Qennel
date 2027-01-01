@@ -538,7 +538,6 @@ header nav{gap:clamp(9px,5vw - 46px,34px)}
 #projects small{margin:0}
 #projects>.prTop small{margin-top:7px}
 #projects .prEntry small{margin-top:5px}
-#projects>.prSplit{display:grid;margin:0;flex:1;min-height:270px;overflow:hidden}
 #projects .prSide[hidden]{display:none}
 .prTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #projects h1,#projects h2{margin:0;font-weight:400;letter-spacing:-.055em;line-height:1.22;overflow-wrap:anywhere}
@@ -549,20 +548,26 @@ header nav{gap:clamp(9px,5vw - 46px,34px)}
 .prTop input,.prTop select{padding:7px 8px;border:none;background:var(--focus);color:inherit;font-size:13px;max-width:100%}
 .prTop input{background:transparent;border-bottom:1px solid var(--line);width:170px}
 .prNote,.prEmpty p{color:var(--grey);font-size:14px;min-height:18px;margin:8px 0 16px}
-.prSplit{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);border-top:1px solid var(--line)}
-.prList,.prSide{min-height:0;min-width:0;overflow:auto}
-.prSide{padding:18px 0 30px 2.4vw;border-left:1px solid var(--line)}
-.prEntry{height:auto;min-height:89px;white-space:normal;width:100%;padding:17px 16px 17px 8px;display:grid;grid-template-columns:minmax(85px,32%) minmax(0,1fr) auto;align-items:center;gap:1.4vw;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--fine)}
-.prEntry[hidden]{display:none}
-.prEntry.current{background:var(--focus);color:var(--blue)}
-.prEntry strong{font-size:19px;font-weight:400;display:block;overflow-wrap:anywhere;letter-spacing:-.02em}
-.prEntry small{display:block;color:var(--grey);font-size:12px;margin-top:5px}
-.prTime{white-space:nowrap;text-align:right;font:13px plex,monospace}
-.prTape{display:grid;grid-template-rows:repeat(4,1fr);height:138px;gap:3px;margin:22px 0 14px}
-.prEntry .prTape{height:54px;margin:0;gap:2px}
-.prLane{position:relative;background:var(--fine);overflow:hidden;border-radius:2px}
-.prLane i{position:absolute;inset-block:0;background:currentColor;border-right:1px solid var(--paper);min-width:1px}
-.prSide .prTape{color:var(--blue)}
+#projects>.prList{min-height:0;flex:1;overflow:auto;margin:0;padding:2px}
+.prEntry{position:relative;padding:10px 14px 8px;border-top:1px solid var(--line);--controls:112px}
+.prEntry.current{outline:2px solid var(--blue);outline-offset:-2px}
+.prEntry .prTop{gap:8px}
+.prEntry .prName{padding:0;background:none;font-size:20px;letter-spacing:-.035em;max-width:35%;text-overflow:ellipsis;overflow:hidden}
+.prEntry.current .prName{color:var(--blue)}
+.prTime,.prStatus{font-size:13px;color:var(--grey)}
+.prStatus:empty{display:none}
+.prTape{position:relative;margin:8px 0 0 var(--controls)}
+.prTrack{display:grid;grid-template-columns:28px 32px 32px 1fr;gap:6px;align-items:center;margin-left:calc(-1 * var(--controls));height:clamp(35px,4.7vh,52px);border-top:1px solid var(--fine)}
+.prTrack button{padding:0;height:28px}
+.prTrack button[aria-pressed=true]{color:var(--paper);background:var(--ink)}
+.prLane{position:relative;height:74%;margin-left:2px;overflow:hidden}
+.prTrack.quiet .prLane{opacity:.28}
+.prLane i{position:absolute;inset-block:0;background:#ff075b;border-right:2px solid var(--paper);min-width:2px;border-radius:2px}
+.prLane i.playing{background:#219ef5;box-shadow:inset 0 0 0 2px white}
+.prCursor{position:absolute;inset-block:0;width:2px;background:var(--ink);box-shadow:0 0 0 1px var(--paper);pointer-events:none}
+.prInfo{border-top:1px solid var(--fine)}
+.prInfo>summary{cursor:pointer;font-size:13px;color:var(--grey);padding-top:6px}
+.prSide{padding-top:10px}
 .prField,.prSide details{padding:10px 0;border-top:1px solid var(--fine);color:var(--grey)}
 .prField{display:flex;justify-content:space-between;gap:8px}
 .prField span+span,.prSide details div{color:var(--ink);font:13px plex,monospace;overflow-wrap:anywhere}
@@ -582,3 +587,41 @@ header nav{gap:clamp(9px,5vw - 46px,34px)}
 #projects.page{padding:14px clamp(18px,3vw,52px) 6px}
 #projects .prTop:first-child{gap:8px}
 @media(max-width:970px){#projects .prPush[type=search]{width:138px}#audio h1.sectionTitle,#projects h1.sectionTitle{font-size:24px}}
+
+/* Keep the title on the same grid line even when the page has no rail. */
+body{--title-size:clamp(29px,2.65vw,40px);--title-band:80px;--rail-text:15px;--rail-meta:13px}
+@media(max-width:1250px),(max-height:850px){body{--title-band:70px}}
+@media(max-width:910px){body{--title-band:66px;--title-size:24px}}
+body :is(#storage,#developer,#firmware,#audio,#projects).page{padding-top:0;padding-inline:var(--pad)}
+body :is(#developer,#firmware) .fwHero,body #storage>.spaceHead,body #audio .dmBar,body #projects>.prTop,body #capture .capTop{
+ margin:0 0 0 var(--side);max-width:none;padding:0;align-items:center;min-height:var(--title-band);row-gap:4px
+}
+body #capture .capTop{margin-inline:calc(var(--side) + var(--pad)) var(--pad)}
+body #capture :is(#capTools,#capHelp){margin-inline:var(--pad)}
+.fwHero .fwArt{height:calc(var(--title-band) - 18px)}
+body #audio .dmBar{flex-wrap:wrap}
+body :is(#plugins,#presets,#store) .toolbar{padding-block:0;min-height:var(--title-band);height:auto;align-items:center;row-gap:4px}
+body :is(#plugins,#presets,#store,#audio,#projects,#developer,#firmware,#storage,#capture) h1{
+ font-size:var(--title-size)!important;line-height:1.24;letter-spacing:-.052em;
+ padding:0;margin:0!important;align-self:flex-start;margin-top:calc((var(--title-band) - 1.24em)/2)!important
+}
+body :is(#count,#patchCount,#storeCount),body #projects>.prTop small{
+ font:400 14px/18px te,inter,sans-serif;align-self:flex-start;margin:calc(var(--title-band)/2 - 14px) auto 0 0
+}
+body #projects>.prTop small{margin-right:0}
+body #audio .dmBranch .dmFolder{font-size:var(--rail-text);letter-spacing:var(--tracking)}
+.dmBranch span{font-size:var(--rail-meta)}
+@media(min-width:911px){
+ body aside{--inset:14px;padding-top:calc(var(--title-band)/2 - 18px)}
+ body aside>small,body aside>#backLibrary,body #plugins :is(#oplug,#plans),
+ body aside :is(#categories,#origins,#patchSources,#patchEngines,#storeCats) button{
+  display:flex;align-items:center;flex-shrink:0;height:36px;padding:0 var(--inset);margin:0;gap:10px;
+  font:400 var(--rail-text)/1.28 te,inter,sans-serif;letter-spacing:var(--tracking)
+ }
+ body aside :is(#categories,#origins,#patchSources,#patchEngines,#storeCats) button>:first-child{
+  flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;line-height:18px
+ }
+ body aside button>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body aside .num{font-size:var(--rail-meta);flex:none;margin-left:auto}
+}
+@media(min-width:911px) and (max-width:1250px),(min-width:911px) and (max-height:850px){body aside{--inset:9px}}
