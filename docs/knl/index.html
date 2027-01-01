@@ -63,7 +63,7 @@ footer{flex-wrap:wrap;gap:1em}
 <header><nav class="family" aria-label="site navigation"><a href="https://nicolasfpauly.github.io/Qennel/"><svg class="mark" viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</a><a href="#top" aria-current="page">nfp’s knls</a><a href="https://hk-original-guide-nfp-34.nicolasfpauly.chatgpt.site/">field guide</a><span class="space"></span><a class="action" href="https://github.com/nicolasfpauly/hundekraft-mods" aria-label="github" title="github"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg><span>github</span></a><a class="action" href="#plugins" aria-label="index" title="index"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h3m3 0h14M2 12h3m3 0h14M2 19h3m3 0h14"/></svg><span>index</span></a></nav></header>
 <button hidden id="find" aria-label="search"></button>
 <main>
-<div class="title"><h1>nfp’s knls</h1><p>op-1 original<br><span>12 plugins and 7 hk mods for hundekraft</span></p></div>
+<div class="title"><h1>nfp’s knls</h1><p>op-1 original<br><span>14 plugins and 7 hk mods for hundekraft</span></p></div>
 <img class="hero" width="8283" height="3083" src="../op-1.svg" alt="original op-1">
 <div class="contents" id="plugins">
 <section><h2><span>1.</span>tape</h2>
@@ -80,6 +80,8 @@ footer{flex-wrap:wrap;gap:1em}
 <a href="#qatsi"><span>2.3</span>qatsi.knl</a>
 <a href="#jackpot"><span>2.4</span>jackpot.knl</a>
 <a href="#carlton"><span>2.5</span>carlton.knl</a>
+<a href="#speak"><span>2.6</span>speak.knl</a>
+<a href="#spell"><span>2.7</span>spell.knl</a>
 </section>
 <section><h2><span>3.</span>keys</h2>
 <a href="#keyvel"><span>3.1</span>keyvel.knl</a>
@@ -246,6 +248,37 @@ footer{flex-wrap:wrap;gap:1em}
 </ol>
 <p class="note">for the ten presets, install <a href="#jackpot">jackpot</a> and hk reverb. delay is built in. try snap and swell to hear the same sound with two different amplitude envelopes.</p>
 <div class="links"><a href="https://github.com/nicolasfpauly/carlton.knl/raw/1106353b0d13df479c9e4b9cbd256ce69d9bfe53/dist/carlton.knl">download carlton.knl ↓</a><a href="https://github.com/nicolasfpauly/carlton.knl/raw/1106353b0d13df479c9e4b9cbd256ce69d9bfe53/dist/Carlton-10-Presets.zip">10 presets ↓</a><a href="https://github.com/nicolasfpauly/carlton.knl">github ↗</a></div>
+</div>
+</article>
+<article id="speak">
+<figure><img src="screens/speak.png" alt="Speak displaying ASHTANGA with clock shimmer" width="320" height="160"></figure>
+<div class="copy">
+<div class="byline"><span>2.6</span><span>0.13.2</span><span>hk 3.4 β32</span></div>
+<h3>speak.knl</h3><p class="intro">play a word across the keyboard. hold a note while you bend the voice or slow it down.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>select clean voice on t1 and play a chord. turn <img class="control" src="controls/blue.svg" alt="blue" title="blue"> to lower the voltage and <img class="control" src="controls/green.svg" alt="green" title="green"> to add breath.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>turn <img class="control" src="controls/white.svg" alt="white" title="white"> to break up the voice. turn <img class="control" src="controls/orange.svg" alt="orange" title="orange"> left to stretch a word or right to repeat phonemes. click a knob to reset it.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>hold <img class="control" src="controls/shift.svg" alt="shift" title="shift"> and briefly click <img class="control" src="controls/blue.svg" alt="blue" title="blue"> to switch between words and vowels. hold the click for 650 ms to reset all four controls.</p></li>
+<li><span aria-hidden="true" class="step">4.</span><p>with spell off in word mode, hold <img class="control" src="controls/shift.svg" alt="shift" title="shift"> and turn <img class="control" src="controls/blue.svg" alt="blue" title="blue"> to browse eleven words. try vocal slalom with spell on to hear the vowels move.</p></li>
+</ol>
+<p>import the 16 aif files in the speak folder through qennel. eight use spell on t4.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/speak.knl-and-spell.knl/raw/ddd7defc2a9dd30468d28ae28a3ccf1b14250301/dist/speak.knl">download speak.knl ↓</a><a href="https://github.com/nicolasfpauly/speak.knl-and-spell.knl/raw/ddd7defc2a9dd30468d28ae28a3ccf1b14250301/dist/Speak-Spell-Presets.zip">16 synth + 5 lfo presets ↓</a><a href="https://github.com/nicolasfpauly/speak.knl-and-spell.knl">github ↗</a></div>
+</div>
+</article>
+<article id="spell">
+<figure><img src="screens/spell.png" alt="Spell switching from ASHTANGA to its vowel pattern" width="320" height="160"></figure>
+<div class="copy">
+<div class="byline"><span>2.7</span><span>0.13.3</span><span>hk 3.4 β32</span></div>
+<h3>spell.knl</h3><p class="intro">write a word on t4. play it with speak or use its letters to modulate another synth.</p>
+<ol>
+<li><span aria-hidden="true" class="step">1.</span><p>turn <img class="control" src="controls/blue.svg" alt="blue" title="blue"> to move and <img class="control" src="controls/green.svg" alt="green" title="green"> to change the letter. click <img class="control" src="controls/blue.svg" alt="blue" title="blue"> to restore the factory word.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p>turn <img class="control" src="controls/white.svg" alt="white" title="white"> right to repeat and stretch a letter, or left to delete it. turn <img class="control" src="controls/orange.svg" alt="orange" title="orange"> left to trim the end.</p></li>
+<li><span aria-hidden="true" class="step">3.</span><p>hold <img class="control" src="controls/shift.svg" alt="shift" title="shift"> and briefly click <img class="control" src="controls/blue.svg" alt="blue" title="blue"> to switch pages. on the lfo page, hold <img class="control" src="controls/shift.svg" alt="shift" title="shift"> and turn <img class="control" src="controls/blue.svg" alt="blue" title="blue"> to browse eight words.</p></li>
+<li><span aria-hidden="true" class="step">4.</span><p>turn <img class="control" src="controls/blue.svg" alt="blue" title="blue"> for rate, <img class="control" src="controls/green.svg" alt="green" title="green"> for shape, <img class="control" src="controls/white.svg" alt="white" title="white"> for target and <img class="control" src="controls/orange.svg" alt="orange" title="orange"> for depth. start at 50. a dot marks triplets. rate 0 freezes the motion.</p></li>
+<li><span aria-hidden="true" class="step">5.</span><p>hold <img class="control" src="controls/shift.svg" alt="shift" title="shift"> and turn <img class="control" src="controls/green.svg" alt="green" title="green"> for smoothing, <img class="control" src="controls/white.svg" alt="white" title="white"> for a second target or <img class="control" src="controls/orange.svg" alt="orange" title="orange"> for randomness. shift + click <img class="control" src="controls/orange.svg" alt="orange" title="orange"> invents a word in write mode or randomises the lfo in lfo mode.</p></li>
+</ol>
+<p>for the five standalone lfo presets, copy the json files to /lfo/spell/ on the op-1 disk with fxpresets.knl installed.</p>
+<div class="links"><a href="https://github.com/nicolasfpauly/speak.knl-and-spell.knl/raw/ddd7defc2a9dd30468d28ae28a3ccf1b14250301/dist/spell.knl">download spell.knl ↓</a><a href="https://github.com/nicolasfpauly/speak.knl-and-spell.knl/raw/ddd7defc2a9dd30468d28ae28a3ccf1b14250301/dist/Speak-Spell-Presets.zip">16 synth + 5 lfo presets ↓</a><a href="https://github.com/nicolasfpauly/speak.knl-and-spell.knl">github ↗</a></div>
 </div>
 </article>
 </section>
