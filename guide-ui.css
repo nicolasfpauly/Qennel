@@ -154,10 +154,12 @@ nav button.active:hover:enabled{text-decoration:none}
 #scopes select{font-size:14px;background:transparent;color:var(--ink);height:28px;padding:0;max-width:46%;border-radius:0}
 #scopes select:enabled:focus,#scopes select:enabled:hover{color:var(--blue)}
 #scopeHint{font-size:13px;color:var(--grey)}
-#firmware{padding:28px 5% 48px}
-#firmware .fwHero,#firmware .fwStats,#firmware .fwGrid{display:grid;gap:24px;margin:0 auto;max-width:1440px}
-#firmware .fwHero{grid-template-columns:1fr 32%;align-items:center;padding-bottom:24px}
-#firmware h1{margin:0}
+:is(#developer,#firmware){padding:28px 5% 48px}
+:is(#developer,#firmware) .fwHero,#firmware .fwStats,#firmware .fwGrid{display:grid;gap:24px;margin:0 auto;max-width:1440px}
+:is(#developer,#firmware) .fwHero{grid-template-columns:1fr 32%;align-items:center;padding-bottom:24px}
+:is(#developer,#firmware) .fwHero h1{margin:0}
+#developer #core{max-width:1440px;margin:0 auto;padding:17px 0;border-top:1px solid var(--line)}
+#developer #core+.line{margin-top:0}
 .fwArt{background:var(--op1-art) right center/contain no-repeat;height:88px}
 #firmware .fwStats{grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);padding:17px 0;font-size:19px;overflow-wrap:anywhere}
 #firmware small,#firmware #details,#firmware #plan{display:block;font:13px/1.55 te,inter,sans-serif;color:var(--grey);margin:7px 0;overflow-wrap:anywhere}
@@ -169,9 +171,9 @@ nav button.active:hover:enabled{text-decoration:none}
 #firmware h2{display:flex;align-items:baseline;gap:14px;font-size:28px;letter-spacing:-.04em;font-weight:400;margin-bottom:14px}
 #firmware h2 small{color:var(--blue);font-family:plex,monospace}
 #firmware .line{flex-wrap:wrap;padding:0;margin:14px 0 6px;border:0;gap:10px 18px}
-#firmware button,#firmware select{font-size:14px;height:34px}
-#firmware button:not(.black){padding:0;color:var(--blue);background:none}
-#firmware button:enabled:hover{text-decoration:underline;text-underline-offset:4px}
+#firmware button:where(:not(.sectionTitle > button)),#firmware select{font-size:14px;height:34px}
+#firmware button:where(:not(.sectionTitle > button)):not(.black){padding:0;color:var(--blue);background:none}
+#firmware button:where(:not(.sectionTitle > button)):enabled:hover{text-decoration:underline;text-underline-offset:4px}
 #firmware #builds{min-width:145px;max-width:100%;width:56%;padding:0 6px}
 #firmware p{line-height:1.4}
 #firmware #phase:not(:empty),#firmware #fwNote:not(:empty){padding:12px 0;color:var(--blue);max-width:1440px;margin:auto}
@@ -396,7 +398,10 @@ header nav{gap:clamp(13px,calc(5vw - 39px),38px)}
 .dmEntry span:last-child,.dmLabels span:last-child{text-align:right}
 #audio .dmWave{margin:0 0 5px;flex:1;min-height:70px}
 #audio .dmTime{font-size:12px}
-#audio .dmNote{margin:7px 0 0;font-size:13px}
+#audio .dmBrowser{border-bottom:0}
+#audio .dmNote:empty{display:none}
+#audio .dmNote{position:fixed;z-index:20;bottom:16px;left:50%;transform:translateX(-50%);margin:0;padding:7px 14px;max-width:85vw;width:max-content;overflow-wrap:anywhere;background:var(--ink);color:var(--paper);border-radius:4px;font-size:13px;pointer-events:none;animation:audioNotice 6s forwards}
+@keyframes audioNotice{0%,92%{opacity:1}100%{opacity:0;visibility:hidden}}
 #audio .dmTarget{outline:2px dashed var(--blue);outline-offset:-2px;background:var(--focus)}
 #audio .dmEntry,#audio .dmClip,#audio .dmTitle{-webkit-user-select:none;user-select:none}
 @media(max-width:1050px){#audio .dmBar>span:first-of-type{display:none}#audio .dmBar{gap:6px}#audio .dmMiddle{padding-inline:8px}#audio .dmInspect{padding-left:9px}#audio .dmTools{gap:4px}#audio button{font-size:13px}}
@@ -516,25 +521,31 @@ dialog.companion{width:min(1000px,96vw);max-width:96vw;padding:22px 26px;border-
 header nav{gap:clamp(9px,5vw - 46px,34px)}
 @media(max-width:1290px){header .connection #mode{display:none}}
 @media(max-width:1020px){header .brand{width:42px;font-size:0}header nav button,header .connection button,header #demo{font-size:12px}header .connection{gap:7px}}
-#projects.page{padding:24px 3.5%;font-size:14px;overflow:auto}
+#projects.page{display:flex;flex-direction:column;min-height:0;font-size:14px;overflow:auto}
+#projects>.prTop{display:flex;margin:0;flex:none}
+#projects small{margin:0}
+#projects>.prTop small{margin-top:7px}
+#projects .prEntry small{margin-top:5px}
+#projects>.prSplit{display:grid;margin:0;flex:1;min-height:270px;overflow:hidden}
+#projects .prSide[hidden]{display:none}
 .prTop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #projects h1,#projects h2{margin:0;font-weight:400;letter-spacing:-.055em;line-height:1.22;overflow-wrap:anywhere}
 #projects h1{font-size:42px}
 #projects h2{font-size:29px}
-.prTop small{align-self:flex-start;margin-top:7px;font-size:15px}
+.prTop small{align-self:flex-start;font-size:15px}
 .prPush{margin-left:auto}
 .prTop input,.prTop select{padding:7px 8px;border:none;background:var(--focus);color:inherit;font-size:13px;max-width:100%}
 .prTop input{background:transparent;border-bottom:1px solid var(--line);width:170px}
 .prNote,.prEmpty p{color:var(--grey);font-size:14px;min-height:18px;margin:8px 0 16px}
-.prSplit{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);border-top:1px solid var(--line)}
-.prList,.prSide{height:calc(100vh - 192px);min-height:350px;overflow:auto}
+.prSplit{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.prList,.prSide{min-height:0;min-width:0;overflow:auto}
 .prSide{padding:18px 0 30px 2.4vw;border-left:1px solid var(--line)}
-.prEntry{width:100%;padding:17px 16px 17px 8px;display:grid;grid-template-columns:minmax(85px,32%) minmax(0,1fr) auto;align-items:center;gap:1.4vw;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--fine)}
+.prEntry{height:auto;min-height:89px;white-space:normal;width:100%;padding:17px 16px 17px 8px;display:grid;grid-template-columns:minmax(85px,32%) minmax(0,1fr) auto;align-items:center;gap:1.4vw;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--fine)}
 .prEntry[hidden]{display:none}
 .prEntry.current{background:var(--focus);color:var(--blue)}
 .prEntry strong{font-size:19px;font-weight:400;display:block;overflow-wrap:anywhere;letter-spacing:-.02em}
 .prEntry small{display:block;color:var(--grey);font-size:12px;margin-top:5px}
-.prTime{text-align:right;font:13px plex,monospace}
+.prTime{white-space:nowrap;text-align:right;font:13px plex,monospace}
 .prTape{display:grid;grid-template-rows:repeat(4,1fr);height:138px;gap:3px;margin:22px 0 14px}
 .prEntry .prTape{height:54px;margin:0;gap:2px}
 .prLane{position:relative;background:var(--fine);overflow:hidden;border-radius:2px}
@@ -551,7 +562,7 @@ header nav{gap:clamp(9px,5vw - 46px,34px)}
 .prDialog input[type=number]{width:120px}
 
 /* In-page navigation uses the page heading, leaving the tape at full height. */
-.page h1.sectionTitle{display:flex;align-items:baseline;gap:.38em;line-height:1.22}
+.page h1.sectionTitle{display:flex;white-space:nowrap;align-items:baseline;gap:.38em;line-height:1.22}
 .page h1.sectionTitle button,#audio .dmBar h1.sectionTitle button{background:none;border:0;border-radius:0;font:inherit;letter-spacing:inherit;line-height:inherit;padding:0;height:auto;color:var(--grey)}
 .page h1.sectionTitle button[aria-pressed=true],#audio .dmBar h1.sectionTitle button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -1.5px currentColor}
 .page h1.sectionTitle button:hover:enabled,#audio .dmBar h1.sectionTitle button:hover:enabled{color:var(--blue)}

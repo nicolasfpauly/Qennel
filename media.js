@@ -10,7 +10,12 @@
  const duration=()=>deckNow==='tape'?tapeLength():chosen?sec(chosen):0
  function el(p,t,text='',c=''){let e=document.createElement(t);if(c)e.className=c;e.textContent=text;p.append(e);return e}
  function button(p,text,fn,c=''){let b=el(p,'button',text,c);b.onclick=fn;return b}
- function note(s){if($('dmNotice'))$('dmNotice').textContent=s}
+ function note(s){
+  const box=$('dmNotice')
+  if(!box)return
+  box.textContent=s
+  box.getAnimations?.().forEach(a=>{a.currentTime=0;a.play()})
+ }
  const call=(diskMedia,more={})=>mock?Promise.reject(Error('demo only')):bridge({diskMedia,...more})
  function simulation(){
   const rows=[],clips=[]
@@ -494,7 +499,9 @@
    p.style.setProperty('--dm-track',d.track+'px')
    dock.style.setProperty('--tree',d.side+'px')
    dock.style.setProperty('--preview',d.preview+'px')
-   dock.style.height=Math.max(h<=720?206:224,d.space-4*d.track)+'px'
+   const top=dock.getBoundingClientRect().top+p.scrollTop
+   const available=Number.isFinite(top)?h-top-6:d.space-4*d.track
+   dock.style.height=Math.max(h<=720?206:224,available)+'px'
    const values=[d.side/w,d.preview/w,4*d.track/d.space]
    handles.forEach((e,i)=>e.setAttribute('aria-valuenow',Math.round(values[i]*100)))
    if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(p._layout===paint)redraw()})
@@ -829,8 +836,10 @@
    library(p)
    position()
   }
-  el(p,'p','','dmNote').id='dmNotice'
-  note(!data.rows?'waiting for an original op-1…':(mock?'demo · temporary library':data.local?'local snapshot':(data.skipped?data.skipped+' files skipped · ':'')+'eject before leaving disk mode')+'   /   drop wav or aiff on a folder · drag a sound or tape clip to finder')
+  const notice=el(p,'p','','dmNote')
+  notice.id='dmNotice';notice.setAttribute('role','status')
+  if(data.skipped)note(data.skipped+' files skipped')
+  if(data.rows&&!mock&&!data.local)head.title='eject before leaving disk mode'
  }
  const tapeLabel=()=>data.indexed?data.clips.length+' clips':'raw tracks'
  // One native request in flight. Rotate lanes so a long first take cannot
