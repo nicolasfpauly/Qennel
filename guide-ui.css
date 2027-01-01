@@ -588,16 +588,16 @@ header nav{gap:clamp(9px,5vw - 46px,34px)}
 #projects .prTop:first-child{gap:8px}
 @media(max-width:970px){#projects .prPush[type=search]{width:138px}#audio h1.sectionTitle,#projects h1.sectionTitle{font-size:24px}}
 
-/* Keep the title on the same grid line even when the page has no rail. */
+/* Shared title band. Full-width pages start at the content margin and use a larger heading. */
 body{--title-size:clamp(29px,2.65vw,40px);--title-band:80px;--rail-text:15px;--rail-meta:13px}
 @media(max-width:1250px),(max-height:850px){body{--title-band:70px}}
 @media(max-width:910px){body{--title-band:66px;--title-size:24px}}
+body :is(#storage,#developer,#firmware,#audio,#projects,#capture){--title-size:clamp(32px,3.6vw,52px)}
 body :is(#storage,#developer,#firmware,#audio,#projects).page{padding-top:0;padding-inline:var(--pad)}
 body :is(#developer,#firmware) .fwHero,body #storage>.spaceHead,body #audio .dmBar,body #projects>.prTop,body #capture .capTop{
- margin:0 0 0 var(--side);max-width:none;padding:0;align-items:center;min-height:var(--title-band);row-gap:4px
+ margin:0;max-width:none;padding:0;align-items:center;min-height:var(--title-band);row-gap:4px
 }
-body #capture .capTop{margin-inline:calc(var(--side) + var(--pad)) var(--pad)}
-body #capture :is(#capTools,#capHelp){margin-inline:var(--pad)}
+body #capture :is(.capTop,#capTools,#capHelp){margin-inline:var(--pad)}
 .fwHero .fwArt{height:calc(var(--title-band) - 18px)}
 body #audio .dmBar{flex-wrap:wrap}
 body :is(#plugins,#presets,#store) .toolbar{padding-block:0;min-height:var(--title-band);height:auto;align-items:center;row-gap:4px}

@@ -225,7 +225,7 @@ button.name:hover{box-shadow:none}
 
 @media(max-width:1060px){nav{gap:12px}.brand{width:122px}}
 </style>
-<header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=audio>audio</button><button data-tab=storage>storage</button><button data-tab=capture>capture</button><button data-tab=developer>developer</button><button data-tab=guide>guide</button></nav>
+<header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=audio>tape</button><button data-tab=storage>storage</button><button data-tab=developer>developer</button><button data-tab=guide>guide</button></nav>
 <div class=connection><button id=demo hidden>demo</button><button id=connect class=plain></button><span id=mode></span><div class=dots><i></i><i></i><i></i><i></i></div></div></header>
 <section id=plugins><aside><button id=oplug title="browse oplug"><span>oplug</span>→</button><button id=plans aria-label="updates"><span>updates</span><i aria-hidden=true></i></button><hr class=updateRule><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small>
 <button id=ramPeek><span>plugin ram</span><span id=ramPercent></span><i></i></button>
@@ -1068,11 +1068,11 @@ function setupOplug(){
  $('storeQuery').oninput=$('storeFormat').onchange=$('storeSort').onchange=()=>{$('storeScroll').scrollTop=0;draw()}
  window.showOplug=load;window.drawOplug=draw
 }
-const sectionParent={projects:'audio',firmware:'developer',store:'plugins'}
+const sectionParent={projects:'audio',firmware:'developer',capture:'developer',store:'plugins'}
 const lastSection={audio:'audio',developer:'developer'}
 window.sectionTitle=(title,id)=>{
  const root=sectionParent[id]||id
- const items=root==='audio'?[['audio','tape'],['projects','projects']]:[['developer','tools'],['firmware','firmware']]
+ const items=root==='audio'?[['audio','tape'],['projects','projects']]:[['developer','tools'],['firmware','firmware'],['capture','capture']]
  title.replaceChildren()
  title.classList.add('sectionTitle')
  for(const [target,label] of items){
@@ -1102,6 +1102,7 @@ function tab(id,anchor=''){
  }
  $('projects').hidden=id!=='projects'
  $('firmware').hidden=id!=='firmware'
+ $('capture').hidden=id!=='capture'
  window.diskTab?.(id)
  window.projectsTab?.(id)
  $('store').hidden=id!=='store';if(id==='store')window.showOplug()
@@ -1629,7 +1630,7 @@ if(browserUI){
  $('retryGuide').onclick=()=>reader('retry')
  setupOplug()
  $('magnify').innerHTML=glyphs.search
- for(const id of ['developer','firmware'])window.sectionTitle($(id).querySelector('h1'),id)
+ for(const id of ['developer','firmware','capture'])window.sectionTitle($(id).querySelector('h1'),id)
  for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{
   const target=lastSection[b.dataset.tab]||b.dataset.tab
   if(!lastSection[b.dataset.tab]||$(target).hidden)tab(target)

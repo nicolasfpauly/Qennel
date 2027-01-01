@@ -202,7 +202,7 @@
    const meta=add(top,'span','','prTime')
    const status=add(top,'span','','prStatus');status.setAttribute('role','status')
    button(top,'▷ preview',e=>{select(entry);listen(r,e.currentTarget,status,mix)},'prPush')
-   button(top,'open in audio',()=>{try{window.openProject(r.id)}catch(e){status.textContent=e.message}},'black')
+   button(top,'open in tape',()=>{try{window.openProject(r.id)}catch(e){status.textContent=e.message}},'black')
    const art=add(btn,'div','','prTape')
    const foldout=entry.fold=add(btn,'details','','prInfo')
    add(foldout,'summary','details')
