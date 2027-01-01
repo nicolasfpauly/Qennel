@@ -127,6 +127,11 @@
    for(const item of [pick,name,save,forget,deps,apply])item.hidden=true
    note.textContent='only newer versions are shown. review the queue before sending.'
   }
+  const updateAll=updates?el(bottom,'button','update all','black cpEnd'):null
+  if(updateAll){
+   updateAll.disabled=true
+   updateAll.onclick=safe(note,()=>{if(!updateAll.disabled) return stage(candidates)})
+  }
   const store=value=>bridge({companion:'profiles',demo,value:value??null})
   const edits=new Map()
   let sessions=[],archives=[],profiles=[],catalog=[],tags={},loading=false,transaction=false,report=[],candidates=[],ready=false
@@ -164,6 +169,7 @@
     if(x.row?.[10])line.title=x.row[10]
     if(target?.ram?.bytes&&mem?.bytes)line.children[4].title='current minus saved · '+(mem.bytes-target.ram.bytes)+' bytes'
     if(candidate&&!(updates&&git&&newer(gh,version))){
+     if(updates&&!plugin?.some(item=>item.name===name))candidates.push({...x,...match})
      const b=el(line,'button',updates?'queue':change==='missing'?'queue':'update')
      b.onclick=safe(note,()=>stage([{...x,...match,saved}]))
     }else if(git){
@@ -173,6 +179,9 @@
    }
    if(updates){
     summary.textContent=count?count+' update'+(count===1?'':'s')+' available':'no newer versions found in available sources'
+    updateAll.disabled=!candidates.length
+    const manual=count-candidates.length
+    note.textContent=(manual?candidates.length+' of '+count+' ready · skip queued plugins and github links. ':'')+'review the queue before sending.'
     table.hidden=!count
     return
    }
@@ -186,6 +195,7 @@
    fresh();if(transaction)return
    if(demo){note.textContent='demo · '+list.map(x=>x.name).join(', ')+' · no downloads';return}
    transaction=true
+   if(updateAll)updateAll.disabled=true
    try{
     const before=plugin
     requireThat(!selected.size&&!before?.some(p=>p.overlay)&&(before?.length||0)+list.length<=128,'clear removal selection or pending queue first')
@@ -207,10 +217,14 @@
     if(!await confirmAction('queue '+batch.length+' plugins?',lines.join('\n')+'\n\nverify authors and compatibility. no transfer yet.'))return
     fresh();requireThat(plugin===before&&!selected.size,'queue changed')
     plugin=[...(before||[]),...batch];d.close();render();msg(batch.length+' queued · review before sending')
-   }finally{transaction=false}
+   }finally{
+    transaction=false
+    if(updateAll)updateAll.disabled=!candidates.length
+   }
   }
   async function load(force=false){
    if(loading||transaction)return
+   if(updateAll){updateAll.disabled=true;table.hidden=true}
    loading=true;reload.disabled=true;info.textContent='checking versions…'
    try{
     const result=await versions(inv,demo,force)

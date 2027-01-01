@@ -11,6 +11,14 @@ eval(html.split('<script>')[1].split('</script>')[0]+'\n'+fs.readFileSync('intel
  assert.equal(sheet.children[0].children[0].textContent,'updates')
  assert.equal(sheet.children[3].children.length,2)
  assert.equal(sheet.children[1].children[0].hidden,true)
+ const bulk=sheet.children[4].children.find(x=>x.textContent==='update all')
+ assert.equal(bulk.disabled,false)
+ await bulk.onclick()
+ assert.equal(sheet.children[5].textContent,'demo · '+sheet.children[3].children[1].children[0].textContent+' · no downloads')
+ plugin=[{name:sheet.children[3].children[1].children[0].textContent}]
+ await sheet.children[1].children.at(-1).onclick()
+ assert.equal(bulk.disabled,true)
+ plugin=null
  sheet.close();document.body.children.pop()
  offline=true;window.refreshUpdates()
  assert.equal($('plans')['data-available'],'no')
