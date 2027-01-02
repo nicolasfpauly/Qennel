@@ -54,8 +54,15 @@ assert.equal(section('other','plugins/other.knl'),'')
 assert.equal(section('Clip Editor',''),'clipeditor')
 console.log(entries.length,'inspector destinations verified')
 
+for(const id of entries){
+ const entry=knls.split('<article id="'+id+'">')[1].split('</article>')[0]
+ assert(entry.includes('<span>hk 3.4 β35</span>'),id)
+ assert.match(entry,/\/raw\/[a-f0-9]{40}\/[^"]+\.knl"/,id)
+}
+assert.match(knls,/plugins\/hundekraft-3\.4\/ploc\.knl/)
+assert.doesNotMatch(knls,/clicks only|0\.5\.7 and clip editor/)
 const transfer=knls.split('<article id="transfer">')[1].split('</article>')[0]
-assert.match(transfer,/3\.0\.0[\s\S]*β30[\s\S]*markers enabled/)
+assert.match(transfer,/3\.0\.1[\s\S]*β35[\s\S]*markers enabled/)
 assert.match(transfer,/eight channels as four stereo pairs/)
 assert.match(transfer,/transfer\.knl\/raw\/[a-f0-9]{40}\/dist\/transfer\.knl/)
 assert.doesNotMatch(knls,/firmware patcher|github\.io\/transfer\.knl|except for [^\n]*#transfer|four mono tracks/i)
@@ -65,11 +72,11 @@ assert.match(css,/figure>picture>img\{[^}]*border-radius:2%\/4%/)
 console.log('Transfer installation and shared picture sizing OK')
 
 const chapter=id=>knls.split('<section id="'+id+'">')[1].split('</section>')[0]
-for(const [name,version] of [['cue','0.1.5'],['countin','0.1.0']]){
+for(const [name,version] of [['cue','0.1.6'],['countin','0.1.3']]){
  const article=chapter(name==='cue'?'tape':'ux-mods').split('<article id="'+name+'">')[1].split('</article>')[0]
  assert(article.includes('src="screens/'+name+'.svg"'))
  assert.equal(knls.split('<article id="'+name+'">').length,2)
- assert(article.includes('<span>'+version+'</span><span>hk 3.4 β32</span>'))
+ assert(article.includes('<span>'+version+'</span><span>hk 3.4 β35</span>'))
  assert(article.includes('/dist/'+name+'.knl"'))
  assert.equal(section(name,'plugins/'+name+'.knl'),name)
 }
