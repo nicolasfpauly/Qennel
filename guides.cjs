@@ -34,9 +34,9 @@ for(const id of ['jackpot','carlton','clipeditor','expression-drum','ploc','tran
   assert(svg.includes('class="'+name+'"'),name)
  }
 }
-const inspectorImage='src="../plugins.png"'
+const inspectorImage='src="qennel-340.png"'
 assert(knls.split('<section id="qennel">')[1].split('</section>')[0].includes(inspectorImage))
-assert(fs.existsSync('docs/plugins.png'))
+assert(fs.existsSync('docs/knl/qennel-340.png'))
 assert.doesNotMatch(knls.replace(inspectorImage,''),/(?:src|href|srcset)="[^"]+\.(?:png|jpe?g|webp)\b/i)
 for(const file of screens){
  const svg=fs.readFileSync('docs/knl/'+file,'utf8')
