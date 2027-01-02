@@ -144,6 +144,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
     var buildProcess:Process?
     var win:NSWindow!
     var view:WKWebView!
+    private let dig = DigHost()
     let fieldGuide=FieldGuide()
     let headerGap=HeaderDragArea(frame:.zero)
     // Launch Services can deliver documents before the web view exists.
@@ -196,7 +197,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             if button.frame.origin != origin {button.setFrameOrigin(origin)}
         }
     }
-    func windowDidResize(_ notification:Notification){alignWindowButtons()}
+    func windowDidResize(_ notification:Notification){alignWindowButtons();if let shell=win?.contentView {dig.layout(in:shell)}}
     func windowDidBecomeKey(_ notification:Notification){alignWindowButtons()}
     func windowDidExitFullScreen(_ notification:Notification){alignWindowButtons()}
     var client:MIDIClientRef=0, input:MIDIPortRef=0, output:MIDIPortRef=0
@@ -286,6 +287,73 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
             return reply(true,nil)
         }
         if !server,message.name=="midi",let req=message.body as? Obj {
+            if let value=req["pluginHistory"] as? String {
+                let key="pluginHistoryV1"
+                if value=="read" {return reply(UserDefaults.standard.string(forKey:key) ?? "",nil)}
+                guard value.utf8.count<=2_000_000 else {return reply(nil,"inventory too large")}
+                UserDefaults.standard.set(value,forKey:key)
+                return reply(true,nil)
+            }
+            if let cmd=req["cloudAudio"] as? String {
+                do {
+                    if cmd=="newFolder" {
+                        let group=req["synth"] as? Bool == true ? "synth":"drum"
+                        guard let folder=req["folder"] as? String,DiskMedia.valid(folder,limit:24) else{throw Problem("check folder name")}
+                        let dir=try DigHost.cloudFolder().appendingPathComponent(group+"/"+folder)
+                        try fm.createDirectory(at:dir,withIntermediateDirectories:false)
+                        return reply(true,nil)
+                    }
+                    if cmd=="saveKit" {
+                        let root=try DigHost.cloudFolder()
+                        let group=req["synth"] as? Bool == true ? "synth":"drum"
+                        guard let folder=req["folder"] as? String,let name=req["name"] as? String,
+                              [folder,name].allSatisfy({$0.range(of:"^[a-z0-9 _-]{1,24}$",options:.regularExpression) != nil && $0==$0.trimmingCharacters(in:.whitespacesAndNewlines)}),
+                              let raw=req["bytes"] as? String,let data=Data(base64Encoded:raw),data.count<4000000,data.starts(with:Data("FORM".utf8)) else{throw Problem("check folder and preset name · 1–24 letters, numbers, spaces, - or _")}
+                        let dir=root.appendingPathComponent(group+"/"+folder)
+                        try fm.createDirectory(at:dir,withIntermediateDirectories:true)
+                        try ensure(dir.resolvingSymlinksInPath().path==dir.path,"invalid folder")
+                        let dest=dir.appendingPathComponent(name+".aif")
+                        try ensure(!fm.fileExists(atPath:dest.path),"already saved · choose another name")
+                        try data.write(to:dest,options:.withoutOverwriting)
+                        try ensure(try Data(contentsOf:dest)==data,"save verification failed")
+                        return reply(group+"/"+folder+"/"+name+".aif",nil)
+                    }
+                    if cmd=="saveSequence" {return reply(try DigHost.saveSequence(req["text"] as? String ?? ""),nil)};return reply(try DigHost.cloudAudio(cmd,req["path"] as? String),nil)}
+                catch {return reply(nil,error.localizedDescription)}
+            }
+            if let action=req["dig"] as? String {
+                if action=="chops" {
+                    guard let web=view as? SampleWebView,web.editor != nil else {return reply(nil,"open dig first")}
+                    let panel=NSOpenPanel()
+                    panel.title="Choose a DIG chop"
+                    panel.allowedContentTypes=[.wav]
+                    panel.directoryURL=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask).first?.appendingPathComponent("Dig/Chops",isDirectory:true)
+                    panel.beginSheetModal(for:win){ result in
+                        guard result == .OK,let url=panel.url else {return reply(false,nil)}
+                        guard let data=SampleWebView.read(url) else {return reply(nil,"choose a valid wav under 64 mb")}
+                        reply(["bytes":data.base64EncodedString(),"name":url.lastPathComponent],nil)
+                    }
+                    return
+                }
+                if action=="close" {(view as? SampleWebView)?.setEditor(nil);dig.close();return reply(true,nil)}
+                guard let shell=win.contentView,let frame=req["frame"] as? [Double] else {return reply(nil,"missing dig layout")}
+                if let r=req["editor"] as? [Double],r.count==4,r.allSatisfy({$0.isFinite && abs($0)<32768}) {
+                    (view as? SampleWebView)?.setEditor(NSRect(x:r[0],y:r[1],width:r[2],height:r[3]))
+                }
+                (view as? SampleWebView)?.digsTarget=nil
+                if let r=req["digs"] as? [Double],r.count==4,r.allSatisfy({$0.isFinite && abs($0)<32768}){
+                    (view as? SampleWebView)?.digsTarget=NSRect(x:r[0],y:r[1],width:r[2],height:r[3])
+                }
+                let targets=req["libraryTargets"] as? [String:[Double]] ?? [:]
+                (view as? SampleWebView)?.libraryTargets=targets.compactMapValues { r -> NSRect? in
+                    guard r.count==4,r.allSatisfy({$0.isFinite && abs($0)<32768}),r[2]>0,r[3]>0 else{return nil}
+                    return NSRect(x:r[0],y:r[1],width:r[2],height:r[3])
+                }
+                dig.position(frame,in:shell)
+                if action=="layout" {return reply(true,nil)}
+                guard action=="open" else {return reply(nil,"unknown dig action")}
+                return dig.open(in:shell,completion:reply)
+            }
             if let names=req["releaseCheck"] as? [String]{
                 Task { @MainActor in reply(await Companion.releases(names),nil) };return
             }
@@ -325,6 +393,13 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
                 do{try AudioDrag.shared.begin(req,view);reply(true,nil)}catch{reply(nil,error.localizedDescription)}
                 return
             }
+            if req["cloud"] as? Bool==true {
+                do {
+                    let folder=["saveDig","scan","sequenceCloud","autoFiles","restoreMissing","moveSound","saveParameters","exportPresets"].contains(req["diskMedia"] as? String ?? "") ? try DigHost.cloudFolder():nil
+                    DiskMedia.cloud.handle(req,cloudRoot:folder,reply)
+                } catch {reply(nil,error.localizedDescription)}
+                return
+            }
             DiskMedia.shared.handle(req,reply)
             return
         }
@@ -349,6 +424,13 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         if !server,let req=body as? Obj,let map=req["gestureMap"] as? [Int],
            map.count==20,map.allSatisfy({ (0...13).contains($0) }) {
             UserDefaults.standard.set(map,forKey:"gestureMapV2")
+            return reply(true,nil)
+        }
+        if !server, let req=body as? Obj, let names=req["ignoredUpdates"] as? [String] {
+            guard names.count <= 4096, names.allSatisfy({ !$0.isEmpty && $0.utf8.count <= 64 }) else {
+                return reply(nil,"invalid ignored plugin list")
+            }
+            UserDefaults.standard.set(names,forKey:"ignoredUpdates")
             return reply(true,nil)
         }
         if !server,let req=body as? Obj,let mode=req["oplugView"] as? String,["cards","list"].contains(mode) {
@@ -558,7 +640,9 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
           for (const item of [header, nav, connection]) observer.observe(item)
         })()
         """,injectionTime:.atDocumentEnd,forMainFrameOnly:true))
-        view=WKWebView(frame:.zero,configuration:cfg)
+        let web=SampleWebView(frame:.zero,configuration:cfg)
+        web.enableDrops()
+        view=web
         view.uiDelegate=self;view.navigationDelegate=self
         win=NSWindow(contentRect:NSRect(x:0,y:0,width:min(1440,(NSScreen.main?.visibleFrame.width ?? 1440)),height:min(950,(NSScreen.main?.visibleFrame.height ?? 950)-32)),styleMask:[.titled,.closable,.miniaturizable,.resizable,.fullSizeContentView],backing:.buffered,defer:false)
         win.delegate=self
@@ -598,7 +682,9 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         let media=try! String(contentsOf:resources.appendingPathComponent("media.js"),encoding:.utf8)
             .replacingOccurrences(of:"/*audio-layout*/",with:layout.map{String($0)}.joined(separator:","))
         let sample=try! String(contentsOf:resources.appendingPathComponent("sample.js"),encoding:.utf8)
+        let ignored=UserDefaults.standard.stringArray(forKey:"ignoredUpdates") ?? []
         let extra=try! String(contentsOf:resources.appendingPathComponent("intelligence.js"),encoding:.utf8)
+            .replacingOccurrences(of:"/*ignored-updates*/",with:JSONEncoder().encode(ignored).base64EncodedString())
         let projects=try! String(contentsOf:resources.appendingPathComponent("projects.js"),encoding:.utf8)
         let artwork=":root{--op1-art:url(data:image/svg+xml;base64,\(hardware.base64EncodedString()))}"
         view.loadHTMLString(html.replacingOccurrences(of:"/*fonts*/",with:css+faces)
@@ -668,7 +754,7 @@ final class App:NSObject,NSApplicationDelegate,NSWindowDelegate,WKUIDelegate,WKS
         }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {true}
-    func applicationWillTerminate(_ notification:Notification){if client != 0 {MIDIClientDispose(client)}}
+    func applicationWillTerminate(_ notification:Notification){dig.close();if client != 0 {MIDIClientDispose(client)}}
 }
 if CommandLine.arguments.contains("--test"){
     try! DiskMedia.fixtureTest()

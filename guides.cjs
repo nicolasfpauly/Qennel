@@ -84,7 +84,7 @@ for(const [name,version] of [['cue','0.1.6'],['countin','0.1.3']]){
 }
 assert.equal(section('countin','content/countin.knl'),'')
 const mainTabs=[...app.split('<nav>')[1].split('</nav>')[0].matchAll(/data-tab=(\w+)/g)].map(m=>m[1])
-assert.deepEqual(mainTabs,['plugins','presets','audio','storage','developer','guide'])
+assert.deepEqual(mainTabs,['plugins','presets','library','audio','storage','guide','developer'])
 const menu=mainTabs.map(tab=>({dataset:{tab},classList:{toggle(_,on){this.active=on}}}))
 const context={$,browserUI:true,document:{querySelectorAll:()=>menu},window:{},liveOn:false,closeInfo(){},reader(){},busy:false,sent:false}
 vm.runInNewContext(app.slice(app.indexOf('const sectionParent='),app.indexOf('const cols=',app.indexOf('const sectionParent=')))+';window.last=lastSection',context)
@@ -95,6 +95,7 @@ for(const [target,parent] of [['projects','audio'],['firmware','developer'],['ca
  assert.equal(context.window.last[parent],target)
 }
 assert(app.includes('data-tab=audio>tape</button>'))
+assert(app.includes('data-tab=developer>dev</button>'))
 context.tab('capture')
 context.liveOn=true
 context.endLive=()=>{context.liveOn=false}

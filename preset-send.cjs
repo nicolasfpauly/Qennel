@@ -82,10 +82,32 @@ assert.equal(presetStatus({engine:'elg',name:'new'},present,null,active),'—')
 const demoRow={engine:'elg',name:'Aurora'}
 ask=async(cmd,payload)=>{
  assert.equal(cmd,14)
- const page=payload[1]?'elg\taurora\tp\nelg\tpiano\ts\nelg\ttrun\tp\tc\n':'other\tlead\tp\n'
+ const page=payload[0]===1?(payload[1]?'drum\tkit b\tk\n':'drum\tkit a\tk\n'):payload[1]?'elg\taurora\tp\nelg\tpiano\ts\nelg\ttrun\tp\tc\n':'other\tlead\tp\n'
  return {code:0,data:Uint8Array.from([...word(payload[1]?2:1),payload[1]?0:1,...encoder.encode(page)])}
 }
 const lookup=await presetIndex()
+const kits=await presetIndex(1)
+assert.equal(kits({folder:'drum',name:'kit b'}),true)
+assert.deepEqual(drumSnapshot.rows.map(r=>r.name),['kit a','kit b'])
+assert.equal(presetSnapshot.rows.filter(r=>r.sample).length,1)
+assert.equal(presetSnapshot.rows.length,4)
+assert.equal(presetSnapshot.rows[2].sample,true)
+assert.equal(presetSnapshot.rows[3].cut,true)
+const device=deviceRows([{engine:'speak',name:'clean voice'},{engine:'speak',name:'clean voice'},{engine:'elg',name:'Aurora'}])
+assert.equal(new Set(device.map(r=>r.id)).size,3)
+assert.equal(device[1].copy,2)
+assert(!uniqueDevicePreset(device[0],device))
+assert(!uniqueDevicePreset(device[1],device))
+assert(uniqueDevicePreset(device[2],device))
+assert(!uniqueDevicePreset(device[2],null))
+const keys=['elg','speak','norn','absent']
+assert.deepEqual(deviceEngineGroups(keys,new Set(['speak','norn']),device,true),{available:['speak'],empty:['norn'],other:['elg']})
+assert.deepEqual(deviceEngineGroups(keys,null,device,false),{available:['elg','speak'],empty:[],other:[]})
+assert.equal(device[0].origin,'device')
+assert.equal(combinePresets([demoRow],device).length,3)
+assert.equal(presetStatus(device[0],new Set(),null),'on op-1')
+assert.throws(()=>presetFile(device[0]),/disk mode/)
+
 const status=(name,engine='elg')=>presetStatus({engine,name},engines,lookup)
 assert.equal(status('Aurora'),'on op-1')
 assert.equal(status('lead'),'missing')
@@ -104,6 +126,39 @@ assert(ops.every(x=>[1,14].includes(x)))
 scan=async()=>({rows:[['synth',r.engine,'knl','','','','','','failed']],off:[]})
 await assert.rejects(sendPresets([r],()=>true,()=>{},true),/inventory changed/)
 assert(ops.every(x=>[1,14].includes(x)))
+// Exercise the real packet writer and verify the sequencer list after APPLY.
+setPorts=async()=>{}
+const seqRows=['seq-synth','seq-drum'].flatMap(kind=>['endless','finger'].map(type=>({
+ kind,type,name:'orbit',pattern:type==='endless'?'E1;24,50,0,0,0;0:1/x;':'F1;50,0'+',16'.repeat(14)+';'+'FF'.repeat(896)
+})))
+let seqQueue=[],caps=36,committed=false,missing=false,paths=[],replaced=false
+ask=async(cmd,payload=empty)=>{
+ const ok=(...data)=>({code:0,data:Uint8Array.from(data)})
+ assert(pack(payload).length+9<=96)
+ if(cmd===1)return ok(...word(1),32,caps)
+ if(cmd===14){
+  const [page]=payload
+  if(page===2)return ok(...word(8),0,seqQueue.length,...seqQueue.map(()=>1))
+  assert([6,7].includes(page))
+  const list=committed&&!missing?'endless\torbit\tf\nfinger\torbit\tf\n':replaced?'endless\torbit\tf\n':''
+  return ok(...word(2),0,...encoder.encode(list))
+ }
+ if(cmd===2){paths.push(decoder.decode(Uint8Array.from(payload.slice(8,-1))));received=[]}
+ if(cmd===3){received.push(...payload.slice(4));return ok(...word(received.length))}
+ if(cmd===4)seqQueue.push(JSON.parse(decoder.decode(Uint8Array.from(received))))
+ if(cmd===13){committed=true;return ok(...word(8))}
+ return ok()
+}
+const sendSeq=()=>sendPresets(seqRows,()=>true)
+caps=32;await assert.rejects(sendSeq(),/live sequence/)
+caps=36;window.opDiskMounted=true;await assert.rejects(sendSeq(),/disk mode/);window.opDiskMounted=false
+replaced=true;globalThis.cancel=true;await sendOne(seqRows[0]);assert.match(prompt,/replace/);assert.equal(paths.length,0)
+globalThis.cancel=false;replaced=false
+await sendSeq();assert.deepEqual(seqQueue,seqRows)
+assert.deepEqual(paths,seqRows.map(o=>'presets/'+o.kind+'/'+o.type+'/orbit.json'))
+seqQueue=[];committed=false;missing=true
+await assert.rejects(sendSeq(),/missing from op-1/)
+assert.throws(()=>sequenceWire({...seqRows[0],name:'../invalid'}))
 mock=true;ops=[];await assert.rejects(sendOne(),/pending/);assert(!ops.length)
 console.log('Preset send tests passed')
 }).toString()+')()').catch(e=>{console.error(e);process.exitCode=1})

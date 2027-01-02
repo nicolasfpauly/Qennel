@@ -225,12 +225,13 @@ button.name:hover{box-shadow:none}
 
 @media(max-width:1060px){nav{gap:12px}.brand{width:122px}}
 </style>
-<header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=audio>tape</button><button data-tab=storage>storage</button><button data-tab=developer>developer</button><button data-tab=guide>guide</button></nav>
+<header><div class=brand><svg viewBox="0 0 40 26" aria-hidden="true"><circle cx="11" cy="13" r="9"/><circle cx="29" cy="13" r="9"/><path d="M11 22H29"/></svg>qennel</div><nav><button class=active data-tab=plugins>plugins</button><button data-tab=presets>presets</button><button data-tab=library>library</button><button data-tab=audio>tape</button><button data-tab=storage>storage</button><button data-tab=guide>guide</button><button data-tab=developer>dev</button></nav>
 <div class=connection><button id=demo hidden>demo</button><button id=connect class=plain></button><span id=mode></span><div class=dots><i></i><i></i><i></i><i></i></div></div></header>
 <section id=plugins><aside><button id=oplug title="browse oplug"><span>oplug</span>→</button><button id=plans aria-label="updates"><span>updates</span><i aria-hidden=true></i></button><hr class=updateRule><small>library</small><div id=categories></div><div><hr><small>origin</small><div id=origins></div></div><div id=link><small id=usb>op-1 / usb midi</small>
 <button id=ramPeek><span>plugin ram</span><span id=ramPercent></span><i></i></button>
 <button id=diskPeek><span>storage</span><span id=diskPercent></span><i></i></button></div></aside>
 <article><div class=toolbar><h1 id=heading>all plugins</h1><span id=count></span><label class=search><span id=magnify></span><input id=search type=search autocorrect="off" spellcheck="false" autocomplete=off autocapitalize=none placeholder="search plugins" aria-label="search plugins"><small>⌘ f</small></label><select id=filter aria-label="filter"><option>filter</option><option>loaded</option><option>disabled</option><option>failed</option><option>skipped</option><option>removable</option></select><button id=pick title="hundekraft usb midi · .knl + .opmod" class=black>+ install plugin</button><input id=file hidden type=file multiple accept=".knl,.opmod"></div>
+<div id=lastSeen hidden style="margin:0 var(--pad) 10px;display:flex;align-items:center;gap:12px;font-size:14px"><span style="flex:1"></span><button id=reconnectLast>connect op-1</button></div>
 <div class=table id=pluginTable><div id=head class="row head"><input id=all type=checkbox aria-label="select visible plugins"></div><div id=rows></div></div>
 <div id=batch class=line hidden><strong id=summary></strong><button id=clear class=plain>clear selection</button><span class=grow></span><button id=toggleMany>disable</button><button id=remove>uninstall…</button></div>
 </article>
@@ -255,16 +256,21 @@ button.name:hover{box-shadow:none}
 </article>
 <section id=storeInfo hidden></section>
 </section>
-<section id=presets hidden>
-<aside><a id=opFun href="https://op1.fun/" aria-label="open op1.fun in browser" title="open op1.fun in browser"><span>op1.fun</span>→</a><button id=readyPresets disabled aria-label="show missing" aria-pressed=false><span>show missing</span><i aria-hidden=true></i></button><hr class=updateRule><small>library</small><div id=patchSources></div><hr><small>engines</small><div id=patchEngines></div></aside>
-<article><div class=toolbar><h1 id=patchHeading>synth presets</h1><span id=patchCount></span>
+<section id=presets hidden data-kind=synth>
+<div id=presetTop><div id=presetTabs role=group aria-label="preset categories"><button data-kind=synth aria-pressed=true>engines</button><button data-kind=drum aria-pressed=false>drum</button><button data-kind=sampler aria-pressed=false>sampler</button><button data-kind=fx aria-pressed=false>fx</button><button data-kind=lfo aria-pressed=false>lfo</button><button data-kind=seq aria-pressed=false>seq</button></div><button id=createSample class=black hidden>+ create kit</button></div>
+<div id=presetBody><aside id=sampleFolders hidden><a id=opFun href="https://op1.fun/" aria-label="open op1.fun in browser" title="open op1.fun in browser"><span>op1.fun</span>→</a><button id=openDig hidden title="open dig audio unit"><span>dig.au</span></button><hr class=updateRule></aside>
+<aside><button id=readyPresets disabled aria-label="show missing" aria-pressed=false><span>show missing</span><i aria-hidden=true></i></button><hr class=updateRule><small>library</small><div id=patchSources></div><hr><small>engines</small><div id=patchEngines></div></aside>
+<article><div class=toolbar><div id=fileScopes></div><div id=scopes><select id=engineScope aria-label="engine installation"><option value="">all engines</option><option value=installed>installed</option><option value=absent>not installed</option></select><select id=soundScope aria-label="preset availability"><option value="">all presets</option><option value=present>on op-1</option><option value=missing>missing</option></select><span id=scopeHint></span></div>
+<h1 id=patchHeading>synth presets</h1><span id=patchCount></span>
 <label class=search><span id=patchLens></span><input id=patchSearch type=search autocorrect=off spellcheck=false autocomplete=off placeholder="search presets" aria-label="search presets"><small>⌘ f</small></label>
 <select id=patchFilter aria-label="engine"><option value="">all engines</option></select><button class=black id=generateSound hidden>generate</button></div>
-<div id=scopes><select id=engineScope aria-label="engine installation"><option value="">all engines</option><option value=installed>installed</option><option value=absent>not installed</option></select><select id=soundScope aria-label="preset availability"><option value="">all presets</option><option value=present>on op-1</option><option value=missing>missing</option></select><span id=scopeHint></span></div>
 <div id=aifTray hidden><div id=aifList></div><div class=line><span class=grow>import queue</span><button id=clearAif>clear</button><button class=black id=sendAif>send to op-1</button></div></div>
-<div class=table id=patchTable><div class="row head" id=patchHead></div><div id=patchRows></div></div>
-<div id=presetActions><button id=addAif title="import synth, sampler or drum presets">+ import .aif</button><button id=syncSounds title="refresh presets and installed synths">refresh</button><button id=pickMissing title="select only new presets for loaded synths in this view">select ready</button><button id=pickInstalled title="select all visible presets for loaded synths, including existing files">select loaded</button><button id=clearSounds hidden>clear</button><button class=black id=sendBatch hidden>send to op-1</button></div></article>
-<div id=patchPanel hidden></div></section>
+<div class=table id=sampleList hidden></div>
+<div id=soundPreview hidden><div class=line><strong id=soundName></strong><span id=soundTime></span><button id=editChop hidden>open</button><button id=soundPlay>▷ play</button></div>
+<div class=dmWave><canvas id=soundGraph aria-label="waveform · click to play from here"></canvas><i id=soundCursor hidden></i></div><div id=parameterEditor hidden></div></div><div class=table id=patchTable><div class="row head" id=patchHead></div><div id=patchRows></div></div>
+<div id=seqDock></div>
+<div id=presetActions><button id=restoreMissing hidden></button><div id=fileBatch hidden></div><button id=addAif title="import synth, sampler or drum presets">+ import .aif</button><button id=openCloudFolder hidden>show in finder ↗</button><button id=syncSounds title="refresh presets and installed synths">refresh</button><button id=pickMissing title="select only new presets for loaded synths in this view">select ready</button><button id=pickInstalled title="select all visible presets for loaded synths, including existing files">select loaded</button><button id=clearSounds hidden>clear</button><button class=black id=sendBatch hidden>send to op-1</button></div></article>
+<div id=patchPanel hidden></div></div></section>
 <section id=firmware class=page hidden>
 <div class=fwHero><h1>firmware</h1></div>
 <div class=fwStats><div><small>op-1 original</small><span id=current></span></div><div><small>hk workshop</small><span id=hkVersion>not checked</span></div><div><small>latest local build</small><span id=fwLast></span></div><div><small>hardware verified</small><span id=verified></span></div></div>
@@ -288,6 +294,7 @@ button.name:hover{box-shadow:none}
 
 <section id=projects class=page hidden></section>
 <section id=audio class="page diskPage" hidden></section>
+<section id=library class="page diskPage" hidden></section>
 <section id=storage class=page hidden>
 <div class=spaceHead><h1>storage</h1><span id=memoryDevice></span><button id=refreshSpace class=black>refresh</button></div>
 <div class=spaceGrid>
@@ -387,10 +394,6 @@ function wireFile(bytes,begin,capable){
   stream.set(stored,w);w+=stored.length
  }
  return {bytes:stream.subarray(0,w),begin:[...word(bytes.length|0x80000000),...begin.slice(4),...word(w)],lz4:true}
-}
-function wireSummary(files){
- const original=files.reduce((n,f)=>n+f.bytes.length,0),wire=files.reduce((n,f)=>n+f.wire.bytes.length,0)
- return wire<original?'lz4 · '+memorySize(original)+' → '+memorySize(wire)+' · '+(100*(1-wire/original)).toFixed(1)+'% smaller':''
 }
 
 function word(value) {
@@ -704,7 +707,17 @@ async function readInventory() {
   return {core,usage,pools,lz4:!!(hello[5]&2),space:parseSpace(head),foreign:!!(hello[4]&128),rows: lines.filter(Boolean).map(line => line.split('\t'))};
 }
 let mock=false,offline=false
-const msg=(s,e=false)=>{if(browserUI){clearTimeout(hideNote);$('note').hidden=false;if(!e&&!busy)hideNote=setTimeout(()=>$('note').hidden=true,3000)}$('note').textContent=s;$('note').className=e?'err':''}
+const msg=(s,e=false)=>{
+ const note=$('note')
+ const midi=typeof s==='string'&&s.includes('\nmidi inputs · ')&&s.includes('\nmidi outputs · ')
+ if(browserUI){
+  clearTimeout(hideNote);note.hidden=false
+  if(!e&&!busy)hideNote=setTimeout(()=>note.hidden=true,3000)
+  note.title=midi?s:''
+ }
+ note.textContent=midi?s.replace(/\n(?=midi (?:inputs|outputs) · )/g,'   |   '):s
+ note.className=(e?'err':'')+(midi?' midiLine':'')
+}
 const canRemove=r=>r[2]!=='builtin'&&(/^(plugins|content)\/[\w-]+\.(knl|op1p)$/.test(r[3])||/^(opus|content)\/[a-z0-9_-]{1,33}\.opmod$/.test(r[3]))&&r[1]!=='settings'
 // Preserve a unique installed KNL in its original directory.
 function planBatch(files,rows){
@@ -736,7 +749,11 @@ function sizeGroup(bytes){
  const kb=displayedKB(bytes)
  return !Number.isFinite(kb)||kb<=0?'unknown':kb<50?'low':kb<150?'mid':'heavy'
 }
-function node(tag,s,c=''){let el=document.createElement(tag);el.textContent=s;el.className=c;return el}
+// Keep paths and IDs byte-for-byte intact. Univers TE has precomposed
+// Latin letters but lacks the separate combining accents used by macOS.
+function displayLabel(value){return typeof value==='string'?value.normalize('NFC'):value}
+function searchLabel(value){return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function node(tag,s,c=''){let el=document.createElement(tag);el.textContent=displayLabel(s);el.className=c;return el}
 const selected=new Set()
 let visible=[]
 let pluginAnchor=null
@@ -915,7 +932,7 @@ function kind(r){
  return r[2]==='builtin'?8:7
 }
 function source(r){return r[2]==='builtin'?2:r[3].startsWith('content/')?1:(r[3].startsWith('plugins/')||r[3].startsWith('opus/'))?0:-1}
-function stateOf(r){return inventory?.off?.includes(r[1])||r[8]==='off'?'disabled':r[8]||'unknown'}
+function stateOf(r,inv=inventory){return inv?.off?.includes(r[1])||r[8]==='off'?'disabled':r[8]||'unknown'}
 function icon(i){let v=node('span','');v.innerHTML=glyphs[i]||'';return v}
 function reader(command){return window.webkit?.messageHandlers?.reader?.postMessage(command)}
 let selectedGuide='field'
@@ -1086,12 +1103,13 @@ window.sectionTitle=(title,id)=>{
 function tab(id,anchor=''){
  if(typeof hideStorageHint==='function')hideStorageHint()
  if(!browserUI)return
+ if(id!=='presets')window.closeDigWorkspace?.()
  if(id==='guide')chooseGuide(anchor.startsWith('knl-')?'knls':anchor?'field':selectedGuide,anchor)
  else if(!$('guide').hidden)reader('hide')
  if(id==='firmware')window.checkWorkshop?.()
  if(id==='storage')drawStorage(busy||!!sent||!!window.fwLocked)
  if(id!=='capture'&&liveOn)endLive()
- if(id==='presets')window.refreshSynths?.();else window.stopAudition?.()
+ if(id==='presets')window.refreshSynths?.();else {window.stopAudition?.();window.stopSound?.()}
  closeInfo()
  const root=sectionParent[id]||id
  if(Object.hasOwn(lastSection,root))lastSection[root]=id
@@ -1104,6 +1122,7 @@ function tab(id,anchor=''){
  $('firmware').hidden=id!=='firmware'
  $('capture').hidden=id!=='capture'
  window.diskTab?.(id)
+ if(id==='presets')window.sequenceRefresh?.()
  window.projectsTab?.(id)
  $('store').hidden=id!=='store';if(id==='store')window.showOplug()
  if(id==='presets'&&anchor!=='import'&&!mock&&!busy&&!sent&&!plugin&&!window.fwLocked)run(syncPresetDevice)
@@ -1511,7 +1530,25 @@ function showMemory(){
  if(!total)legend.append(node('span','no file sizes reported'))
  filterBy(0)
 }
-function drawTable(locked,batch){
+// Never use history as a transfer target. Only the table and Updates can see it.
+let lastScan=null
+function listedPlugins(){
+ return inventory&&!offline?inventory:mock?null:lastScan
+}
+function rememberScan({core,rows,off}){
+ if(!browserUI||mock||!core||core==='demo')return
+ lastScan={core,rows:rows.map(r=>r.slice()),off:off?.slice()||null,time:Date.now()}
+ bridge({pluginHistory:JSON.stringify(lastScan)}).catch(()=>msg('could not save the plugin list on this mac',true))
+}
+function drawTable(locked,batch,inventory=listedPlugins(),offline=!!inventory&&inventory===lastScan){
+ if(browserUI){
+  const bar=$('lastSeen')
+  bar.hidden=!offline
+  if(offline){
+   bar.firstElementChild.textContent='offline · last seen '+new Date(inventory.time).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+' · connect your op-1 to refresh or install updates'
+   bar.lastElementChild.disabled=locked;bar.lastElementChild.onclick=()=>connectMidi()
+  }
+ }
  const rows=inventory?.rows||[],box=$('rows'),q=$('search').value.trim().toLowerCase(),f=$('filter').selectedIndex
  const allowed=new Set(rows.filter(canRemove).map(r=>r[3]))
  if(!inventory||offline){pluginAnchor=null;selected.clear()}
@@ -1532,8 +1569,8 @@ function drawTable(locked,batch){
    $('col1').hidden=sort===1
  }
  cols.forEach((s,i)=>{$('col'+i).textContent=s+(sort===i?(dir===1?'  ↑':'  ↓'):'')})
- const values=r=>[pretty(r[1]),types[kind(r)],r[4],origins[source(r)]||'other',+r[6]||0,stateOf(r)]
- const shown=rows.filter(r=>(!category||kind(r)===category)&&(origin<0||source(r)===origin)&&(!f||(f===5?canRemove(r):stateOf(r)===['','loaded','disabled','failed','skipped'][f]))&&[...r.slice(0,6),...values(r)].join(' ').toLowerCase().includes(q))
+ const values=r=>[pretty(r[1]),types[kind(r)],r[4],origins[source(r)]||'other',+r[6]||0,stateOf(r,inventory)]
+ const shown=rows.filter(r=>(!category||kind(r)===category)&&(origin<0||source(r)===origin)&&(!f||(f===5?canRemove(r):stateOf(r,inventory)===['','loaded','disabled','failed','skipped'][f]))&&[...r.slice(0,6),...values(r)].join(' ').toLowerCase().includes(q))
  const byName=(a,b)=>pretty(a[1]).localeCompare(pretty(b[1]),'en',{numeric:true,sensitivity:'base'})
  shown.sort((a,b)=>{
    if(sort===4){
@@ -1610,7 +1647,7 @@ function drawTable(locked,batch){
  $('usb').textContent=mock?'demo / simulation':inventory&&!offline?'op-1   /   usb midi':'op-1   /   offline'
  if(!shown.length){let d=node('div','');d.id='empty';if(!inventory)d.className='hasDevice';d.append(node('strong',inventory?'no results':'connect your op-1'),node('p',inventory?'try a different search or filter.':'use usb in normal mode with compatible hundekraft firmware.'))
  const button=(label,fn)=>{let b=node('button',label);b.disabled=locked;b.onclick=fn;d.append(b)}
- if(!inventory){button('connect op-1',()=>connect.click());button('try demo',()=>$('demo').click())}else button('reset filters',()=>{resetFilters();render()});box.append(d)}
+ if(!inventory){button('connect op-1',()=>connectMidi());button('try demo',()=>$('demo').click())}else button('reset filters',()=>{resetFilters();render()});box.append(d)}
 }
 if(browserUI){
  setupPluginSelection()
@@ -1651,13 +1688,11 @@ function render(){
  captureControls()
  $('addCapture').disabled=locked||mock
 
- $('mode').textContent=mock?'':inventory&&!offline?(inventory.hk||'usb midi'):''
- connect.textContent=mock?'○  exit demo':inventory&&!offline?'●  op-1 original':'○  connect op-1';connect.title=mock?'exit demo':inventory?'refresh inventory':'connect op-1'
- connect.disabled=$('demo').disabled=$('pick').disabled=$('discard').disabled=locked
+ renderConnection()
+ $('pick').disabled=$('discard').disabled=locked
  $('discard').hidden=!plugin
  $('opusDisk').hidden=mock||!!(inventory&&!offline)||!plugin?.every(p=>p.mod)
  $('opusDisk').disabled=locked||!!selected.size
- $('demo').hidden=mock||!!(inventory&&!offline)
  verify.hidden=!sent;verify.disabled=busy
  const batch=planBatch(plugin||[],inventory?.rows||[]),total=batch.reduce((n,p)=>n+p.bytes.length,0)
  const replacements=batch.filter(p=>inventory?.rows.some(r=>r[3]===p.path)).length
@@ -1689,7 +1724,7 @@ async function scan(){
  let inv=await readInventory()
  requireThat(inv.rows.every(r=>r.length>=9),'incomplete inventory')
  try{inv.off=await readOff()}catch{inv.off=null}
- offline=false;return inv
+ rememberScan(inv);offline=false;return inv
 }
 // Compare boot records and settings, independent of live storage and RAM counters.
 function pluginDifference(a,b){
@@ -1718,14 +1753,34 @@ async function writeOff(names){
  do{let chunk=data.slice(i,i+64);expectOK(await ask(9,[i&255,i>>8,data.length&255,data.length>>8,...chunk],1),'settings');i+=chunk.length}while(i<data.length)
  requireThat((await readOff()).join(',')===names.join(','),'check settings.')
 }
-$('refreshSpace').onclick=()=>{if(!mock&&!connect.disabled)connect.click()}
-connect.onclick=()=>mock?$('demo').onclick():run(async()=>{
+function renderConnection(){
+ const locked=busy||!!sent||!!window.fwLocked
+ if(!mock&&window.opDiskMounted){
+  $('mode').textContent=''
+  $('demo').hidden=true
+  connect.textContent=window.opDiskEjecting?'ejecting…':'disk mode  ⏏'
+  connect.disabled=locked||window.opDiskBusy||window.opDiskEjecting
+  connect.title=connect.disabled?'wait for disk activity to finish':'eject op-1'
+  return
+ }
+ $('mode').textContent=mock?'':inventory&&!offline?(inventory.hk||'usb midi'):''
+ connect.textContent=mock?'○  exit demo':inventory&&!offline?'●  op-1 original':'○  connect op-1';connect.title=mock?'exit demo':inventory?'refresh inventory':'connect op-1'
+ connect.disabled=$('demo').disabled=locked
+ $('demo').hidden=mock||!!(inventory&&!offline)
+}
+$('refreshSpace').onclick=()=>{if(!mock&&!connect.disabled)connectMidi()}
+connect.onclick=()=>mock?$('demo').onclick():window.opDiskMounted?window.ejectOpDisk():connectMidi()
+function connectMidi(){
+ if(window.opDiskMounted)return msg('eject the op-1 and leave disk mode to use usb midi')
+ return run(async()=>{
  inventory=null;mock=false;msg('connecting via usb…')
  inventory=await scan()
  if(browserUI&&!$('presets').hidden)return refreshPresetIndex()
  msg(inventory.off?'inventory refreshed.':'settings unavailable. enable and disable are hidden.')
 })
+}
 $('demo').onclick=()=>{
+ window.closeDigWorkspace?.()
  selected.clear();mock=!mock;offline=false;plugin=null;$('filter').selectedIndex=0;$('search').value=''
  resetFilters();inventory=mock&&browserUI?sample():mock?{core:'demo',off:[],rows:['chordmaster','keyview','tanpura','settings'].map((n,i)=>[i===2?'synth':'feature',n,i===3?'builtin':'file',i===3?'':'plugins/'+n+'.knl','','',i?'':'295120','','loaded'])}:null
  window.presetDemo?.();tab(window.diskActive?.() || (browserUI&&!$('developer').hidden?'developer':null) || (browserUI&&!$('firmware').hidden?'firmware':null) || (browserUI&&!$('projects').hidden?'projects':null) || (browserUI&&!$('presets').hidden?'presets':'plugins'));
@@ -1742,7 +1797,17 @@ async function queueFinderPlugin(filename,payload,focus=true){
  if(isAif(filename)){
   try{
    requireThat(payload,filename+' · unreadable or larger than 2 mib.')
-   return queueAif([{name:filename,bytes:Uint8Array.from(atob(payload),c=>c.charCodeAt(0))}])
+   const bytes=Uint8Array.from(atob(payload),c=>c.charCodeAt(0))
+   if(!mock&&window.saveSampleFile){
+    const row=importAif(filename,bytes)
+    if(row.drum||row.engine==='sampler'){
+     const path=await window.saveSampleFile({name:row.name+'.aif',bytes},!row.drum,'imports')
+     if(focus){tab('presets');$('presetTabs').querySelector(row.drum?'[data-kind=drum]':'[data-kind=sampler]')?.click()}
+     msg('saved · '+path)
+     return true
+    }
+   }
+   return queueAif([{name:filename,bytes}])
   }catch(e){msg(e.message,true);return false}
  }
  if(focus)tab('plugins')
@@ -1807,7 +1872,7 @@ function choose(files,target=null){
 fileInput.onchange=()=>{const files=Array.from(fileInput.files);fileInput.value='';return choose(files)}
 window.ondragover=e=>{e.preventDefault();document.body.classList.add('over')}
 window.ondragleave=()=>document.body.classList.remove('over')
-window.ondrop=e=>{e.preventDefault();window.ondragleave();return dropFiles(Array.from(e.dataTransfer.files))}
+window.ondrop=e=>{e.preventDefault();window.ondragleave();if(!e.dataTransfer.files.length)return;return dropFiles(Array.from(e.dataTransfer.files))}
 function confirmAction(title,body){
  $('title').textContent=(mock?'demo · ':'')+title;$('question').textContent=body
  let d=$('modal');d.returnValue='no';d.showModal();return new Promise(resolve=>d.onclose=()=>resolve(d.returnValue==='yes'))
@@ -1863,7 +1928,6 @@ function action(type,r,label,targets=[r],fromMemory=false,profile=null){return r
  }else if(put){
    const lines=batch.map(p=>(inventory.rows.some(x=>x[3]===p.path)?'replace':'install')+' · '+p.path+(p.mod?'   opus '+p.core:'   API '+p.api)+(inventory.off?.includes(p.name)?' (disabled)':''))
    if(batch.some(p=>p.api===3))lines.unshift('api 3 required · check that your hundekraft firmware supports kennel api 3 before sending. incompatible plugins may fail to load.','')
-   if(wireSummary(uploads))lines.push('',wireSummary(uploads))
    if(kept.length)lines.push('','inactive copies retained',...kept)
    if(paths.length)lines.push('','remove ('+paths.length+')',...paths)
    lines.push('','t1 confirms the batch and restarts once. t2 cancels.','keep a copy of replaced or deleted files.')
@@ -2137,6 +2201,15 @@ $('fitPanel').onclick=()=>{
 
 $('addCapture').onclick=async()=>{try{await queueFinderPlugin('capture.knl',await bridge('bundledCapture'))}catch(e){msg(e.message,true)}}
 render()
+if(browserUI)bridge({pluginHistory:'read'}).then(text=>{
+ if(!text||lastScan)return
+ const inv=JSON.parse(text)
+ if(!Number.isFinite(inv.time)||!inv.core||inv.core==='demo'||!Array.isArray(inv.rows)||
+    !inv.rows.every(r=>Array.isArray(r)&&r.length>=9&&r.every(v=>typeof v==='string'))||
+    !(inv.off===null||Array.isArray(inv.off)))return
+ lastScan=inv
+ if(!mock&&!inventory)render()
+}).catch(()=>{})
 function decodeShot(bytes){
  const fail='invalid or incomplete capture.'
  const w=bytes[4]+256*bytes[5],h=bytes[6]+256*bytes[7]
@@ -2680,6 +2753,7 @@ function drawImports(){
  const tray=$('aifTray'),list=$('aifList')
  const lock=busy||!!sent||!!window.fwLocked
  $('addAif').disabled=lock
+ window.redrawSamples?.()
  tray.hidden=!importsAif.length
  list.replaceChildren()
  if(tray.hidden)return
@@ -2695,17 +2769,58 @@ function drawImports(){
  $('sendAif').disabled=lock||!!plugin||mock
  $('sendAif').textContent=mock?'exit demo to send':'send to op-1 ('+importsAif.length+')'
 }
+function wavDrop(files){
+ return files.length>0&&files.every(f=>/\.wav$/i.test(f.name))
+}
 async function dropFiles(files){
+ if(wavDrop(files)){
+  if(busy||sent||window.fwLocked||document.querySelector('dialog[open]'))return msg('finish the current action before dropping audio',true)
+  window.stopAudition?.();window.stopSound?.()
+  return window.openSamples({files},'wav')
+ }
  if(!files.some(f=>isAif(f.name))){tab('plugins');return choose(files)}
  try{
   requireThat(files.every(f=>isAif(f.name)),'drop presets separately from plugins.')
   requireThat(files.length<=128&&files.every(f=>f.size<=2097152)&&files.reduce((n,f)=>n+f.size,0)<=33554432,'select up to 128 presets · 2 mib each · 32 mib total.')
   const input=[]
   for(const f of files)input.push({name:f.name,bytes:new Uint8Array(await f.arrayBuffer())})
-  queueAif(input)
+  if(!mock&&window.saveSampleFile){
+   const other=[]
+   for(const f of input){
+    const r=importAif(f.name,f.bytes)
+    if(r.drum||r.engine==='sampler')await window.saveSampleFile({...f,name:r.name+'.aif'},!r.drum,'imports')
+    else other.push(f)
+   }
+   if(other.length)queueAif(other)
+   else msg('saved in imports · '+input.length)
+  }else queueAif(input)
  }catch(e){msg(e.message,true)}
 }
+function sequenceWire(obj){
+ const {kind,type,name,pattern}=obj
+ requireThat(['seq-synth','seq-drum'].includes(kind)&&['endless','finger'].includes(type)&&
+   /^[a-z0-9 _-]{1,32}$/.test(name)&&name===name.trim()&&typeof pattern==='string'&&
+   pattern.startsWith(type==='finger'?'F1;':'E1;')&&pattern.length<=6144&&/^[0-9A-Fx:.,/;-]+$/.test(pattern),'invalid sequence.')
+ const path='presets/'+kind+'/'+type+'/'+name+'.json'
+ const bytes=encoder.encode(JSON.stringify({kind,type,name,pattern}))
+ const begin=[...word(bytes.length),...word(crc32(bytes)),...encoder.encode(path),0]
+ requireThat(pack(begin).length+9<=96,'sequence path too long.')
+ return {path,name,folder:type,bytes,begin,page:kind==='seq-synth'?6:7}
+}
+let midiSequences=null
+async function readSequenceNames(){
+ midiSequences=null
+ const lookup=await sequenceLookup([{page:6},{page:7}])
+ midiSequences={inventory,lookup}
+ return lookup
+}
+async function sequenceLookup(files){
+ const pages=new Map()
+ for(const page of new Set(files.map(f=>f.page)))pages.set(page,await presetIndex(page))
+ return f=>pages.get(f.page)(f)
+}
 function presetFile(r){
+ requireThat(!r.device,'save the original .aif in disk mode before importing it.')
  const folder=r.engine,name=r.name.toLowerCase()
  requireThat(/^[a-z0-9 _-]{1,24}$/.test(folder)&&folder!=='user'&&folder.trim()===folder&&
    /^[a-z0-9 _-]{1,32}$/.test(name)&&name.trim()===name,'unsupported preset name.')
@@ -2727,15 +2842,64 @@ function activeEngines(inv){
  return new Set((inv?.rows||[]).filter(r=>r[0]==='synth'&&r[8]==='loaded')
    .map(r=>r[1].trim().toLowerCase()).filter(n=>!disabled.has(n)))
 }
+async function readAudioFamily(){
+ const family=presetKind,disk=diskPresets
+ if(!disk||!['drum','sampler'].includes(family))return
+ const data=await bridge({diskMedia:'devicePresets',family})
+ requireThat(disk===diskPresets&&disk.mount===data.mount,'disk changed · refresh')
+ disk[family]=data.rows
+ msg(data.rows.length+(family==='drum'?' kits':' samples')+' · disk mode')
+}
 async function syncPresetDevice(){
  if(mock)return
+ diskPresets=null
+ if(browserUI&&(await bridge({diskMedia:'poll'}))?.mounted){
+  inventory=null;offline=true
+  const data=await bridge({diskMedia:'devicePresets'})
+  diskPresets={mount:data.mount,rows:deviceRows(data.rows.map(r=>({...r,engine:r.engine.toLowerCase()})))}
+  presetSnapshot=null
+  if(presetKind!=='synth')await readAudioFamily();else msg(data.rows.length+' synth presets · disk mode')
+  return
+ }
  presetSnapshot=null
  inventory=null
  inventory=await scan()
  await refreshPresetIndex()
 }
-let presetSnapshot=null
+let presetSnapshot=null,diskPresets=null,lastMidiSynths=null,drumSnapshot=null,presetKind='synth'
+function deviceEngineGroups(engines,installed,rows,known){
+ const used=new Set(rows.map(r=>r.engine))
+ const groups={available:[],empty:[],other:[]}
+ for(const e of engines){
+  if(used.has(e))groups[known&&!installed.has(e)?'other':'available'].push(e)
+  else if(known&&installed.has(e))groups.empty.push(e)
+ }
+ return groups
+}
+function uniqueDevicePreset(row,rows){
+ if(!rows||!row.name||!row.engine)return false
+ const name=row.name.toLowerCase()
+ const matches=rows.filter(r=>r.cut?row.engine.startsWith(r.engine)&&name.startsWith(r.name.toLowerCase()):r.engine===row.engine&&r.name.toLowerCase()===name)
+ return matches.length===1&&!matches[0].cut
+}
+function deviceRows(entries){
+ const counts=new Map()
+ return entries.map(r=>{
+  const key=JSON.stringify([r.engine.toLowerCase(),r.name.toLowerCase()])
+  const n=(counts.get(key)||0)+1
+  counts.set(key,n)
+  return {...r,id:'device:'+key+':'+n,device:true,origin:'device',copy:n,size:r.size??null}
+ })
+}
+function combinePresets(local,device){
+ const seen=new Set(local.map(r=>JSON.stringify([r.engine.toLowerCase(),r.name.toLowerCase()])))
+ return local.concat(device.filter(r=>r.copy>1||r.cut||r.sample||!seen.has(JSON.stringify([r.engine.toLowerCase(),r.name.toLowerCase()]))))
+}
+function livePresets(){
+ return !mock&&!offline&&inventory&&presetSnapshot?.inventory===inventory?presetSnapshot.rows||[]:[]
+}
 function presetStatus(row,installed,lookup,active=installed){
+ if(row.device)return 'on op-1'
  if(!lookup)return '—'
  try{
   if(lookup({folder:row.engine,name:row.name.toLowerCase()}))return 'on op-1'
@@ -2743,28 +2907,34 @@ function presetStatus(row,installed,lookup,active=installed){
  return active.has(row.engine)?'missing':installed.has(row.engine)?'inactive':'no synth'
 }
 async function refreshPresetIndex(){
+ diskPresets=null
  presetSnapshot=null
  msg('reading op-1 presets…')
  const hello=expectOK(await ask(command.hello),'checking preset support')
  requireThat(hello[4]&32,'live preset inventory unavailable on this firmware.')
  await presetIndex()
+ if(presetKind==='drum'){drumSnapshot=null;await presetIndex(1)}
+ if((hello[5]&36)===36)await readSequenceNames()
  msg('preset inventory refreshed.')
 }
 async function transferIndex(files){
+ if(files[0].page)return sequenceLookup(files)
  const synth=files.some(f=>!f.drum)?await presetIndex():null
  const drums=files.some(f=>f.drum)?await presetIndex(1):null
  return f=>f.drum?drums(f):synth(f)
 }
 async function presetIndex(kind=0){
- const entries=new Map(),cuts=[]
+ const entries=new Map(),cuts=[],rawRows=[]
  let cursor=0
  for(let page=0;page<4096;page++){
   const data=await presetPage(kind,cursor),last=readWord(data)
-  const lines=decoder.decode(data.subarray(5)).toLowerCase()
+  const lines=decoder.decode(data.subarray(5))
   requireThat(data.length>=5&&data[4]<=1&&(!lines||lines.endsWith('\n')),'incomplete preset list.')
   for(const line of lines.split('\n').filter(Boolean)){
-   const [dir,title,type,cut,...rest]=line.split('\t')
-   requireThat((kind?type==='k':['p','s'].includes(type))&&(!cut||cut==='c')&&!rest.length,'invalid preset list.')
+   const [folder,name,type,cut,...rest]=line.split('\t')
+   const dir=folder.toLowerCase(),title=name?.toLowerCase()
+   rawRows.push({engine:dir,name,sample:type==='s',cut:!!cut})
+   requireThat((kind===6||kind===7?type==='f':kind?type==='k':['p','s'].includes(type))&&(!cut||cut==='c')&&!rest.length,'invalid preset list.')
    if(cut)cuts.push([dir,title])
    const key=dir+'/'+title
    if(entries.get(key)!=='s')entries.set(key,type)
@@ -2777,7 +2947,11 @@ async function presetIndex(kind=0){
    return entries.has(key)
    }
    requireThat(!offline,'op-1 disconnected.')
-   if(!kind)presetSnapshot={inventory,lookup}
+   if(!kind){
+    presetSnapshot={inventory,lookup,rows:deviceRows(rawRows)}
+    lastMidiSynths={rows:presetSnapshot.rows,installed:installedEngines(inventory)}
+   }
+   if(kind===1)drumSnapshot={inventory,rows:deviceRows(rawRows)}
    return lookup
   }
   requireThat(last>cursor,'incomplete preset list.')
@@ -2791,23 +2965,28 @@ async function sendPreset(r,stillSelected){
 async function sendPresets(records,stillSelected,onSuccess=()=>{},missingOnly=false){
  const available=()=>!mock&&!sent&&!plugin&&!window.fwLocked&&stillSelected()
  requireThat(available()&&records.length,'select presets and finish any pending transfer.')
- const files=records.map(presetFile)
+ const sequences=records[0]?.kind==='seq-synth'||records[0]?.kind==='seq-drum'
+ const files=records.map(sequences?sequenceWire:presetFile)
+ if(sequences){
+  requireThat(!window.opDiskMounted,'eject the op-1 and leave disk mode to use usb midi.')
+ }
  requireThat(new Set(files.map(f=>f.path)).size===files.length,'two selected presets have the same destination. choose one.')
  msg('checking op-1 presets…')
  inventory=await scan()
  const hello=expectOK(await ask(command.hello),'checking live transfer')
  requireThat(hello[4]&32,'live preset transfer requires a compatible hundekraft build.')
+ if(sequences)requireThat((hello[5]&36)===36,'this hundekraft build does not support live sequence transfer.')
  for(const file of files)file.wire=wireFile(file.bytes,file.begin,hello[5]&2)
  const loaded=activeEngines(inventory)
- const exists=await transferIndex(files)
+ const exists=sequences?await readSequenceNames():await transferIndex(files)
  const replaced=files.filter(exists).length
- const missing=[...new Set(files.filter(f=>!f.drum&&f.folder!=='sampler').map(f=>f.folder).filter(e=>e!=='iter'&&!loaded.has(e)))]
+ const missing=sequences?[]:[...new Set(files.filter(f=>!f.drum&&f.folder!=='sampler').map(f=>f.folder).filter(e=>e!=='iter'&&!loaded.has(e)))]
  if(missingOnly){
   requireThat(!replaced&&files.every(f=>loaded.has(f.folder)),'inventory changed. select ready again before sending.')
  }
  const single=files.length===1
  const title=single?(replaced?'replace preset on op-1?':'send to op-1?'):'send '+files.length+' presets to op-1?'
- const prompt=[wireSummary(files),files.length-replaced+' new · '+replaced+' to replace',missing.length?'not detected as loaded · '+missing.join(', '):'',...files.map(f=>(exists(f)?'replace · ':'add · ')+f.path)].filter(Boolean).join('\n')
+ const prompt=[files.length-replaced+' new · '+replaced+' to replace',missing.length?'not detected as loaded · '+missing.join(', '):'',...files.map(f=>(exists(f)?'replace · ':'add · ')+f.path)].filter(Boolean).join('\n')
  requireThat(available()&&!offline,'transfer cancelled.')
  if(!await confirmAction(title,prompt))return msg('transfer cancelled.')
  const total=files.reduce((n,f)=>n+f.wire.bytes.length,0)
@@ -2818,7 +2997,7 @@ async function sendPresets(records,stillSelected,onSuccess=()=>{},missingOnly=fa
    const batch=files.slice(start,start+64)
    const state=await presetPage(2)
    requireThat(state.length>=6&&state[4]===0,'op-1 busy. try again later.')
-   const check=await transferIndex(batch)
+   const check=await transferIndex(batch),previous=livePresets()
    requireThat(batch.every(f=>check(f)===exists(f)),'preset list changed. please try again.')
    requireThat(available()&&!offline,'transfer cancelled.')
    expectOK(await ask(command.abort,empty,1),'initialising transfer')
@@ -2841,6 +3020,7 @@ async function sendPresets(records,stillSelected,onSuccess=()=>{},missingOnly=fa
    let results
    try{
     presetSnapshot=null
+    lastMidiSynths=null
     const id=readWord(expectOK(await ask(13,empty,1),'applying presets'))
     const until=Date.now()+120000
     while(!offline&&Date.now()<until){
@@ -2853,14 +3033,25 @@ async function sendPresets(records,stillSelected,onSuccess=()=>{},missingOnly=fa
     }
     requireThat(results,'timeout.')
    }catch(e){throw Error(e.message+' transfer unconfirmed. check the op-1 before retrying.')}
+   const verified=sequences?await readSequenceNames():null
    const confirmed=new Set()
-   if(batch.some(f=>!f.drum))presetSnapshot={inventory,lookup:f=>confirmed.has(f.folder+'/'+f.name)||check(f)}
-   const reasons={16:'invalid preset file',17:'unreadable preset',18:'invalid sample',19:'no room for synth presets',20:'no room for samples',21:'no room for drum presets',22:'settings refused',23:'write failed',24:'unknown preset limit',26:'invalid preset name'}
+   if(!sequences&&batch.some(f=>!f.drum))presetSnapshot={inventory,rows:previous,lookup:f=>confirmed.has(f.folder+'/'+f.name)||check(f)}
+   const reasons={16:'invalid preset file',17:'unreadable preset',18:'invalid sample',19:'no room for synth presets',20:'no room for samples',21:'no room for drum presets',22:'settings refused',23:'write failed',24:'unknown preset limit',26:'invalid preset name',27:'unsupported preset type',28:'no room for presets'}
    const errors=[]
    results.forEach((code,i)=>{
-    if(code===1||code===2){if(!batch[i].drum)confirmed.add(batch[i].folder+'/'+batch[i].name);done++;if(code===2)updated++;onSuccess(records[start+i])}
+    if(code===1||code===2){
+     if(verified&&!verified(batch[i])){errors.push(batch[i].name+' · missing from op-1 list after transfer');return}
+     if(!sequences&&!batch[i].drum)confirmed.add(batch[i].folder+'/'+batch[i].name)
+     done++
+     if(code===2)updated++
+     onSuccess(records[start+i])
+    }
     else errors.push(batch[i].name+' · '+(reasons[code]||'preset refused ('+code+')'))
    })
+   if(confirmed.size){
+    const keep=previous.filter(r=>!confirmed.has(r.engine+'/'+r.name.toLowerCase()))
+    presetSnapshot.rows=keep.concat(deviceRows(batch.filter(f=>!f.drum&&confirmed.has(f.folder+'/'+f.name)).map(f=>({engine:f.folder,name:f.name}))))
+   }
    requireThat(!errors.length,errors[0])
   }
  }catch(e){throw Error((single?'':done+' / '+files.length+' confirmed. ')+e.message)}
@@ -2875,6 +3066,14 @@ $('sendAif').onclick=()=>run(async()=>{
 })
 
  const [json,saved,local,scopes=["",""]]=await bridge('presetBank'),bank=JSON.parse(json),stars=new Set(saved)
+ window.digFavourite=path=>stars.has('file:icloud/'+path)
+ window.setDigFavourites=async(paths,on)=>{
+  const keys=paths.map(path=>'file:icloud/'+path)
+  const old=keys.filter(k=>stars.has(k))
+  for(const k of keys)on?stars.add(k):stars.delete(k)
+  try{await bridge({presetStars:[...stars].filter(id=>!id.startsWith('demo:'))})}
+  catch(e){for(const k of keys)stars.delete(k);for(const k of old)stars.add(k);throw e}
+ }
  const made=JSON.parse(local).map(soundRow)
  const filter=$('patchFilter'),search=$('patchSearch'),panel=$('patchPanel'),generate=$('generateSound')
  let source=0,key='name',order=1,current,engines=[],buttons=[]
@@ -2907,7 +3106,7 @@ $('sendAif').onclick=()=>run(async()=>{
  }
  window.stopAudition=stopAudio
  async function toggleAudio(r){
-  if(!r||!synthDefaults.has(r.engine))return
+  if(!r||r.device||!synthDefaults.has(r.engine))return
   if(playing===r)return stopAudio()
   const id=++serial
   clearTimeout(timer);lastPlayed=playing=r;markAudio()
@@ -2920,7 +3119,7 @@ $('sendAif').onclick=()=>run(async()=>{
   }catch(e){if(id===serial){stopAudio();msg('preview unavailable. '+e.message,true)}}
  }
  window.addEventListener('keydown',e=>{
-  if($('presets').hidden||!['Space','ArrowUp','ArrowDown'].includes(e.code)||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey||document.querySelector('dialog[open]'))return
+  if(presetKind!=='synth'||$('presets').hidden||!['Space','ArrowUp','ArrowDown'].includes(e.code)||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey||document.querySelector('dialog[open]'))return
   if(e.target.closest('input:not([type=checkbox]),select,textarea,[contenteditable],a'))return
   if(e.code!=='Space'){
    if(busy)return
@@ -2928,7 +3127,7 @@ $('sendAif').onclick=()=>run(async()=>{
    const step=e.code==='ArrowDown'?1:-1
    let i=visibleSounds.indexOf(playing||lastPlayed||current)
    if(i===-1&&step<0)i=visibleSounds.length
-   do{i+=step}while(visibleSounds[i]&&!synthDefaults.has(visibleSounds[i].engine))
+   do{i+=step}while(visibleSounds[i]&&(visibleSounds[i].device||!synthDefaults.has(visibleSounds[i].engine)))
    const r=visibleSounds[i]
    if(!r)return
    const row=$('patchRows').children[i]
@@ -2967,9 +3166,34 @@ $('sendAif').onclick=()=>run(async()=>{
  function statusForLibrary(){
   const installed=installedEngines(inventory),active=activeEngines(inventory)
   const lookup=!offline&&inventory&&presetSnapshot?.inventory===inventory?presetSnapshot.lookup:null
-  return r=>presetStatus(r,installed,mock?()=>demoSet.has(r.id):lookup,active)
+  const diskKeys=diskPresets&&new Set(diskPresets.rows.map(r=>r.engine+'/'+r.name.toLowerCase()))
+  return r=>presetStatus(r,installed,diskKeys?f=>diskKeys.has(f.folder+'/'+f.name):mock?()=>demoSet.has(r.id):lookup,active)
  }
  const syncSounds=syncPresetDevice
+ async function editDevice(r,action,name){
+  requireThat(diskPresets?.rows.includes(r)&&r.file&&uniqueDevicePreset(r,lastMidiSynths?.rows)&&uniqueDevicePreset(r,diskPresets.rows),'refresh via usb midi first · duplicate or unverified name')
+  if(action==='rename')requireThat(/^[a-z0-9_-][a-z0-9 _-]{0,31}$/i.test(name)&&name!==r.name,'enter a different name · 1–32 letters, numbers, spaces, - or _')
+  if(action==='rename')requireThat(!lastMidiSynths.rows.some(x=>x.engine===r.engine&&(x.cut?name.toLowerCase().startsWith(x.name.toLowerCase()):name.toLowerCase()===x.name.toLowerCase())),'name already taken or ambiguous')
+  const request={diskMedia:'devicePresets',mount:diskPresets.mount,edit:r.file}
+  const expected=await bridge({...request,action:'inspect'})
+  const change=action==='rename'?'rename to '+name:'remove this preset from the op-1'
+  if(!await confirmAction(action+' '+r.name+'?',r.file+'\n'+change+'\n\nthe original will be saved and verified in Music/Qennel first.'))return
+  requireThat(diskPresets?.rows.includes(r)&&current===r,'selection changed · refresh on device')
+  const folder=await bridge({...request,expected,action,name})
+  const old=lastMidiSynths.rows.find(x=>x.engine===r.engine&&x.name.toLowerCase()===r.name.toLowerCase())
+  if(action==='delete')lastMidiSynths.rows=lastMidiSynths.rows.filter(x=>x!==old)
+  else old.name=name
+  picked.delete(r);close()
+  await syncSounds()
+  msg('backup · Music/Qennel/'+folder+' · eject before leaving disk mode')
+ }
+ async function backup(rows){
+  requireThat(diskPresets&&rows.every(r=>r.file&&diskPresets.rows.includes(r)),'switch to disk mode, refresh and select the files to save.')
+  msg('saving original preset files…')
+  const n=await bridge({diskMedia:'devicePresets',mount:diskPresets.mount,files:rows.map(r=>r.file)})
+  picked.clear()
+  msg(n+' saved and verified · Music/Qennel')
+ }
  $('readyPresets').onclick=()=>{
   if(locked())return
   const toggleOff=scopes[1]==='missing'
@@ -2977,7 +3201,8 @@ $('sendAif').onclick=()=>run(async()=>{
   scopes[0]='';scopes[1]=toggleOff?'':'missing'
   saveScopes();reset()
  }
- $('syncSounds').onclick=()=>run(syncSounds)
+ $('openCloudFolder').onclick=()=>bridge({cloudAudio:'folder'}).catch(e=>msg(e.message,true))
+ $('syncSounds').onclick=()=>presetKind==='seq'?refreshSequences():presetKind!=='synth'&&folders[presetKind].startsWith('/icloud')?refreshChops():run(syncSounds)
  $('pickMissing').onclick=()=>run(async()=>{
   await syncSounds()
   draw()
@@ -2996,9 +3221,11 @@ $('sendAif').onclick=()=>run(async()=>{
  }
  function syncSelection(){
   const master=$('allSounds'),send=$('sendBatch'),clear=$('clearSounds'),installed=$('pickInstalled')
-  const n=visibleSounds.filter(r=>picked.has(r)).length
-  master.checked=!!n&&n===visibleSounds.length;master.indeterminate=n>0&&n<visibleSounds.length
-  master.disabled=locked()||!visibleSounds.length
+  const devicePick=[...picked].some(r=>r.device)
+  const selectable=visibleSounds.filter(r=>!!r.device===!!diskPresets)
+  const n=selectable.filter(r=>picked.has(r)).length
+  master.checked=!!n&&n===selectable.length;master.indeterminate=n>0&&n<visibleSounds.length
+  master.disabled=locked()||!selectable.length
   for(const box of $('patchRows').querySelectorAll('input'))box.checked=picked.has(box.sound)
   clear.hidden=send.hidden=!picked.size
   send.textContent=(mock?'add to demo op-1':'send to op-1')+' ('+picked.size+')'
@@ -3007,6 +3234,12 @@ $('sendAif').onclick=()=>run(async()=>{
   $('syncSounds').disabled=locked()
   $('pickMissing').disabled=installed.disabled=locked()||!visibleSounds.length
   send.disabled=clear.disabled=locked()
+  if(devicePick){
+   send.textContent=diskPresets?'save to mac ('+picked.size+')':'save in disk mode'
+   send.disabled=locked()||!diskPresets||[...picked].some(r=>!r.device)
+  }
+  $('pickMissing').hidden=installed.hidden=source===2||!!diskPresets
+  $('syncSounds').textContent=diskPresets?'refresh disk':'refresh'
  }
  $('clearSounds').onclick=()=>{picked.clear();syncSelection()}
  $('pickInstalled').onclick=()=>run(async()=>{
@@ -3014,7 +3247,7 @@ $('sendAif').onclick=()=>run(async()=>{
   draw()
   const installed=activeEngines(inventory)
   const status=statusForLibrary()
-  const matches=visibleSounds.filter(r=>installed.has(r.engine)&&status(r)!=='conflict')
+  const matches=visibleSounds.filter(r=>!r.device&&installed.has(r.engine)&&status(r)!=='conflict')
   picked.clear()
   if(!matches.length)return msg('no visible presets for loaded synths.')
   missingOnly=false
@@ -3024,6 +3257,7 @@ $('sendAif').onclick=()=>run(async()=>{
  $('sendBatch').onclick=()=>run(async()=>{
   stopAudio()
   const records=[...picked]
+  if(records.some(r=>r.device))return backup(records)
   if(mock){
    if(await confirmAction('add to demo op-1?',records.map(r=>r.engine+' / '+r.name).join('\n'))){
     for(const r of records)demoSet.add(r.id)
@@ -3042,12 +3276,19 @@ $('sendAif').onclick=()=>run(async()=>{
   const b=button('',fn);b.title=title;b.setAttribute('aria-label',title)
   b.append(glyph,node('span',title),node('span','','num'));$(parent).append(b);return b
  }
- const sources=['all presets','favourites','demo op-1','hk workshop','generated','nfp'].map((s,i)=>side('patchSources',s,i===1?node('span','★'):icon(['grid','','cpu','stack','settings-3','rhythm'][i]),()=>{source=i;if(i===2){scopes[1]='';saveScopes()}filter.value='';search.value='';reset()}))
+ let groupKey='',otherOpen=false
+ const emptyLabel=node('small','no presets','engineGroup')
+ const otherGroup=button('other engines',()=>{otherOpen=!otherOpen;if(!otherOpen&&!(diskPresets&&lastMidiSynths?lastMidiSynths.installed:installedEngines(inventory)).has(filter.value))filter.value='';draw()},'engineGroup')
+ const sources=['all presets','favourites','demo op-1','hk workshop','generated','nfp'].map((s,i)=>side('patchSources',s,i===1?node('span','★'):icon(['grid','','cpu','stack','settings-3','rhythm'][i]),()=>{source=i;if(i===2){
+   scopes[0]=scopes[1]='';saveScopes();picked.clear()
+   if(!mock&&!locked())run(syncSounds)
+  }
+  filter.value='';search.value='';reset()}))
  function updateEngines(){
-  const installed=[...installedEngines(inventory)].filter(n=>/^[a-z0-9_ -]{1,24}$/.test(n))
-  const next=[...new Set([...synthDefaults.keys(),...bank.map(r=>r.engine),...installed,...made.map(r=>r.engine)])].sort()
+  const installed=[...(diskPresets&&lastMidiSynths?lastMidiSynths.installed:installedEngines(inventory))].filter(n=>/^[a-z0-9_ -]{1,24}$/.test(n))
+  const next=[...new Set([...synthDefaults.keys(),...bank.map(r=>r.engine),...installed,...made.map(r=>r.engine),...(diskPresets?.rows||livePresets()).map(r=>r.engine)])].sort()
   if(next.join()===engines.join())return
-  engines=next
+  engines=next;groupKey=''
   const selected=filter.value
   filter.replaceChildren(new Option('all engines',''))
   $('patchEngines').replaceChildren()
@@ -3074,15 +3315,1034 @@ $('sendAif').onclick=()=>run(async()=>{
   close();current=r;draw();details();panel.scrollTop=0
   $('patchRows').querySelector('.current')?.scrollIntoView({block:'nearest'})
  }
+ const tabs=[...$('presetTabs').children],queries={}
+ const demoKits=['basement','cassette','dry kit','paper drums','sunday']
+ const demoSamples=['bells','glass','vocal']
+ tabs.forEach(b=>b.onclick=()=>{
+  if(busy||sent||window.fwLocked||presetKind===b.dataset.kind)return
+  window.closeDigWorkspace?.()
+  queries[presetKind]=search.value
+  presetKind=b.dataset.kind
+  $('presets').dataset.kind=presetKind
+  $('presets').toggleAttribute('data-json',jsonFamily())
+  tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===b)))
+  search.value=queries[presetKind]||''
+  $('sampleList').scrollTop=0
+  reset();drawImports()
+  if(presetKind==='seq'){collectSequences(true);return}
+  if(jsonFamily()){if(!mock)refreshChops();return}
+  if(!mock)refreshChops()
+
+
+ })
+ $('openDig').onclick=()=>{if(window.closeDigWorkspace)return window.closeDigWorkspace();stopSound();window.stopAudition?.();window.openSamples(null,presetKind,true)}
+ $('createSample').onclick=()=>{if(jsonFamily())return openSequence(null,seqFolder.split('/').slice(1).join('/'));stopSound();window.openSamples(null,presetKind)}
+ async function refreshSequences(){
+  await collectSequences(true)
+  if(!mock&&!window.opDiskMounted&&!locked())await run(async()=>{
+   await setPorts()
+   const hello=expectOK(await ask(command.hello),'checking sequence support')
+   requireThat((hello[4]&32)&&(hello[5]&36)===36,'live sequence inventory unavailable on this firmware.')
+   if(!inventory)inventory=await scan()
+   await readSequenceNames()
+   msg('sequence list refreshed.')
+  })
+ }
+ const demoSequences=[]
+ let seqRequest=0,seqScanning=false,seqIndex=[],seqError='',seqFolder='',seqKey=''
+ const branches=['drum','synth'].flatMap(side=>['finger','endless'].map(t=>'seq/'+side+'/'+t))
+ async function collectSequences(force=false){
+  if(seqScanning||mock||presetKind!=='seq'||$('presets').hidden)return
+  seqScanning=true
+  try{
+   const results=await Promise.allSettled([bridge({diskMedia:'sequenceCloud',cloud:true})])
+   if(mock||presetKind!=='seq')return
+   const cloud=results[0].value||{}
+   const error=results.filter(r=>r.status==='rejected').map(r=>r.reason.message).join(' · ')
+   const next=(cloud.files||[]).map(r=>({...r,drive:'icloud'}))
+    .map(r=>({...r,ext:'json',key:r.drive+'/'+r.path})).sort((a,b)=>a.path.localeCompare(b.path)||a.drive.localeCompare(b.drive))
+   if(force||error!==seqError||JSON.stringify(seqIndex)!==JSON.stringify(next)){
+    seqIndex=next;seqError=error
+    drawSamples()
+   }
+  }finally{seqScanning=false}
+ }
+ if(typeof setInterval==='function')setInterval(()=>collectSequences(),5000)
+ window.sequenceRefresh=()=>collectSequences(true)
+ const familyViews=new Map()
+ function familyView(){
+  const id=(mock?'demo/':'')+presetKind
+  if(!familyViews.has(id))familyViews.set(id,{scope:'',sort:'name',order:1,picks:new Set()})
+  return familyViews.get(id)
+ }
+ function seqLive(){
+  return presetKind==='seq'&&!mock&&!window.opDiskMounted&&window.sequenceNames?.()
+ }
+ window.sequenceNames=()=>typeof midiSequences!=='undefined'&&midiSequences&&inventory&&!offline&&midiSequences.inventory===inventory?midiSequences.lookup:null
+ function fileState(r){
+  if(mock)return 'demo'
+  if(r.origin==='queue')return 'queued'
+  if(!r.path)return 'on op-1'
+  const lookup=seqLive()
+  if(lookup){
+   const [,side,folder,file]=r.path.toLowerCase().split('/')
+   if(!file)return 'unverified'
+   try{return lookup({page:side==='synth'?6:7,folder,name:file.replace(/\.json$/,'')})?'on op-1':'icloud only'}
+   catch{return 'unverified'}
+  }
+  if(!window.mirrorMatches)return window.opDiskBusy?'checking':window.opDiskMounted?'unverified':'offline'
+  const path=r.path.normalize('NFC').toLowerCase()
+  if(window.mirrorConflicts?.has(path))return 'conflict'
+  return window.mirrorMatches.has(path)?'on op-1':'icloud only'
+ }
+ function starKey(r){return (mock?'demo:':'file:')+r.key}
+ function libraryMenu(tree,files,folder,choose){
+  const view=familyView(),midi=!!seqLive(),connected=midi||!!window.mirrorMatches
+  if(!connected&&['device','local'].includes(view.scope))view.scope=''
+  const menu=node('div','','fileSources')
+  tree.append(node('small','library'),menu)
+  const groups=[['','all presets','grid'],['fav','favourites',''],['device','on device','cpu'],['local','icloud only','stack']]
+  const counts=[files.length,files.filter(r=>stars.has(starKey(r))).length,files.filter(r=>fileState(r)==='on op-1').length,files.filter(r=>fileState(r)==='icloud only').length]
+  function scope(id){
+   view.scope=id;search.value='';choose('')
+  }
+  for(const [i,[id,title,glyph]] of groups.entries()){
+   if(i===3)continue
+   const b=button('',()=>scope(id),!folder&&id===view.scope?'active':'')
+   b.disabled=i===2&&!connected
+   b.title=b.disabled?window.diskCompareHint||'connect in disk mode to compare files':id==='device'?window.mirrorDetail||title:title
+   b.append(glyph?icon(glyph):node('span','★'),node('span',title),node('span',b.disabled?'—':String(counts[i]),'num'));menu.append(b)
+  }
+  const bar=$('fileScopes')
+  const dirs=[...new Set(files.map(r=>r.folder).filter(Boolean))].sort()
+  const category=node('select',''),availability=node('select','')
+  const label=['fx','lfo'].includes(presetKind)?'engines':'folders'
+  category.setAttribute('aria-label','preset '+label)
+  availability.setAttribute('aria-label','filter presets')
+  function option(el,k,title,disabled=false){
+   const opt=node('option',title);opt.value=k;opt.disabled=disabled;el.append(opt)
+  }
+  option(category,'','all '+label+' · '+dirs.length)
+  if(folder&&!dirs.includes(folder))dirs.push(folder)
+  for(const path of dirs)option(category,path,folderLabel(path))
+  category.value=folder
+  category.onchange=()=>{view.scope='';choose(category.value)}
+  groups.forEach(([id,title],i)=>option(availability,id,title+(i<2||connected?' · '+counts[i]:''),i>=2&&!connected))
+  availability.value=view.scope;availability.onchange=()=>scope(availability.value)
+  bar.replaceChildren(category,availability,node('span',mock?'demo':midi?'usb midi · names only':connected?'disk mode':window.opDiskBusy?'comparing files…':window.opDiskMounted?'comparison unavailable':presetKind==='seq'?'connect via usb midi or disk mode':'connect in disk mode to compare'))
+ }
+ function folderLabel(path){
+  if(path==='DIG Chops')return 'digs'
+  if(['drum/digs','synth/digs'].includes(path))return path==='drum/digs'?'digs · kits':'digs · samples'
+  return path.replace(/^(fx|lfo|seq|synth|drum)\//i,'').replaceAll('/',' / ')
+ }
+ let draggedSounds=null
+ function fileTable(list,files,open,empty,digs=false){
+  const view=familyView(),kind=presetKind,seq=kind==='seq',picks=view.picks
+  const status=r=>fileState(r),fav=r=>stars.has(starKey(r))
+  const rows=files.filter(r=>!view.scope||(view.scope==='fav'?fav(r):status(r)===(view.scope==='device'?'on op-1':'icloud only')))
+  const visible=new Set(rows.map(r=>r.key))
+  for(const k of picks)if(!visible.has(k))picks.delete(k)
+  const name=r=>r.name.replace(/\.(json|aiff?|aifc|wav)$/i,'')+(r.cut?'…':'')
+  const origin=r=>mock?'demo':r.drive||r.origin||'icloud'
+  const folder=r=>folderLabel(r.folder||r.engine||'')
+  const info=digs?new Map(rows.map(r=>[r,window.digInfo(r.name)])):null
+  const columns=digs?{name:r=>window.digLabel(info.get(r)),artist:r=>info.get(r).artist,bpm:r=>info.get(r).bpm,bars:r=>info.get(r).bars,key:r=>info.get(r).key}:{name,folder,origin,size:r=>r.size||0,status}
+  list.dataset.digs=String(digs)
+  if(!columns[view.sort]){view.sort='name';view.order=1}
+  rows.sort((a,b)=>{
+   const by=columns[view.sort],x=by(a),y=by(b)
+   return view.order*(typeof x==='number'?x-y:x.localeCompare(y,undefined,{numeric:true}))||name(a).localeCompare(name(b))
+  })
+  function setStars(items,on){
+   for(const r of items)on?stars.add(starKey(r)):stars.delete(starKey(r))
+   if(!mock)bridge({presetStars:[...stars].filter(id=>!id.startsWith('demo:'))}).catch(e=>msg(e.message,true))
+   drawSamples()
+  }
+  function box(title,on,action){
+   const el=node('input','');el.type='checkbox';el.checked=on;el.setAttribute('aria-label',title)
+   el.onchange=()=>{action(el.checked);sync()}
+   return el
+  }
+  const head=node('div','','row head fileHead'),checks=[]
+  const master=box('select visible presets',false,on=>{picks.clear();if(on)rows.forEach(r=>picks.add(r.key))})
+  master.disabled=!rows.length
+  head.append(master,node('span',''))
+  for(const key of Object.keys(columns)){
+   const title=key==='folder'&&['fx','lfo'].includes(kind)?'engine':key
+   const sortButton=button(title+(key===view.sort?(view.order===1?' ↑':' ↓'):''),()=>{
+    view.order=key===view.sort?-view.order:1;view.sort=key;drawSamples()
+   })
+   if(key===view.sort)sortButton.setAttribute('aria-sort',view.order===1?'ascending':'descending')
+   head.append(sortButton)
+  }
+  list.replaceChildren(head)
+  function sync(){
+   master.checked=!!rows.length&&picks.size===rows.length
+   master.indeterminate=picks.size>0&&!master.checked
+   checks.forEach(([el,r])=>el.checked=picks.has(r.key))
+   const batch=$('fileBatch'),items=rows.filter(r=>picks.has(r.key))
+   batch.replaceChildren();batch.hidden=!items.length
+   if(!items.length)return
+   const add=!items.every(fav)
+   batch.append(node('span',items.length+' selected'),button(add?'★ favourite':'remove favourites',()=>setStars(items,add)),button('clear',()=>{picks.clear();sync()}))
+   if(!mock&&items.every(r=>r.path&&(r.local||r.drive==='icloud'))){
+    const exportButton=button('save to mac ↗',async()=>{
+     exportButton.disabled=true
+     try{
+      const n=await bridge({diskMedia:'exportPresets',cloud:true,paths:items.map(r=>r.path)})
+      msg(n+' saved in music / qennel')
+     }catch(e){msg(e.message,true)}finally{exportButton.disabled=false}
+    })
+    batch.append(exportButton)
+    if(seq){
+     const send=button('send to op-1 ('+items.length+')',()=>run(async()=>{
+      const records=[]
+      for(const item of items){
+       const {source}=await bridge({cloudAudio:'read',path:item.path})
+       const obj=sequenceJSON(source)
+       const prefix='seq/'+obj.kind.slice(4)+'/'+obj.type+'/'
+       requireThat(item.path.startsWith(prefix),'sequence folder does not match its type.')
+       obj.name=item.path.slice(prefix.length).replace(/\.json$/i,'').toLowerCase()
+       records.push(sequenceJSON(JSON.stringify(obj)))
+      }
+      try{
+       await sendPresets(records,()=>presetKind==='seq',obj=>picks.delete(items[records.indexOf(obj)].key))
+      }finally{if(presetKind==='seq')drawSamples()}
+     }))
+     send.disabled=locked()||!!window.opDiskMounted
+     send.title=window.opDiskMounted?'leave disk mode to send via usb midi':'send saved sequences via usb midi'
+     batch.append(send)
+    }
+   }
+  }
+  function select(r){
+   for(const item of list.querySelectorAll('.fileRow'))item.setAttribute('aria-pressed',String(item.dataset.sound===r?.key))
+   showPreview(r)
+  }
+  for(const r of rows){
+   const row=node('div','','row fileRow')
+   row.setAttribute('aria-pressed',String(seq&&seqKey===r.key))
+   row.setAttribute('data-sound',r.key)
+   const check=box('select '+folder(r)+' / '+name(r),picks.has(r.key),on=>on?picks.add(r.key):picks.delete(r.key))
+   checks.push([check,r])
+   const star=button(fav(r)?'★':'☆',()=>setStars([r],!fav(r)),'star')
+   star.setAttribute('aria-label','favourite '+name(r));star.setAttribute('aria-pressed',String(fav(r)))
+   const title=button(digs?columns.name(r):name(r),()=>row.onclick(),'name')
+   title.title=r.path||r.name
+   row.onclick=e=>{
+    if(e?.target.closest('input,button'))return
+    if(seq)return open(r)
+    selectedAudio[kind]=r.key;select(r);if(!jsonFamily())auditionSample()
+   }
+   const length=r.size==null?'—':r.size<1024?r.size+' b':size(r.size)
+   const state=node('span',status(r),'deviceState')
+   if(r.path&&window.mirrorMatches&&window.mirrorKitMetadata?.has(r.path.normalize('NFC').toLowerCase())){
+    state.textContent='on op-1 *';state.title='kit settings match · original audio kept in icloud'
+   }else state.title=r.date?new Date(r.date*1000).toLocaleString('en-GB'):status(r)
+   if(digs){
+    row.append(check,star,title)
+    for(const key of ['artist','bpm','bars','key']){
+     const cell=node('span',columns[key](r));cell.title=cell.textContent;row.append(cell)
+    }
+   }else row.append(check,star,title,node('span',folder(r)),node('span',origin(r)),node('span',length),state)
+   if(!mock&&r.local&&!jsonFamily()&&(r.ext==='wav'||/^(drum|synth)\/[^/]+\/[^/]+\.aiff?$/i.test(r.path))){
+    row.draggable=true
+    row.ondragstart=e=>{
+     if(window.soundBatchBusy){e.preventDefault();return}
+     stopSound()
+     const items=picks.has(r.key)?rows.filter(item=>picks.has(item.key)):[r]
+     draggedSounds={kind,items}
+     e.dataTransfer.setData('application/x-qennel-sound',r.path)
+     e.dataTransfer.effectAllowed=r.ext==='wav'?'copy':'move'
+     if(items.length>1){
+      const badge=node('div',items.length+' selected','soundDragBadge')
+      document.body.append(badge);e.dataTransfer.setDragImage(badge,10,10)
+      setTimeout(()=>badge.remove(),0)
+     }
+    }
+    row.ondragend=()=>{draggedSounds=null;document.body.classList.remove('over')}
+   }
+   list.append(row)
+  }
+  if(!rows.length)list.append(node('div',view.scope||search.value?'no matching presets':empty,'empty'))
+  sync()
+  if(seq)showPreview(null)
+  else select(rows.find(r=>r.key===selectedAudio[kind])||rows[0])
+ }
+ function drawSequenceList(tree,list){
+  const files=mock?demoSequences:seqIndex
+  const dock=$('seqDock')
+  const target=seqFolder.split('/').slice(1).join('/')
+  const create=$('createSample')
+  create.hidden=!branches.includes(target)
+  create.textContent='+ sequence'
+  create.disabled=locked()
+  $('openCloudFolder').hidden=$('syncSounds').hidden=mock
+  $('syncSounds').textContent='refresh'
+  $('syncSounds').disabled=false
+  tree.replaceChildren($('opFun'),$('openDig'),tree.querySelector('hr'))
+  function chooseFolder(path){
+   seqFolder=path;search.value='';list.scrollTop=0
+   if(!dock.dirty){seqKey='';dock.replaceChildren();++seqRequest}
+   drawSamples()
+  }
+  function branch(path,title,depth){
+   const count=files.filter(r=>!path||r.key.startsWith(path+'/')).length
+   const wrap=node('div','','seqBranch level'+depth)
+   const b=button('',()=>{familyView().scope='';chooseFolder(path)},seqFolder===path?'active':'')
+   b.append(depth===1?icon(title==='drum'?'disc':'rhythm'):icon('play-list'),node('span',title),node('span',String(count),'num'))
+   wrap.append(b)
+   if(depth===2){
+    const add=button('+',()=>openSequence(null,path.slice(path.indexOf('/')+1)),'seqPlus')
+    add.setAttribute('aria-label','new '+path.split('/').slice(-2).join(' ')+' sequence')
+    add.disabled=locked();wrap.append(add)
+   }
+   tree.append(wrap)
+  }
+  libraryMenu(tree,files,target,path=>chooseFolder(path?'icloud/'+path:''))
+  for(const source of ['icloud']){
+   tree.append(node('hr',''),node('small',mock?'demo':'my sequences'))
+   for(const side of ['drum','synth']){
+    const root=source+'/seq/'+side
+    branch(root,side,1)
+    for(const type of ['finger','endless'])branch(root+'/'+type,type,2)
+   }
+  }
+  const rows=files.filter(r=>(!seqFolder||r.key.startsWith(seqFolder+'/'))&&searchLabel(r.path).includes(searchLabel(search.value.trim())))
+  fileTable(list,rows,openSequence,seqError||'click + beside finger or endless to create a sequence')
+ }
+ async function openSequence(row,folder){
+  const request=++seqRequest
+  if($('seqDock').dirty&&!await confirmAction('replace this draft?','unsaved changes to the sequence will be lost.'))return
+  try{
+   let raw=row?.source
+   if(row&&!raw){
+    raw=row.drive==='op-1'?await bridge({diskMedia:'sequenceDisk',mounted:row.mounted,path:row.path}):(await bridge({cloudAudio:'read',path:row.path})).source
+    if(typeof raw!=='string')throw Error('sequence unavailable · refresh')
+   }
+   if(request!==seqRequest||presetKind!=='seq')return
+   if(!row&&!branches.includes(folder))return
+   if(!sequenceEditor(raw,folder))return
+   seqKey=row?.key||''
+   if(!row){seqFolder='icloud/'+folder;search.value=''}
+   drawSamples()
+  }catch(e){msg(e.message,true)}
+ }
+ function sequenceJSON(raw){
+  const obj=JSON.parse(raw)
+  if(!obj||!['seq-synth','seq-drum'].includes(obj.kind)||!['endless','finger'].includes(obj.type))throw Error('expected seq-synth or seq-drum · endless or finger')
+  if(typeof obj.name!=='string'||!/^[a-z0-9 _-]{1,32}$/.test(obj.name)||obj.name.trim()!==obj.name)throw Error('name · 1–32 lowercase letters, digits, spaces, _ or -')
+  if(typeof obj.pattern!=='string'||obj.pattern.length>6144)throw Error('invalid pattern')
+  const parts=obj.pattern.split(';'),[version,h='',notes='',vel='']=parts
+  const header=h.split(',').map(x=>/^\d+$/.test(x)?Number(x):NaN)
+  const [a,b,c,d,e]=header
+  if(!header.every(Number.isInteger))throw Error('invalid pattern header')
+  if(obj.type==='endless'){
+   const lengths=[10,3,4,5,5,5,6,7,7,7,7,7,8,8,8,9,9,9,10,10]
+   if(parts.length!==4||version!=='E1'||header.length!==5||![96,48,32,24,16,12,8].includes(a)||b>100||c>2||d>19||e>=lengths[d])throw Error('check timing, swing, mode, euclidean and offset')
+   const steps=notes?notes.split('/'):[]
+   if(steps.length>128||!steps.every(step=>{
+    if(step==='x')return true
+    const pairs=step.split('.')
+    return pairs.length<=4&&pairs.every(pair=>{
+     const m=/^(-?\d+):(-?\d+)$/.exec(pair)
+     return m&&+m[1]>=-1&&+m[1]<=127&&+m[2]>=-1&&+m[2]<=4096
+    })
+   }))throw Error('endless · up to 128 steps, 4 key:value pairs per step or x for a rest')
+   if(vel.length%16||vel.length>2048||/[^0-9A-F]/.test(vel))throw Error('invalid velocity row')
+  }else if(parts.length!==3||version!=='F1'||header.length!==16||a>100||b>2||header.slice(2).some(n=>n<1||n>32)||!/^(?:[0-7][0-9A-F]|FF){896}$/.test(notes))throw Error('finger · check swing, mode, 14 lengths and 896 notes')
+  return obj
+ }
+ function seqModel(obj){
+  const [,header,notes,vel='']=obj.pattern.split(';')
+  const endless=obj.type==='endless',h=header.split(',').map(Number)
+  const steps=endless?(notes?notes.split('/'):[]).map((step,i)=>step==='x'?[]:step.split('.').map((pair,j)=>{
+   const [key,length]=pair.split(':').map(Number)
+   return {key,length,v:vel.slice(i*16+j*4,i*16+j*4+4)}
+  })):Array.from({length:448},(_,i)=>notes.slice(i*4,i*4+4).match(/../g).filter(x=>x!=='FF').map(x=>({key:parseInt(x,16)})))
+  return {obj,h,steps,vel,length:steps.length,bank:0}
+ }
+ function seqEncode(model,kind,name){
+  const {obj,h,steps,length,vel}=model,header=h.join(',')
+  let pattern
+  if(obj.type==='finger'){
+   const hex=steps.map(row=>row.map(n=>n.key.toString(16).toUpperCase().padStart(2,'0')).join('').padEnd(4,'F')).join('')
+   pattern='F1;'+header+';'+hex
+  }else{
+   const active=steps.slice(0,length)
+   const notes=active.map(row=>row.map(n=>n.key+':'+n.length).join('.')||'x').join('/')
+   const velocity=active.map(row=>row.map(n=>n.v||'0000').join('').padEnd(16,'0')).join('').slice(0,vel.length)
+   pattern='E1;'+header+';'+notes+';'+velocity
+  }
+  return sequenceJSON(JSON.stringify({...obj,name,kind,pattern}))
+ }
+ function sequenceEditor(source,folder){
+  const dock=$('seqDock'),d=node('section',''),banks=node('div','','sqBanks'),head=node('div','','sqHead'),controls=node('div','','sqControls'),grid=node('div','','sqGrid'),foot=node('div','','sqFoot'),status=node('span','')
+  d.id='seqEditor';d.setAttribute('aria-label','sequence editor')
+  const file=node('input',''),name=node('input','')
+  file.type='file';file.accept='.json';file.hidden=true
+  name.placeholder='sequence name';name.maxLength=32;name.spellcheck=false;name.setAttribute('aria-label','sequence name')
+  const drafts={},history=[]
+  let type=folder?.split('/')[2],kind='seq-'+folder?.split('/')[1],base=53,fingerStep=0
+  let advanced=false,midiName=''
+  name.oninput=()=>{dock.dirty=true;midiName=''}
+  const model=()=>drafts[type]
+  function blank(t){
+   return seqModel({type:t,pattern:t==='endless'?'E1;24,50,0,0,0;'+Array(16).fill('x').join('/')+';':'F1;50,0'+',16'.repeat(14)+';'+'FF'.repeat(896)})
+  }
+  function remember(){
+   dock.dirty=true
+   if(history.length>=40)history.shift()
+   history.push(JSON.stringify({type,kind,base,m:model()}))
+  }
+  function undo(){
+   if(!history.length)return
+   const state=JSON.parse(history.pop())
+   type=state.type;kind=state.kind;base=state.base;drafts[type]=state.m;drawGrid()
+  }
+  function load(raw){
+   const obj=sequenceJSON(raw)
+   type=obj.type;kind=obj.kind;drafts[type]=seqModel(obj)
+   midiName=obj.name;name.value=(obj.name.slice(0,27).trim()+' copy');history.length=0
+   frameNotes();drawGrid()
+  }
+  function frameNotes(){
+   const m=model(),start=type==='finger'?m.bank*32:0
+   const keys=m.steps.slice(start,start+(type==='finger'?32:m.length)).flat().map(n=>n.key)
+   base=type==='endless'||kind==='seq-drum'||!keys.length?53:Math.max(0,Math.min(104,Math.floor(Math.min(...keys)/12)*12))
+  }
+  const label=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1)
+  function choose(title,items,value,change){
+   const field=node('label',title),sel=node('select','')
+   for(const entry of items){
+    const [v,text]=Array.isArray(entry)?entry:[entry,entry]
+    const option=node('option',String(text));option.value=v;sel.append(option)
+   }
+   sel.value=value;sel.onchange=()=>{remember();change(sel.value);drawGrid()}
+   field.append(sel);controls.append(field)
+  }
+  function drawGrid(){
+   const m=model(),endless=type==='endless',h=m.h,limit=endless?128:32
+   const length=endless?m.length:h[2+m.bank]
+   const columns=Math.max(16,length),offset=endless?0:m.bank*32
+   const left=endless?grid.scrollLeft:grid.firstChild?.scrollLeft||0,top=grid.scrollTop
+   grid.className=endless?'sqGrid':'fingerBoard'
+   banks.replaceChildren();banks.hidden=endless
+   if(!endless)for(let side=0;side<2;side++){
+    const group=node('div','','sqHand')
+    group.append(node('span',side?'right':'left'))
+    for(let i=0;i<7;i++){
+     const bank=side*7+i
+     const b=button(String(bank+1).padStart(2,'0'),()=>{
+      m.bank=bank;fingerStep=0;frameNotes();grid.replaceChildren();drawGrid()
+     })
+     b.setAttribute('aria-pressed',String(m.bank===bank))
+     b.setAttribute('aria-label','pattern '+(bank+1)+(side?' right':' left'))
+     group.append(b)
+    }
+    banks.append(group)
+   }
+   head.replaceChildren();controls.replaceChildren();grid.replaceChildren()
+   choose('steps',Array.from({length:limit+(length===0?1:0)},(_,i)=>i+(length===0?0:1)),length,v=>{
+    if(endless){m.length=+v;while(m.steps.length<m.length)m.steps.push([])}
+    else h[m.bank+2]=+v
+   })
+   if(endless)choose('ticks',[96,48,32,24,16,12,8],h[0],v=>h[0]=+v)
+   choose('swing',Array.from({length:101},(_,i)=>[i,i+'%']),h[+endless],v=>h[+endless]=+v)
+   if(advanced){
+   choose('mode',[0,1,2],h[1+Number(endless)],v=>h[1+Number(endless)]=+v)
+   if(endless){
+    const sizes=[10,3,4,5,5,5,6,7,7,7,7,7,8,8,8,9,9,9,10,10]
+    choose('euclidean',sizes.map((_,i)=>[i,i||'off']),h[3],v=>{h[3]=+v;h[4]=0})
+    choose('offset',Array.from({length:sizes[h[3]]},(_,i)=>i),h[4],v=>h[4]=+v)
+   }else choose('lowest note',Array.from({length:105},(_,i)=>[i,label(i)]),base,v=>base=+v)
+   }
+   const more=button(advanced?'less':'more',()=>{advanced=!advanced;drawGrid()})
+   more.setAttribute('aria-expanded',String(advanced))
+   controls.append(more)
+   head.append(name,controls)
+   if(!endless){
+    const keyboard=node('div','','fingerKeys')
+    const describe=key=>kind==='seq-drum'&&key>=53&&key<=76?'pad '+(key-52):label(key)
+    const active=()=>m.steps[offset+fingerStep]
+    fingerStep=Math.min(fingerStep,length-1)
+    const strip=node('div','','fingerStrip')
+    strip.style.setProperty('--steps',String(columns))
+    function paintFinger(){
+     const current=active()
+     for(let i=0;i<columns;i++){
+      const b=strip.children[i],notes=m.steps[offset+i]
+      b.setAttribute('aria-pressed',String(i===fingerStep))
+      b.replaceChildren(node('span',String(i+1).padStart(2,'0')))
+      for(const n of notes)b.append(node('strong',describe(n.key)))
+     }
+     for(const b of keyboard.children)b.setAttribute('aria-pressed',String(current.some(n=>n.key===Number(b.value))))
+     status.textContent='step '+(fingerStep+1)+' · choose up to 2 notes'
+     back.disabled=!history.length
+    }
+    for(let i=0;i<columns;i++){
+     const b=button('',()=>{fingerStep=i;paintFinger()},'fingerStep')
+     b.disabled=i>=length
+     b.setAttribute('aria-label','step '+(i+1))
+     strip.append(b)
+    }
+    const pitches=Array.from({length:24},(_,i)=>base+i)
+    for(const n of m.steps.slice(offset,offset+length).flat())if(!pitches.includes(n.key))pitches.push(n.key)
+    for(const pitch of pitches.sort((a,b)=>a-b)){
+     const key=button(describe(pitch).replace('pad ',''),()=>{
+      const step=active(),at=step.findIndex(n=>n.key===pitch)
+      if(at<0&&step.length>=2){status.textContent='remove a note first · 2 per step';return}
+      remember()
+      if(at>=0)step.splice(at,1);else step.push({key:pitch})
+      paintFinger()
+     },label(pitch).includes('♯')?'sharp':'natural')
+     key.value=String(pitch);key.setAttribute('aria-label',describe(pitch));keyboard.append(key)
+    }
+    grid.append(strip,keyboard)
+    paintFinger()
+    strip.scrollLeft=left
+    return
+   }
+
+   grid.style.setProperty('--steps',String(columns))
+   grid.append(node('span','','sqCorner'))
+   for(let i=0;i<columns;i++)grid.append(node('span',String(i+1).padStart(2,'0'),'sqTick'+(i%4?'':' sqBeat')))
+   const rows=Array.from({length:24},(_,i)=>base+23-i)
+   for(const n of m.steps.slice(offset,offset+length).flat()){
+    const pitch=n.key+(endless?53:0)
+    if(!rows.includes(pitch))rows.push(pitch)
+   }
+   for(const pitch of rows.sort((a,b)=>b-a)){
+    const key=pitch-(endless?53:0)
+    const title=kind==='seq-drum'&&pitch>=53&&pitch<=76?String(pitch-52).padStart(2,'0'):label(pitch)
+    const black=label(pitch).includes('♯')
+    grid.append(node('span',title,'sqKey'+(black?' sqBlack':'')))
+    for(let index=0;index<columns;index++){
+     const step=m.steps[offset+index],max=endless?4:2
+     const cell=button('',()=>{
+      const at=step.findIndex(n=>n.key===key)
+      if(at<0&&step.length>=max){status.textContent=max+' notes max per step';return}
+      remember()
+      if(at>=0)step.splice(at,1);else step.push({key,length:1,v:''})
+      cell.setAttribute('aria-pressed',String(step.some(n=>n.key===key)))
+      back.disabled=false;hint()
+     },(black?'sqShade ':'')+(index%4?'':'sqBeat'))
+     cell.disabled=index>=length
+     cell.setAttribute('aria-pressed',String(!!step?.some(n=>n.key===key)))
+     cell.title='step '+(index+1)+' · '+title
+     cell.setAttribute('aria-label',cell.title)
+     grid.append(cell)
+    }
+   }
+   function hint(){status.textContent=(mock?'demo · ':'')+(endless?'4':'2')+' notes per step'+(length>16?' · scroll horizontally':'')}
+   hint()
+   grid.scrollLeft=left;grid.scrollTop=top
+   back.disabled=!history.length
+  }
+  const back=button('undo',undo),save=button('save as new',async()=>{
+   save.disabled=true
+   try{
+    const obj=seqEncode(model(),kind,name.value.trim().toLowerCase())
+    const text=JSON.stringify(obj)
+    const path=mock?'seq/'+kind.slice(4)+'/'+type+'/'+obj.name+'.json':await bridge({cloudAudio:'saveSequence',text})
+    if(mock){
+     if(demoSequences.some(r=>r.path===path))throw Error('name already taken')
+     demoSequences.unshift({name:obj.name,path,source:text,folder:path.slice(0,path.lastIndexOf('/')),key:'icloud/'+path,date:Date.now()/1000,ext:'json'})
+    }
+    dock.dirty=false;familyView().scope='';seqFolder='icloud/seq/'+kind.slice(4)+'/'+type;search.value='';seqKey='icloud/'+path
+    if(mock)drawSamples();else {window.requestMirror?.();await collectSequences(true)}
+    midiName=obj.name;status.textContent=mock?'saved in demo only':'saved · '+obj.name
+   }catch(e){status.textContent=e.message}finally{save.disabled=false}
+  },'black')
+  file.onchange=async()=>{try{const f=file.files[0];if(!f)return;if(f.size>32768)throw Error('file too large');load(await f.text());seqKey='';dock.dirty=true;drawSamples()}catch(e){status.textContent=e.message}finally{file.value=''}}
+  const sendMidi=button('send to op-1',()=>run(async()=>{
+   const obj=seqEncode(model(),kind,midiName||name.value.trim().toLowerCase())
+   await sendPresets([obj],()=>presetKind==='seq'&&dock.firstChild===d,()=>{status.textContent=obj.name+' · verified on op-1'})
+  }))
+  sendMidi.disabled=mock
+  sendMidi.title=mock?'exit demo to send via usb midi':'send this pattern via usb midi · confirm the destination before sending'
+  foot.append(button('open…',async()=>{
+   if(!dock.dirty||await confirmAction('open another sequence?','this replaces your unsaved draft.'))file.click()
+  }),back,button('clear pattern',()=>{
+   const m=model(),start=type==='finger'?m.bank*32:0
+   remember()
+   for(let i=0;i<(type==='finger'?m.h[m.bank+2]:m.length);i++)m.steps[start+i]=[]
+   drawGrid()
+  }),status,button('close',async()=>{
+   if(dock.dirty&&!await confirmAction('close sequence?','unsaved changes will be lost.'))return
+   dock.replaceChildren();dock.dirty=false;seqKey='';drawSamples()
+  }),sendMidi,save)
+  status.setAttribute('role','status')
+  d.append(head,banks,grid,file,foot)
+  if(source){try{load(source)}catch(e){msg(e.message,true);return}}
+  else {drafts[type]=blank(type);drawGrid()}
+  dock.replaceChildren(d);dock.dirty=false;return true
+ }
+ function jsonFamily(){return ['fx','lfo','seq'].includes(presetKind)}
+ const folders={drum:'',sampler:'',fx:'/icloud',lfo:'/icloud',seq:'/icloud'},selectedAudio={},collapsed=new Set()
+ const foldedCloud=new Set()
+ function audioTree(files,kind){
+  const skip=new Set(['fx','lfo','seq','library','library versions',...(kind==='drum'?['synth','sampler']:['drum','drums'])])
+  const root={path:'',children:new Map(),rows:[]}
+  const paths=new Map([['',root]])
+  for(const r of files){
+   const parts=r.path.split('/')
+   if(r.ext==='json'||skip.has(parts[0].toLowerCase()))continue
+   if(parts[0]!=='DIG Chops')root.rows.push(r)
+   let parent=root
+   for(const title of parts.slice(0,-1)){
+    const path=parent.path?parent.path+'/'+title:title
+    if(!parent.children.has(title)){
+     const child={path,title,children:new Map(),rows:[]}
+     paths.set(path,child);parent.children.set(title,child)
+    }
+    parent=parent.children.get(title);parent.rows.push(r)
+   }
+  }
+  return paths
+ }
+ let cloudDirs=[],chops=[],reloadChops=false,loadingChops=false,chopsError=''
+ async function refreshChops(){
+  if(loadingChops){reloadChops=true;return}
+  loadingChops=true;chopsError=''
+  try{
+   const files=await bridge({cloudAudio:'list'})
+   cloudDirs=files.filter(f=>f.directory).map(f=>f.directory).sort((a,b)=>a.localeCompare(b))
+   chops=files.filter(f=>f.path).sort((a,b)=>b.date-a.date).map(f=>({...f,key:'icloud/'+f.path,input:presetKind+'/'+f.path+'@'+f.date,local:true,engine:f.folder,origin:'icloud'}))
+  }catch(e){cloudDirs=[];chops=[];chopsError=e.message||'could not open icloud drive/qennel'}
+  finally{loadingChops=false;window.redrawSamples();if(reloadChops){reloadChops=false;refreshChops()}}
+ }
+ window.sampleFoldersFor=synth=>cloudDirs.filter(p=>p.startsWith(synth?'synth/':'drum/')&&p.split('/').length===2).map(p=>p.split('/')[1])
+ window.afterSampleSave=async path=>{
+  const kind=path.startsWith('drum/')?'drum':'sampler'
+  familyViews.get(kind)?.picks.clear();if(familyViews.has(kind))familyViews.get(kind).scope=''
+  folders[kind]='/icloud/'+path.slice(0,path.lastIndexOf('/'))
+  selectedAudio[kind]='icloud/'+path
+  if(kind===presetKind)search.value=''
+  window.requestMirror?.()
+  await refreshChops()
+ }
+ window.refreshCloudAudio=()=>{if(!mock&&presetKind!=='synth')return presetKind==='seq'?collectSequences(true):refreshChops()}
+ function nextKitName(filename,used){
+  const stem=window.digInfo(filename).name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_-]+/g,' ').trim()||'dig'
+  for(let n=1;;n++){
+   const suffix=n===1?'':' '+n
+   const name=stem.slice(0,24-suffix.length).trim()+suffix
+   if(!used.has(name)){used.add(name);return name}
+  }
+ }
+ async function dropSavedSounds(items,folder){
+  if(window.soundBatchBusy||!items.length)return
+  const [family,dest]=folder.split('/'),synth=family==='synth'
+  const work=items.filter(r=>r.folder!==folder)
+  if(!work.length)return msg('already in '+dest)
+  const wav=work.filter(r=>r.ext==='wav')
+  if(wav.length===1&&items.length===1){
+   const path=wav[0].path,raw=await bridge({cloudAudio:'read',path})
+   const file=new File([Uint8Array.from(atob(raw),c=>c.charCodeAt(0))],wav[0].name,{type:'audio/wav'})
+   return window.openSamples({files:[file],folder:dest,fromDigs:path.startsWith('DIG Chops/')},synth?'sampler':'wav')
+  }
+  if(wav.length&&!(await confirmAction('save '+work.length+' to '+dest+'?',
+   'one '+(synth?'sampler preset':'smart chop kit')+' per wav · auto fit if needed · original wav files kept. existing presets will move.')))return
+  const used=new Set(chops.filter(r=>r.folder===folder).map(r=>r.name.replace(/\.[^.]+$/,'').toLowerCase()))
+  const errors=[],saved=[]
+  let changedStars=false
+  window.soundBatchBusy=true
+  try{
+   for(const r of work){
+    try{
+     if(mock)throw Error('exit demo')
+     msg('saving '+(saved.length+errors.length+1)+' / '+work.length+' · '+dest)
+     if(r.ext==='wav'){
+      const raw=await bridge({cloudAudio:'read',path:r.path})
+      const file=await window.convertDig(raw,r.name,synth,nextKitName(r.name,used))
+      saved.push(await window.saveSampleFile(file,synth,dest,false))
+     }else{
+      if(!r.path.startsWith(family+'/'))throw Error('wrong preset family')
+      await bridge({diskMedia:'moveSound',cloud:true,path:r.path,folder:dest})
+      const next=folder+'/'+r.name
+      saved.push(next)
+      if(stars.delete(starKey(r))){stars.add('file:icloud/'+next);changedStars=true}
+     }
+    }catch(e){errors.push(r.name+' · '+e.message)}
+   }
+   if(changedStars)try{await bridge({presetStars:[...stars].filter(id=>!id.startsWith('demo:'))})}catch(e){errors.push(e.message)}
+  }finally{window.soundBatchBusy=false}
+  if(saved.length)await window.afterSampleSave(saved[0])
+  msg(saved.length+' saved in '+dest+(errors.length?' · skipped '+errors.length+' · '+errors.join(' / '):''),!!errors.length)
+ }
+ function setupSoundDrop(b,folder){
+  b.ondragover=e=>{e.preventDefault();e.stopPropagation();b.classList.add('soundTarget')}
+  b.ondragleave=()=>b.classList.remove('soundTarget')
+  b.ondrop=async e=>{
+   e.preventDefault();e.stopPropagation();b.classList.remove('soundTarget');document.body.classList.remove('over')
+   if(mock||window.soundBatchBusy)return
+   const drag=draggedSounds,dest=folder.split('/')[1]
+   draggedSounds=null
+   try{
+    if(drag&&drag.kind===presetKind)return await dropSavedSounds(drag.items,folder)
+    const files=[...e.dataTransfer.files]
+    if(wavDrop(files))return window.openSamples({files,folder:dest},presetKind==='sampler'?'sampler':'wav')
+    for(const f of files){
+     if(f.size>2097152)throw Error('preset too large')
+     const bytes=new Uint8Array(await f.arrayBuffer()),r=importAif(f.name,bytes)
+     if((presetKind==='drum'?!r.drum:r.engine!=='sampler'))throw Error('wrong preset family')
+     await window.saveSampleFile({bytes,name:r.name+'.aif'},!r.drum,dest)
+    }
+   }catch(err){msg(err.message,true)}
+  }
+ }
+ let previewKey=null,audioPreview=null,player=null,ac=null,serialAudio=0,raf=0
+ const stage=$('soundPreview'),graph=$('soundGraph'),play=$('soundPlay'),info=$('soundTime'),cursor=$('soundCursor')
+ let listenWanted=false,playGeneration=0
+ function stopSound(){
+  listenWanted=false;++playGeneration
+  cancelAnimationFrame(raf)
+  if(player){player.onended=null;player.stop();player=null}
+  play.textContent='▷ play';cursor.hidden=true
+ }
+ window.stopSound=stopSound
+ function paint(){if(audioPreview&&graph.clientWidth)window.paintPresetWave(graph,audioPreview.pcm,audioPreview.marks)}
+ new ResizeObserver(paint).observe(graph)
+ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint)
+ async function listen(ratio=0){
+  if(!audioPreview)return
+  stopSound()
+  try{
+   ac??=new AudioContext()
+   const sound=audioPreview,generation=playGeneration
+   await ac.resume()
+   if(generation!==playGeneration||sound!==audioPreview||player)return
+   const {pcm,rate}=sound,buf=ac.createBuffer(1,pcm.length,rate)
+   buf.copyToChannel(pcm,0)
+   player=ac.createBufferSource();player.buffer=buf;player.connect(ac.destination)
+   player.onended=()=>{player=null;stopSound()}
+   const t=ac.currentTime
+   player.start(0,buf.duration*ratio);play.textContent='■ stop';cursor.hidden=false
+   function tick(){
+    cursor.style.left=(7+(graph.clientWidth-14)*Math.min(1,ratio+(ac.currentTime-t)/buf.duration))+'px'
+    raf=requestAnimationFrame(tick)
+   }
+   tick()
+  }catch(e){stopSound();info.textContent=e.message}
+ }
+ function auditionSample(){
+  if(audioPreview)return listen()
+  if(info.textContent==='loading…')listenWanted=true
+ }
+ play.onclick=()=>player||listenWanted?stopSound():auditionSample()
+ window.addEventListener('keydown',e=>{
+  if(!['drum','sampler'].includes(presetKind)||$('presets').hidden||!['ArrowUp','ArrowDown','Space'].includes(e.code)||e.altKey||e.metaKey||e.shiftKey||e.ctrlKey||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable],a'))return
+  if(e.target.closest('button')&&!e.target.closest('.fileRow .name,#soundPlay')&&e.code==='Space'&&e.target.matches(':focus-visible'))return
+  const rows=[...$('sampleList').querySelectorAll('.fileRow')]
+  if(!rows.length)return
+  e.preventDefault()
+  if(e.code==='Space'){if(!e.repeat)play.onclick();return}
+  const i=rows.findIndex(r=>r.getAttribute('aria-pressed')==='true')
+  const row=rows[i+(e.code==='ArrowDown'?1:-1)]
+  if(row){row.click();row.querySelector('.name').focus({preventScroll:true});row.scrollIntoView({block:'nearest'})}
+ })
+ graph.onclick=e=>listen(Math.max(0,Math.min(.999,(e.offsetX-7)/(graph.clientWidth-14))))
+ const parameterDrafts=new Map(),editor=$('parameterEditor')
+ function renderParameters(r,bytes){
+  const obj=JSON.parse(bytes.source),ranges=bytes.ranges,base=obj.words
+  editor.hidden=false;editor.replaceChildren()
+  $('soundName').textContent=obj.name||r.name
+  info.textContent=[bytes.kind,bytes.type].join(' · ')
+  if(!ranges?.length||base?.length!==8||!base.every(Number.isInteger)||obj.kind!==r.path.split('/')[0]){
+   editor.append(node('small','read only · unknown parameter layout'));return
+  }
+  const draft=parameterDrafts.get(r.path)||{source:bytes.source,words:[...base]}
+  const w=draft.words,stale=draft.source!==bytes.source
+  const note=node('small',''),actions=node('footer','')
+  const revert=button('revert',()=>{parameterDrafts.delete(r.path);showPreview(r)})
+  const save=button('save',async()=>{
+   if(draft.saving||stale)return
+   draft.saving=true;update()
+   try{
+    await bridge({diskMedia:'saveParameters',cloud:true,path:r.path,original:draft.source,words:w})
+    parameterDrafts.delete(r.path)
+    window.requestMirror?.();msg('preset saved · '+obj.name)
+    if(previewKey===r.key)showPreview(r)
+   }catch(e){draft.saving=false;update();msg(e.message||String(e),true)}
+  })
+  function update(){
+   const changed=stale||w.some((v,i)=>v!==base[i])
+   if(changed)parameterDrafts.set(r.path,draft)
+   else parameterDrafts.delete(r.path)
+   for(const el of editor.querySelectorAll('input,select'))el.disabled=stale||!!draft.saving
+   save.disabled=stale||!changed||!!draft.saving
+   revert.disabled=!changed||!!draft.saving
+   note.textContent=stale?'file changed · revert to reload':draft.saving?'saving…':changed?'unsaved changes':''
+  }
+  function choice(title,options,value,set){
+   const label=node('label',title),select=node('select','')
+   options.forEach((t,i)=>select.add(new Option(t,String(i))))
+   select.value=String(value)
+   select.onchange=()=>{set(+select.value);update()}
+   label.append(select);editor.append(label)
+  }
+  function slider(title,i,[min,max]=ranges[i],value=w[i],set=v=>w[i]=v){
+   const row=node('label',title),number=node('input',''),bar=node('input','')
+   if(min===max||value<min||value>max){row.append(node('span',String(value)));editor.append(row);return}
+   for(const el of [number,bar]){
+    el.type=el===bar?'range':'number';el.min=min;el.max=max;el.step=1;el.value=value
+    el.setAttribute('aria-label',title)
+    el.oninput=()=>{
+     if(!Number.isInteger(el.valueAsNumber)||!el.validity.valid)return
+     value=el.valueAsNumber;set(value);(el===bar?number:bar).value=value;update()
+    }
+    el.onchange=()=>el.value=value
+   }
+   row.append(number,bar);editor.append(row)
+  }
+  if(obj.kind==='lfo'&&obj.type==='spell'){
+   choice('word slot',Array.from({length:8},(_,i)=>String(i+1)),w[2],v=>w[2]=v)
+   choice('clock',['free','bpm'],Number(!!(w[6]&512)),v=>{
+    w[6]=(w[6]&~512)|(v<<9);update();renderParameters(r,bytes)
+   })
+   if(w[6]&512)choice('division',['1','1.','2','2.','4','4.','8','8.','16','16.','32','32.'].map(x=>'/'+x),(w[6]>>5)&15,v=>w[6]=(w[6]&~480)|(v<<5))
+   else slider('rate',3)
+   choice('destination',['synth 1','synth 2','synth 3','synth 4','fx 1','fx 2','fx 3','fx 4'],w[4],v=>w[4]=v)
+   slider('depth',5)
+   slider('smoothing',6,[0,31],w[6]&31,v=>w[6]=(w[6]&~31)|v)
+  }else{
+   ;['blue','green','white','orange'].forEach((name,i)=>slider((i+1)+' · '+name,i))
+  }
+  actions.append(revert,save);editor.append(actions,note);update()
+ }
+ async function showPreview(r){
+  const anchor=$('patchPanel')
+  if(stage.parentNode!==anchor.parentNode)anchor.before(stage)
+  if(r&&previewKey===r.key&&r.input===stage.input&&(audioPreview||info.textContent==='loading…'))return
+  const token=++serialAudio
+  stopSound();audioPreview=null;previewKey=r?.key;stage.input=r?.input
+  editor.hidden=true;stage.hidden=!r;play.disabled=true;graph.parentNode.hidden=true
+  const edit=$('editChop')
+  play.hidden=r?.ext==='json'
+  edit.hidden=r?.ext!=='wav'
+  edit.onclick=null
+  if(!r)return
+  if(r.local){
+   edit.disabled=true
+   edit.textContent=presetKind==='drum'?'smart chop':'open in sampler'
+  }
+  $('soundName').textContent=r.folder==='DIG Chops'?window.digLabel(window.digInfo(r.name)):displayLabel(r.name)
+  $('soundName').title=r.name
+  info.textContent='loading…'
+  try{
+   if(r.local){
+    const bytes=await bridge({cloudAudio:'read',path:r.path})
+    if(token!==serialAudio)return
+    if(r.ext==='json'){
+     renderParameters(r,bytes)
+     return
+    }
+    const raw=Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))
+    if(r.ext!=='wav'){
+     try{audioPreview=window.previewPreset(raw)}catch{info.textContent='engine preset · '+r.folder;return}
+    }else{
+    const pcm=await window.decodeChop(raw.buffer)
+    if(token!==serialAudio)return
+    audioPreview={pcm,marks:[],rate:44100}
+    edit.disabled=false
+    edit.onclick=()=>{stopSound();window.openSamples({local:true,fromDigs:r.folder==="DIG Chops",name:r.name.slice(0,-4),rate:44100,load:async()=>pcm},presetKind)}
+    }
+   }else if(r.demo!=null)audioPreview=window.demoPreset(presetKind==='drum',r.demo)
+   else if(r.raw)audioPreview=window.previewPreset(r.raw)
+   else if(r.file){
+    const raw=await bridge({diskMedia:'devicePresets',preview:r.file,mount:diskPresets.mount,family:presetKind})
+    if(token!==serialAudio)return
+    audioPreview=window.previewPreset(Uint8Array.from(atob(raw),c=>c.charCodeAt(0)))
+   }else{info.textContent='switch to disk mode and refresh for waveform and playback';return}
+   const {pcm,rate}=audioPreview
+   info.textContent=(pcm.length/rate).toFixed(2)+' s · '+rate/1000+' khz'
+   graph.parentNode.hidden=false;play.disabled=false;paint();if(listenWanted)listen()
+  }catch(e){if(token===serialAudio)info.textContent=e.message||String(e)}
+ }
+ window.redrawSamples=()=>{if(presetKind!=='synth'&&!$('presets').hidden)drawSamples()}
+ function drawSamples(){
+  const drum=presetKind==='drum',list=$('sampleList'),create=$('createSample'),tree=$('sampleFolders')
+  const aux=jsonFamily()
+  if(aux){
+   const kind=presetKind
+   $('patchTable').hidden=true;list.hidden=tree.hidden=false
+   if(kind==='seq')return drawSequenceList(tree,list)
+   $('createSample').hidden=true
+   $('syncSounds').hidden=$('openCloudFolder').hidden=mock
+   $('syncSounds').disabled=loadingChops
+   $('syncSounds').textContent='refresh'
+   tree.replaceChildren($('opFun'),$('openDig'),tree.querySelector('hr'))
+   const files=mock?[]:chops.filter(r=>r.ext==='json'&&r.path.startsWith(kind+'/'))
+   const dirs=mock?[]:cloudDirs.filter(path=>path.startsWith(kind+'/'))
+   const sub=folders[kind].slice(8)
+   function choose(path){folders[kind]='/icloud'+(path?'/'+path:'');list.scrollTop=0;drawSamples()}
+   libraryMenu(tree,files,sub,choose)
+   tree.append(node('hr',''),node('small',kind==='lfo'?'lfos':'effects'))
+   for(const path of [...new Set([...dirs,...files.map(f=>f.folder)])].sort()){
+    const rows=files.filter(r=>!path||r.path.startsWith(path+'/'))
+    const b=button('',()=>{familyView().scope='';choose(path)},path===sub?'active':'')
+    b.append(icon(kind==='lfo'?'pulse':'sound-module'),node('span',path?path.slice(kind.length+1):'all '+kind),node('span',String(rows.length),'num'))
+    tree.append(b)
+   }
+   const rows=files.filter(r=>(!sub||r.path.startsWith(sub+'/'))&&searchLabel(r.path).includes(searchLabel(search.value.trim())))
+   fileTable(list,rows,null,mock?'exit demo to browse icloud drive':loadingChops?'reading icloud drive…':chopsError||'add json files to icloud drive / qennel / '+kind+' / type')
+   return
+  }
+  $('patchTable').hidden=true
+  list.hidden=create.hidden=tree.hidden=false
+  create.textContent=drum?'+ create kit':'+ create sample'
+  $('openDig').disabled=create.disabled=busy||!!sent||!!window.fwLocked
+  $('syncSounds').hidden=mock
+  $('syncSounds').disabled=locked()
+  $('syncSounds').textContent=diskPresets?'refresh disk':'refresh'
+  const disk=diskPresets?.[presetKind]
+  const ready=mock||disk||(!diskPresets&&!offline&&inventory&&(drum?drumSnapshot:presetSnapshot)?.inventory===inventory)
+  const data=mock?(drum?demoKits:demoSamples).map((name,i)=>({name,demo:i,engine:drum?['drum','drum','factory','user','user'][i]:['sampler','sampler','user'][i]})):
+    disk||(!ready?[]:drum?drumSnapshot.rows:livePresets().filter(r=>r.sample))
+  const all=data.map((r,i)=>({...r,input:mock?'demo':r,key:presetKind+'/'+(r.file||r.id||i),origin:mock?'demo':'device'}))
+  for(const r of importsAif)if(drum?r.drum:r.engine==='sampler')all.push({...r,key:'import/'+r.path,input:r.raw,origin:'queue'})
+  const dirs=[...new Set(data.map(r=>r.engine))].sort()
+  if(ready&&folders[presetKind]&&!dirs.includes(folders[presetKind])&&!folders[presetKind].startsWith('/icloud')&&folders[presetKind]!=='/queue')folders[presetKind]=''
+  if(folders[presetKind]==='/queue'&&all.length===data.length)folders[presetKind]=mock?'':'/icloud'
+  const paths=audioTree(chops,presetKind)
+  const family=drum?'drum':'synth'
+  if(!mock){
+   for(const path of cloudDirs.filter(p=>p.startsWith(family+'/')&&p.split('/').length===2)){
+    if(!paths.has(path)){
+     const dir={path,title:path.split('/')[1],rows:[],children:new Map()}
+     paths.set(path,dir);paths.get('').children.set(path,dir)
+    }
+   }
+   paths.get('').children.delete('DIG Chops')
+   if(!paths.has('DIG Chops'))paths.set('DIG Chops',{rows:[]})
+   const base=paths.get(family)
+   if(base){
+    paths.get('').children.delete(family)
+    for(const dir of base.children.values())paths.get('').children.set(dir.path,dir)
+   }
+  }
+  if(!loadingChops&&folders[presetKind].startsWith('/icloud/')&&!paths.has(folders[presetKind].slice(8)))folders[presetKind]='/icloud'
+  const folder=folders[presetKind]
+  tree.replaceChildren($('opFun'),$('openDig'),tree.querySelector('hr'))
+  function branch(id,title,n,parent=tree){
+   const b=button('',()=>{
+    familyView().scope='';window.closeDigWorkspace?.();folders[presetKind]=id;search.value='';list.scrollTop=0
+    if(id==='/icloud')refreshChops()
+    drawSamples()
+   },folder===id?'active':'')
+   const root=!id||id==='/icloud'
+   const glyph=icon(root?(drum?'disc':'tape'):'grid')
+   if(!root)glyph.className='plainFolder'
+   b.append(glyph,node('span',title),node('span',String(n),'num'))
+   if(!mock&&id.startsWith('/icloud/'+family+'/'))setupSoundDrop(b,id.slice(8))
+   b.title=id==='/icloud'?'iCloud Drive / Qennel':title;parent.append(b)
+  }
+  const local=folder.startsWith('/icloud')
+  $('openCloudFolder').hidden=!local
+  const sub=local?folder.slice(8):''
+  const cloud=paths.get(''),current=paths.get(sub)||cloud
+  libraryMenu(tree,mock?all:cloud.rows,local?sub:folder,path=>{
+   window.closeDigWorkspace?.();folders[presetKind]=mock?path:'/icloud'+(path?'/'+path:'');list.scrollTop=0;drawSamples()
+  })
+  if(!mock){
+   const path='DIG Chops',kind=presetKind
+   function selectDigs(){
+    familyViews.get(kind).scope='';folders[kind]='/icloud/'+path
+    if(kind===presetKind){search.value='';list.scrollTop=0;window.closeDigWorkspace?.();drawSamples()}
+   }
+   const b=button('',selectDigs,sub===path?'active':'')
+   b.append(icon('disc'),node('span','digs'),node('span',String(paths.get(path).rows.length),'num'))
+   b.id='digsSource'
+   b.title='drop wav files · shared with drum, sampler and library'
+   tree.querySelector('.fileSources').append(b)
+   b.ondragover=e=>{e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='copy';b.classList.add('soundTarget')}
+   b.ondragleave=()=>b.classList.remove('soundTarget')
+   b.ondrop=async e=>{
+    e.preventDefault();e.stopPropagation();window.ondragleave();b.classList.remove('soundTarget')
+    const files=[...e.dataTransfer.files]
+    if(!files.length)return
+    try{const names=await window.saveDigs(files);selectDigs();msg('saved in digs · '+names.length)}
+    catch(err){msg(err.message,true)}
+    finally{await refreshChops()}
+   }
+  }
+  tree.append(node('hr',''),node('small','folders'))
+  function cloudBranch(dir,depth){
+   const line=node('div','','audioBranch')
+   line.style.paddingLeft=Math.min(depth,4)*12+'px'
+   const key=presetKind+'/'+dir.path,closed=foldedCloud.has(key)
+   if(dir.children.size){
+    const twist=button(closed?'▸':'▾',()=>{
+     if(closed)foldedCloud.delete(key);else foldedCloud.add(key)
+     drawSamples()
+    },'audioTwist')
+    twist.setAttribute('aria-expanded',String(!closed))
+    twist.setAttribute('aria-label',dir.title||'folders')
+    line.append(twist)
+   }else line.append(node('span','','audioSpacer'))
+   branch('/icloud'+(dir.path?'/'+dir.path:''),dir.title==='digs'?folderLabel(dir.path):dir.title||'folders',dir.rows.length,line)
+   tree.append(line)
+   if(!closed)for(const child of [...dir.children.values()].sort((a,b)=>a.title.localeCompare(b.title)))cloudBranch(child,depth+1)
+  }
+  if(!mock)for(const dir of [...cloud.children.values()].sort((a,b)=>a.title.localeCompare(b.title)))cloudBranch(dir,0)
+  if(!mock){
+   const add=button('+ folder',()=>{
+    const input=node('input','');input.placeholder='folder name ↵';input.maxLength=24
+    add.replaceWith(input);input.focus()
+    input.onblur=()=>input.replaceWith(add)
+    input.onkeydown=async e=>{
+     if(e.key==='Escape')input.blur()
+     if(e.key!=='Enter')return
+     const folder=input.value.trim().toLowerCase()
+     try{
+      await bridge({cloudAudio:'newFolder',folder,synth:!drum})
+      await refreshChops()
+     }catch(err){msg(err.message,true)}
+    }
+   },'folderToggle')
+   tree.append(add)
+  }
+  if(all.length>data.length)branch('/queue','import queue',all.length-data.length)
+  if(local){
+   $('syncSounds').hidden=false
+   $('syncSounds').disabled=loadingChops
+   $('syncSounds').textContent='refresh'
+  }
+  if(mock){
+  tree.append(node('hr',''))
+  const closed=collapsed.has(presetKind)
+  const toggle=button((closed?'▸ ':'▾ ')+(mock?'demo op-1':'on device'),()=>{
+   if(closed)collapsed.delete(presetKind);else collapsed.add(presetKind)
+   drawSamples()
+  },'folderToggle')
+  toggle.setAttribute('aria-expanded',String(!closed));tree.append(toggle)
+  if(!closed)branch('',drum?'all kits':'all samples',data.length)
+  if(!closed)for(const dir of dirs)branch(dir,dir,data.filter(r=>r.engine===dir).length)
+  }
+  const query=searchLabel(search.value.trim())
+  const rows=local?current.rows.filter(r=>searchLabel(r.folder+' '+r.name).includes(query)):all.filter(r=>(folder?(r.origin==='queue'?'/queue':r.engine)===folder:r.origin!=='queue')&&searchLabel(r.name+' '+r.engine).includes(query)).sort((a,b)=>a.name.localeCompare(b.name))
+  $('patchHeading').textContent=local?'icloud drive':folder==='/queue'?'import queue':folder||(drum?'drum kits':'samples')
+  $('patchCount').textContent=ready||rows.length?rows.length:''
+  fileTable(list,rows,null,local?(loadingChops?'reading icloud drive…':chopsError||'add wav or aiff files to icloud drive / qennel'):!ready?'connect the op-1 and refresh, or import an .aif':'no presets here',sub==='DIG Chops')
+ }
+
  function draw(){
+  if(presetKind!=='synth'){drawSamples();return}
+  $('openCloudFolder').hidden=$('sampleFolders').hidden=$('sampleList').hidden=true;showPreview(null)
+  $('patchTable').hidden=false
+  $('createSample').hidden=true
   const status=statusForLibrary()
-  const synced=mock||!!(!offline&&inventory&&presetSnapshot?.inventory===inventory)
-  sources[2].hidden=!synced
-  if(!synced&&source===2&&!busy)source=0
-  sources[2].children[1].textContent=sources[2].title=mock?'demo op-1':'on op-1'
-  const all=[...made,...bank]
-  const pools=[all,all.filter(r=>stars.has(r.id)),all.filter(r=>status(r)==='on op-1'),bank.filter(r=>!r.origin),made,bank.filter(r=>r.origin==='nfp')]
-  const known=mock||!!(inventory&&!offline)
+  const synced=!diskPresets&&(mock||!!(!offline&&inventory&&presetSnapshot?.inventory===inventory))
+  sources[2].hidden=false
+  sources[2].children[1].textContent=sources[2].title=mock?'demo op-1':'on device'
+  sources[2].setAttribute('aria-label',sources[2].title)
+  const device=diskPresets?.rows||livePresets().filter(r=>!r.sample)
+  for(const r of picked)if(r.device?!device.includes(r):!!diskPresets)picked.delete(r)
+  const all=combinePresets([...made,...bank],device)
+  const pools=[all,all.filter(r=>stars.has(r.id)),mock?all.filter(r=>status(r)==='on op-1'):device,bank.filter(r=>!r.origin),made,bank.filter(r=>r.origin==='nfp')]
+  const known=!diskPresets&&(mock||!!(inventory&&!offline))
   const installed=installedEngines(inventory),active=activeEngines(inventory)
   const ready=synced?all.filter(r=>status(r)==='missing'):[]
   const readyCount=new Map()
@@ -3096,7 +4356,31 @@ $('sendAif').onclick=()=>run(async()=>{
   shortcut.setAttribute('aria-pressed',String(synced&&scopes[1]==='missing'))
   es.disabled=!known;ps.disabled=!synced
   es.value=known?scopes[0]:'';ps.value=synced?scopes[1]:''
-  const matches=e=>!es.value||installed.has(e)===(es.value==='installed')
+  const deviceView=source===2||ps.value==='present'
+  const present=mock?pools[2]:device
+  const detected=diskPresets?lastMidiSynths?.installed:synced?installed:null
+  const groups=deviceEngineGroups(engines,detected,present,!!detected)
+  const grouped=[...groups.available,...groups.empty,...groups.other]
+  const visible=new Set(deviceView?grouped:engines)
+  const matches=e=>visible.has(e)&&(!es.value||installed.has(e)===(es.value==='installed'))
+  const groupState=JSON.stringify([deviceView,es.value,deviceView?groups:engines])
+  if(groupKey!==groupState){
+   groupKey=groupState
+   const list=$('patchEngines'),selected=filter.value
+   const item=e=>buttons[engines.indexOf(e)]
+   if(deviceView){
+    list.replaceChildren(...groups.available.map(item),emptyLabel,...groups.empty.map(item),otherGroup,...groups.other.map(item))
+   }else list.replaceChildren(...buttons)
+   filter.replaceChildren(new Option('all engines',''))
+   for(const e of (deviceView?grouped:engines).filter(matches))filter.add(new Option(e,e))
+   filter.value=matches(selected)?selected:''
+  }
+  emptyLabel.hidden=!groups.empty.some(matches)
+  otherGroup.hidden=!groups.other.some(matches)
+  if(deviceView&&groups.other.includes(filter.value))otherOpen=true
+  otherGroup.textContent=(otherOpen?'▾ ':'▸ ')+'not installed · '+groups.other.length
+  otherGroup.setAttribute('aria-expanded',String(otherOpen))
+
   if(filter.value&&(!matches(filter.value)||(ps.value==='missing'&&!active.has(filter.value))))filter.value=''
   for(const option of filter.options)option.hidden=!!option.value&&!matches(option.value)
   const count=engines.filter(e=>installed.has(e)).length
@@ -3105,23 +4389,24 @@ $('sendAif').onclick=()=>run(async()=>{
   function labels(select,names,counts){
    Array.from(select.options).forEach((o,i)=>o.textContent=names[i]+(counts?' · '+counts[i]:''))
   }
-  labels(es,['all engines','installed','not installed'],known?[engines.length,count,engines.length-count]:null)
+  labels(es,['all engines','installed','not installed'],known?[visible.size,count,visible.size-count]:null)
   labels(ps,['all presets','on op-1','ready to install'],synced?[subset.length,...['on op-1','missing'].map(k=>subset.filter(r=>status(r)===k).length)]:null)
   ps.options[2].disabled=es.value==='absent'
   $('scopeHint').textContent=ps.value==='missing'?ready.length+' missing · '+readyCount.size+' synths':!known?'connect op-1 to filter':!synced?'refresh to check presets':(mock?'demo · ':'')+active.size+' synths loaded'
+  if(diskPresets||source===2&&!mock)$('scopeHint').textContent=!synced&&!diskPresets?(busy?'reading presets…':'connect op-1 and refresh'):diskPresets?'disk mode · select files to save to mac':'usb midi · switch to disk mode and refresh to save .aif files'
   const pool=byEngine.filter(r=>!ps.value||status(r)===(ps.value==='present'?'on op-1':'missing'))
   buttons.forEach((b,i)=>{
    const e=engines[i],n=readyCount.get(e)||0
-   b.hidden=!matches(e)||(ps.value==='missing'&&!n)
+   b.hidden=!matches(e)||(ps.value==='missing'&&!n)||(deviceView&&!otherOpen&&groups.other.includes(e))
    b.title=e+(known?' · '+(active.has(e)?'loaded':installed.has(e)?'inactive':'not installed'):'')+(synced?' · '+n+' ready to install':'')
    b.setAttribute('aria-label',b.title)
  })
   sources.forEach((b,i)=>{b.classList.toggle('active',source===i);b.lastChild.textContent=pools[i].length})
   buttons.forEach((b,i)=>{b.classList.toggle('active',filter.value===engines[i]);b.lastChild.textContent=pool.filter(r=>r.engine===engines[i]).length})
-  generate.hidden=!filter.value
-  $('patchHeading').textContent=filter.value||'synth presets'
-  const q=search.value.toLowerCase().trim()
-  const rows=pool.filter(r=>(!filter.value||r.engine===filter.value)&&(r.name+' '+r.engine+' '+r.patch.fx_type).toLowerCase().includes(q))
+  generate.hidden=!filter.value||source===2||!synthDefaults.has(filter.value)&&!installed.has(filter.value)
+  $('patchHeading').textContent=filter.value||(source===2?'on device':'synth presets')
+  const q=searchLabel(search.value.trim())
+  const rows=pool.filter(r=>(!filter.value||r.engine===filter.value)&&searchLabel(r.name+' '+r.engine+' '+(r.patch?.fx_type||'')).includes(q))
   rows.sort((a,b)=>order*(key==='size'?a.size-b.size:a[key].localeCompare(b[key]))||a.name.localeCompare(b.name))
   if(current&&!rows.includes(current))close()
   if(playing&&!rows.includes(playing))stopAudio()
@@ -3131,7 +4416,10 @@ $('sendAif').onclick=()=>run(async()=>{
   const readyVisible=rows.filter(r=>status(r)==='missing').length
   $('pickMissing').textContent='select ready'+(synced?' ('+readyVisible+')':'')
   if(current&&$('presetHealth'))$('presetHealth').textContent=health(current)
-  const master=checkbox('select visible presets',false,on=>{for(const r of rows)on?picked.add(r):picked.delete(r)})
+  const master=checkbox('select visible presets',false,on=>{
+   const save=!!diskPresets
+   for(const r of rows)if(!on)picked.delete(r);else if(!!r.device===save)picked.add(r)
+  })
   master.id='allSounds'
   const head=$('patchHead');head.replaceChildren(master,node('span',''))
   for(const k of ['name','engine','origin','size']){
@@ -3142,7 +4430,11 @@ $('sendAif').onclick=()=>run(async()=>{
   stateHeader.title='matched by synth folder and preset name'
   head.append(stateHeader)
   const list=$('patchRows');list.replaceChildren()
-  if(!rows.length)list.append(node('div',ps.value==='missing'&&!q?'no new presets for loaded synths in this view.':filter.value&&!q&&!ps.value?'no presets here yet. click generate to create one.':'no presets found','empty'))
+  if(!rows.length&&deviceView&&groups.empty.includes(filter.value)&&!q){
+   const empty=node('div','no presets on this device · '+filter.value+' ','empty')
+   empty.append(button('browse library ↗',()=>{source=0;scopes[0]=scopes[1]='';saveScopes();reset()}))
+   list.append(empty)
+  }else if(!rows.length)list.append(node('div',source===2?(busy?'reading presets…':'no matching presets on device'):ps.value==='missing'&&!q?'no new presets for loaded synths in this view.':filter.value&&!q&&!ps.value?'no presets here yet. click generate to create one.':'no presets found','empty'))
   for(const r of rows){
    const row=node('div','','row'+(current===r?' current':''))
    const fav=stars.has(r.id),star=button(fav?'★':'☆',async()=>{
@@ -3152,12 +4444,15 @@ $('sendAif').onclick=()=>run(async()=>{
    star.setAttribute('aria-label','favourite '+r.name);star.setAttribute('aria-pressed',String(fav))
    const title=button(r.name,()=>{close();current=r;row.classList.add('current');details();panel.scrollTop=0},'name')
    const cell=node('div','','patchName');cell.append(title);title.sound=r
-   if(synthDefaults.has(r.engine))cell.append(audioButton(r,true))
+   if(r.copy>1)cell.append(node('small','copy '+r.copy))
+   if(r.cut)cell.append(node('small','truncated'))
+   if(!r.device&&synthDefaults.has(r.engine))cell.append(audioButton(r,true))
    const check=checkbox('select '+r.engine+' / '+r.name,picked.has(r),on=>on?picked.add(r):picked.delete(r))
    check.sound=r
+   if(!!r.device!==!!diskPresets){check.disabled=true;check.title=r.device?'switch to disk mode and refresh to save':'switch to usb midi to send'}
    const state=status(r),badge=node('span',state==='missing'?'ready':state,'deviceState'+(state==='missing'?' ready':''))
    badge.title=({'on op-1':'same synth folder and preset name','missing':'synth loaded · ready to install','inactive':'synth disabled or failed to load','no synth':'synth not installed','conflict':'sampler or ambiguous name · skipped','—':'refresh to check the op-1'})[state]
-   row.append(check,star,cell,node('span',r.engine),node('span',source===2&&mock?'demo':r.generated?'generated':r.origin||'workshop'),node('span',r.size<1024?r.size+' b':Math.ceil(r.size/1024)+' kb','mono'),badge);list.append(row)
+   row.append(check,star,cell,node('span',r.engine),node('span',source===2&&mock?'demo':r.generated?'generated':r.origin||'workshop'),node('span',r.size==null?'—':r.size<1024?r.size+' b':Math.ceil(r.size/1024)+' kb','mono'),badge);list.append(row)
   }
   syncSelection();markAudio()
  }
@@ -3168,6 +4463,23 @@ $('sendAif').onclick=()=>run(async()=>{
  }
  function details(){
   const r=current,p=r.patch,labels=profiles.get(r.engine)
+  if(r.device){
+   panel.hidden=false
+   panel.replaceChildren(line(node('span',r.engine+' / device'),button('×',close)),node('h2',r.name))
+   if(!diskPresets&&!uniqueDevicePreset(r,livePresets()))panel.append(node('small','duplicate or incomplete name · editing locked'))
+   panel.append(node('small',diskPresets?'original .aif · save to mac, then use + import .aif in usb midi mode to restore.':'usb midi lists names only. switch to disk mode, then click on device to save, rename or delete.'))
+   if(diskPresets){
+    panel.append(button('save to mac',()=>run(()=>backup([r])),'black'))
+    if(uniqueDevicePreset(r,lastMidiSynths?.rows)&&uniqueDevicePreset(r,diskPresets.rows)){
+     const input=node('input','');input.type='text';input.maxLength=32;input.value=r.name;input.spellcheck=false
+     input.setAttribute('aria-label','new preset name')
+     panel.append(node('hr',''),input,button('rename…',()=>run(()=>editDevice(r,'rename',input.value.trim()))),
+      button('delete…',()=>run(()=>editDevice(r,'delete',''))),node('small','verified backup before each change'))
+    }else panel.append(node('small','editing locked · refresh in usb midi first. duplicate names cannot be edited safely.'))
+    panel.append(button('show in finder ↗',()=>run(()=>bridge({diskMedia:'devicePresets',mount:diskPresets.mount,reveal:r.file}))))
+   }
+   return
+  }
   panel.hidden=false;panel.replaceChildren(line(node('span',r.engine+' / synth','mono'),button('×',close)),node('h2',p.name))
   if(r.engine==='shanti'||Object.hasOwn(workshopScreens,r.engine)){
    const image=node('img','');image.src=r.engine==='shanti'?'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE2MCIgdmlld0JveD0iMCAwIDMyMCAxNjAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8xNl85NDYwKSI+CjxyZWN0IHdpZHRoPSIzMjAiIGhlaWdodD0iMTYwIiBmaWxsPSJibGFjayIvPgo8Y2lyY2xlIGN4PSIxMjguMSIgY3k9IjQ4IiByPSIxLjUiIGZpbGw9IiMxOURCOEIiLz4KPGNpcmNsZSBjeD0iMTQ0LjEiIGN5PSI0OCIgcj0iMS41IiBmaWxsPSIjMTlEQjhCIi8+CjxjaXJjbGUgY3g9IjE2MC4xIiBjeT0iNDgiIHI9IjEuNSIgZmlsbD0iIzE5REI4QiIvPgo8Y2lyY2xlIGN4PSIxNzYuMSIgY3k9IjQ4IiByPSIxLjUiIGZpbGw9IiMxOURCOEIiLz4KPGNpcmNsZSBjeD0iMTkyLjEiIGN5PSI0OCIgcj0iMS41IiBmaWxsPSIjMTlEQjhCIi8+CjxjaXJjbGUgY3g9IjEyOC4xIiBjeT0iNjQiIHI9IjEuNSIgZmlsbD0iIzE5REI4QiIvPgo8Y2lyY2xlIGN4PSIxNDQuMSIgY3k9IjY0IiByPSIxLjUiIGZpbGw9IiMxOURCOEIiLz4KPGNpcmNsZSBjeD0iMTYwLjEiIGN5PSI2NCIgcj0iMS41IiBmaWxsPSIjMTlEQjhCIi8+CjxjaXJjbGUgY3g9IjE3Ni4xIiBjeT0iNjQiIHI9IjEuNSIgZmlsbD0iIzE5REI4QiIvPgo8Y2lyY2xlIGN4PSIxOTIuMSIgY3k9IjY0IiByPSIxLjUiIGZpbGw9IiMxOURCOEIiLz4KPGNpcmNsZSBjeD0iMTI4LjEiIGN5PSI4MCIgcj0iMS41IiBmaWxsPSIjMTlEQjhCIi8+CjxjaXJjbGUgY3g9IjE0NC4xIiBjeT0iODAiIHI9IjEuNSIgZmlsbD0iIzE5REI4QiIvPgo8Y2lyY2xlIGN4PSIxNjAuMSIgY3k9IjgwIiByPSIxLjUiIGZpbGw9IiMxOURCOEIiLz4KPGNpcmNsZSBjeD0iMTc2LjEiIGN5PSI4MCIgcj0iMS41IiBmaWxsPSIjMTlEQjhCIi8+CjxjaXJjbGUgY3g9IjE5Mi4xIiBjeT0iODAiIHI9IjEuNSIgZmlsbD0iIzE5REI4QiIvPgo8Y2lyY2xlIGN4PSIxMjguMSIgY3k9Ijk2IiByPSIxLjUiIGZpbGw9IiMxOURCOEIiLz4KPGNpcmNsZSBjeD0iMTQ0LjEiIGN5PSI5NiIgcj0iMS41IiBmaWxsPSIjMTlEQjhCIi8+CjxjaXJjbGUgY3g9IjE2MC4xIiBjeT0iOTYiIHI9IjEuNSIgZmlsbD0iIzE5REI4QiIvPgo8Y2lyY2xlIGN4PSIxNzYuMSIgY3k9Ijk2IiByPSIxLjUiIGZpbGw9IiMxOURCOEIiLz4KPGNpcmNsZSBjeD0iMTkyLjEiIGN5PSI5NiIgcj0iMS41IiBmaWxsPSIjMTlEQjhCIi8+CjxjaXJjbGUgY3g9IjEyOC4xIiBjeT0iMTEyIiByPSIxLjUiIGZpbGw9IiMxOURCOEIiLz4KPGNpcmNsZSBjeD0iMTQ0LjEiIGN5PSIxMTIiIHI9IjEuNSIgZmlsbD0iIzE5REI4QiIvPgo8Y2lyY2xlIGN4PSIxNjAuMSIgY3k9IjExMiIgcj0iMS41IiBmaWxsPSIjMTlEQjhCIi8+CjxjaXJjbGUgY3g9IjE3Ni4xIiBjeT0iMTEyIiByPSIxLjUiIGZpbGw9IiMxOURCOEIiLz4KPGNpcmNsZSBjeD0iMTkyLjEiIGN5PSIxMTIiIHI9IjEuNSIgZmlsbD0iIzE5REI4QiIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNOTYuMSAxNy4xQzk2LjcwNzUgMTcuMSA5Ny4yIDE2LjYwNzUgOTcuMiAxNkM5Ny4yIDE1LjM5MjUgOTYuNzA3NSAxNC45IDk2LjEgMTQuOUM5NS40OTI1IDE0LjkgOTUgMTUuMzkyNSA5NSAxNkM5NSAxNi42MDc1IDk1LjQ5MjUgMTcuMSA5Ni4xIDE3LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xMTIuMSAxNy4xQzExMi43MDggMTcuMSAxMTMuMiAxNi42MDc1IDExMy4yIDE2QzExMy4yIDE1LjM5MjUgMTEyLjcwOCAxNC45IDExMi4xIDE0LjlDMTExLjQ5MiAxNC45IDExMSAxNS4zOTI1IDExMSAxNkMxMTEgMTYuNjA3NSAxMTEuNDkyIDE3LjEgMTEyLjEgMTcuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTEyOC4xIDE3LjFDMTI4LjcwOCAxNy4xIDEyOS4yIDE2LjYwNzUgMTI5LjIgMTZDMTI5LjIgMTUuMzkyNSAxMjguNzA4IDE0LjkgMTI4LjEgMTQuOUMxMjcuNDkyIDE0LjkgMTI3IDE1LjM5MjUgMTI3IDE2QzEyNyAxNi42MDc1IDEyNy40OTIgMTcuMSAxMjguMSAxNy4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMTQ0LjEgMTcuMUMxNDQuNzA4IDE3LjEgMTQ1LjIgMTYuNjA3NSAxNDUuMiAxNkMxNDUuMiAxNS4zOTI1IDE0NC43MDggMTQuOSAxNDQuMSAxNC45QzE0My40OTIgMTQuOSAxNDMgMTUuMzkyNSAxNDMgMTZDMTQzIDE2LjYwNzUgMTQzLjQ5MiAxNy4xIDE0NC4xIDE3LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xNjAuMSAxNy4xQzE2MC43MDggMTcuMSAxNjEuMiAxNi42MDc1IDE2MS4yIDE2QzE2MS4yIDE1LjM5MjUgMTYwLjcwOCAxNC45IDE2MC4xIDE0LjlDMTU5LjQ5MiAxNC45IDE1OSAxNS4zOTI1IDE1OSAxNkMxNTkgMTYuNjA3NSAxNTkuNDkyIDE3LjEgMTYwLjEgMTcuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTE3Ni4xIDE3LjFDMTc2LjcwOCAxNy4xIDE3Ny4yIDE2LjYwNzUgMTc3LjIgMTZDMTc3LjIgMTUuMzkyNSAxNzYuNzA4IDE0LjkgMTc2LjEgMTQuOUMxNzUuNDkyIDE0LjkgMTc1IDE1LjM5MjUgMTc1IDE2QzE3NSAxNi42MDc1IDE3NS40OTIgMTcuMSAxNzYuMSAxNy4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMTkyLjEgMTcuMUMxOTIuNzA4IDE3LjEgMTkzLjIgMTYuNjA3NSAxOTMuMiAxNkMxOTMuMiAxNS4zOTI1IDE5Mi43MDggMTQuOSAxOTIuMSAxNC45QzE5MS40OTIgMTQuOSAxOTEgMTUuMzkyNSAxOTEgMTZDMTkxIDE2LjYwNzUgMTkxLjQ5MiAxNy4xIDE5Mi4xIDE3LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0yMDguMSAxNy4xQzIwOC43MDggMTcuMSAyMDkuMiAxNi42MDc1IDIwOS4yIDE2QzIwOS4yIDE1LjM5MjUgMjA4LjcwOCAxNC45IDIwOC4xIDE0LjlDMjA3LjQ5MiAxNC45IDIwNyAxNS4zOTI1IDIwNyAxNkMyMDcgMTYuNjA3NSAyMDcuNDkyIDE3LjEgMjA4LjEgMTcuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTIyNC4xIDE3LjFDMjI0LjcwOCAxNy4xIDIyNS4yIDE2LjYwNzUgMjI1LjIgMTZDMjI1LjIgMTUuMzkyNSAyMjQuNzA4IDE0LjkgMjI0LjEgMTQuOUMyMjMuNDkyIDE0LjkgMjIzIDE1LjM5MjUgMjIzIDE2QzIyMyAxNi42MDc1IDIyMy40OTIgMTcuMSAyMjQuMSAxNy4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNOTYuMSAzMy4xQzk2LjcwNzUgMzMuMSA5Ny4yIDMyLjYwNzUgOTcuMiAzMkM5Ny4yIDMxLjM5MjUgOTYuNzA3NSAzMC45IDk2LjEgMzAuOUM5NS40OTI1IDMwLjkgOTUgMzEuMzkyNSA5NSAzMkM5NSAzMi42MDc1IDk1LjQ5MjUgMzMuMSA5Ni4xIDMzLjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xMTIuMSAzMy4xQzExMi43MDggMzMuMSAxMTMuMiAzMi42MDc1IDExMy4yIDMyQzExMy4yIDMxLjM5MjUgMTEyLjcwOCAzMC45IDExMi4xIDMwLjlDMTExLjQ5MiAzMC45IDExMSAzMS4zOTI1IDExMSAzMkMxMTEgMzIuNjA3NSAxMTEuNDkyIDMzLjEgMTEyLjEgMzMuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTEyOC4xIDMzLjFDMTI4LjcwOCAzMy4xIDEyOS4yIDMyLjYwNzUgMTI5LjIgMzJDMTI5LjIgMzEuMzkyNSAxMjguNzA4IDMwLjkgMTI4LjEgMzAuOUMxMjcuNDkyIDMwLjkgMTI3IDMxLjM5MjUgMTI3IDMyQzEyNyAzMi42MDc1IDEyNy40OTIgMzMuMSAxMjguMSAzMy4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMTQ0LjEgMzMuMUMxNDQuNzA4IDMzLjEgMTQ1LjIgMzIuNjA3NSAxNDUuMiAzMkMxNDUuMiAzMS4zOTI1IDE0NC43MDggMzAuOSAxNDQuMSAzMC45QzE0My40OTIgMzAuOSAxNDMgMzEuMzkyNSAxNDMgMzJDMTQzIDMyLjYwNzUgMTQzLjQ5MiAzMy4xIDE0NC4xIDMzLjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xNjAuMSAzMy4xQzE2MC43MDggMzMuMSAxNjEuMiAzMi42MDc1IDE2MS4yIDMyQzE2MS4yIDMxLjM5MjUgMTYwLjcwOCAzMC45IDE2MC4xIDMwLjlDMTU5LjQ5MiAzMC45IDE1OSAzMS4zOTI1IDE1OSAzMkMxNTkgMzIuNjA3NSAxNTkuNDkyIDMzLjEgMTYwLjEgMzMuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTE3Ni4xIDMzLjFDMTc2LjcwOCAzMy4xIDE3Ny4yIDMyLjYwNzUgMTc3LjIgMzJDMTc3LjIgMzEuMzkyNSAxNzYuNzA4IDMwLjkgMTc2LjEgMzAuOUMxNzUuNDkyIDMwLjkgMTc1IDMxLjM5MjUgMTc1IDMyQzE3NSAzMi42MDc1IDE3NS40OTIgMzMuMSAxNzYuMSAzMy4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMTkyLjEgMzMuMUMxOTIuNzA4IDMzLjEgMTkzLjIgMzIuNjA3NSAxOTMuMiAzMkMxOTMuMiAzMS4zOTI1IDE5Mi43MDggMzAuOSAxOTIuMSAzMC45QzE5MS40OTIgMzAuOSAxOTEgMzEuMzkyNSAxOTEgMzJDMTkxIDMyLjYwNzUgMTkxLjQ5MiAzMy4xIDE5Mi4xIDMzLjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0yMDguMSAzMy4xQzIwOC43MDggMzMuMSAyMDkuMiAzMi42MDc1IDIwOS4yIDMyQzIwOS4yIDMxLjM5MjUgMjA4LjcwOCAzMC45IDIwOC4xIDMwLjlDMjA3LjQ5MiAzMC45IDIwNyAzMS4zOTI1IDIwNyAzMkMyMDcgMzIuNjA3NSAyMDcuNDkyIDMzLjEgMjA4LjEgMzMuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTIyNC4xIDMzLjFDMjI0LjcwOCAzMy4xIDIyNS4yIDMyLjYwNzUgMjI1LjIgMzJDMjI1LjIgMzEuMzkyNSAyMjQuNzA4IDMwLjkgMjI0LjEgMzAuOUMyMjMuNDkyIDMwLjkgMjIzIDMxLjM5MjUgMjIzIDMyQzIyMyAzMi42MDc1IDIyMy40OTIgMzMuMSAyMjQuMSAzMy4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNOTYuMSA0OS4xQzk2LjcwNzUgNDkuMSA5Ny4yIDQ4LjYwNzUgOTcuMiA0OEM5Ny4yIDQ3LjM5MjUgOTYuNzA3NSA0Ni45IDk2LjEgNDYuOUM5NS40OTI1IDQ2LjkgOTUgNDcuMzkyNSA5NSA0OEM5NSA0OC42MDc1IDk1LjQ5MjUgNDkuMSA5Ni4xIDQ5LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xMTIuMSA0OS4xQzExMi43MDggNDkuMSAxMTMuMiA0OC42MDc1IDExMy4yIDQ4QzExMy4yIDQ3LjM5MjUgMTEyLjcwOCA0Ni45IDExMi4xIDQ2LjlDMTExLjQ5MiA0Ni45IDExMSA0Ny4zOTI1IDExMSA0OEMxMTEgNDguNjA3NSAxMTEuNDkyIDQ5LjEgMTEyLjEgNDkuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTIwOC4xIDQ5LjFDMjA4LjcwOCA0OS4xIDIwOS4yIDQ4LjYwNzUgMjA5LjIgNDhDMjA5LjIgNDcuMzkyNSAyMDguNzA4IDQ2LjkgMjA4LjEgNDYuOUMyMDcuNDkyIDQ2LjkgMjA3IDQ3LjM5MjUgMjA3IDQ4QzIwNyA0OC42MDc1IDIwNy40OTIgNDkuMSAyMDguMSA0OS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMjI0LjEgNDkuMUMyMjQuNzA4IDQ5LjEgMjI1LjIgNDguNjA3NSAyMjUuMiA0OEMyMjUuMiA0Ny4zOTI1IDIyNC43MDggNDYuOSAyMjQuMSA0Ni45QzIyMy40OTIgNDYuOSAyMjMgNDcuMzkyNSAyMjMgNDhDMjIzIDQ4LjYwNzUgMjIzLjQ5MiA0OS4xIDIyNC4xIDQ5LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik05Ni4xIDY1LjFDOTYuNzA3NSA2NS4xIDk3LjIgNjQuNjA3NSA5Ny4yIDY0Qzk3LjIgNjMuMzkyNSA5Ni43MDc1IDYyLjkgOTYuMSA2Mi45Qzk1LjQ5MjUgNjIuOSA5NSA2My4zOTI1IDk1IDY0Qzk1IDY0LjYwNzUgOTUuNDkyNSA2NS4xIDk2LjEgNjUuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTExMi4xIDY1LjFDMTEyLjcwOCA2NS4xIDExMy4yIDY0LjYwNzUgMTEzLjIgNjRDMTEzLjIgNjMuMzkyNSAxMTIuNzA4IDYyLjkgMTEyLjEgNjIuOUMxMTEuNDkyIDYyLjkgMTExIDYzLjM5MjUgMTExIDY0QzExMSA2NC42MDc1IDExMS40OTIgNjUuMSAxMTIuMSA2NS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMjA4LjEgNjUuMUMyMDguNzA4IDY1LjEgMjA5LjIgNjQuNjA3NSAyMDkuMiA2NEMyMDkuMiA2My4zOTI1IDIwOC43MDggNjIuOSAyMDguMSA2Mi45QzIwNy40OTIgNjIuOSAyMDcgNjMuMzkyNSAyMDcgNjRDMjA3IDY0LjYwNzUgMjA3LjQ5MiA2NS4xIDIwOC4xIDY1LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0yMjQuMSA2NS4xQzIyNC43MDggNjUuMSAyMjUuMiA2NC42MDc1IDIyNS4yIDY0QzIyNS4yIDYzLjM5MjUgMjI0LjcwOCA2Mi45IDIyNC4xIDYyLjlDMjIzLjQ5MiA2Mi45IDIyMyA2My4zOTI1IDIyMyA2NEMyMjMgNjQuNjA3NSAyMjMuNDkyIDY1LjEgMjI0LjEgNjUuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTk2LjEgODEuMUM5Ni43MDc1IDgxLjEgOTcuMiA4MC42MDc1IDk3LjIgODBDOTcuMiA3OS4zOTI1IDk2LjcwNzUgNzguOSA5Ni4xIDc4LjlDOTUuNDkyNSA3OC45IDk1IDc5LjM5MjUgOTUgODBDOTUgODAuNjA3NSA5NS40OTI1IDgxLjEgOTYuMSA4MS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMTEyLjEgODEuMUMxMTIuNzA4IDgxLjEgMTEzLjIgODAuNjA3NSAxMTMuMiA4MEMxMTMuMiA3OS4zOTI1IDExMi43MDggNzguOSAxMTIuMSA3OC45QzExMS40OTIgNzguOSAxMTEgNzkuMzkyNSAxMTEgODBDMTExIDgwLjYwNzUgMTExLjQ5MiA4MS4xIDExMi4xIDgxLjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0yMDguMSA4MS4xQzIwOC43MDggODEuMSAyMDkuMiA4MC42MDc1IDIwOS4yIDgwQzIwOS4yIDc5LjM5MjUgMjA4LjcwOCA3OC45IDIwOC4xIDc4LjlDMjA3LjQ5MiA3OC45IDIwNyA3OS4zOTI1IDIwNyA4MEMyMDcgODAuNjA3NSAyMDcuNDkyIDgxLjEgMjA4LjEgODEuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTIyNC4xIDgxLjFDMjI0LjcwOCA4MS4xIDIyNS4yIDgwLjYwNzUgMjI1LjIgODBDMjI1LjIgNzkuMzkyNSAyMjQuNzA4IDc4LjkgMjI0LjEgNzguOUMyMjMuNDkyIDc4LjkgMjIzIDc5LjM5MjUgMjIzIDgwQzIyMyA4MC42MDc1IDIyMy40OTIgODEuMSAyMjQuMSA4MS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNOTYuMSA5Ny4xQzk2LjcwNzUgOTcuMSA5Ny4yIDk2LjYwNzUgOTcuMiA5NkM5Ny4yIDk1LjM5MjUgOTYuNzA3NSA5NC45IDk2LjEgOTQuOUM5NS40OTI1IDk0LjkgOTUgOTUuMzkyNSA5NSA5NkM5NSA5Ni42MDc1IDk1LjQ5MjUgOTcuMSA5Ni4xIDk3LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xMTIuMSA5Ny4xQzExMi43MDggOTcuMSAxMTMuMiA5Ni42MDc1IDExMy4yIDk2QzExMy4yIDk1LjM5MjUgMTEyLjcwOCA5NC45IDExMi4xIDk0LjlDMTExLjQ5MiA5NC45IDExMSA5NS4zOTI1IDExMSA5NkMxMTEgOTYuNjA3NSAxMTEuNDkyIDk3LjEgMTEyLjEgOTcuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTIwOC4xIDk3LjFDMjA4LjcwOCA5Ny4xIDIwOS4yIDk2LjYwNzUgMjA5LjIgOTZDMjA5LjIgOTUuMzkyNSAyMDguNzA4IDk0LjkgMjA4LjEgOTQuOUMyMDcuNDkyIDk0LjkgMjA3IDk1LjM5MjUgMjA3IDk2QzIwNyA5Ni42MDc1IDIwNy40OTIgOTcuMSAyMDguMSA5Ny4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMjI0LjEgOTcuMUMyMjQuNzA4IDk3LjEgMjI1LjIgOTYuNjA3NSAyMjUuMiA5NkMyMjUuMiA5NS4zOTI1IDIyNC43MDggOTQuOSAyMjQuMSA5NC45QzIyMy40OTIgOTQuOSAyMjMgOTUuMzkyNSAyMjMgOTZDMjIzIDk2LjYwNzUgMjIzLjQ5MiA5Ny4xIDIyNC4xIDk3LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik05Ni4xIDExMy4xQzk2LjcwNzUgMTEzLjEgOTcuMiAxMTIuNjA4IDk3LjIgMTEyQzk3LjIgMTExLjM5MyA5Ni43MDc1IDExMC45IDk2LjEgMTEwLjlDOTUuNDkyNSAxMTAuOSA5NSAxMTEuMzkzIDk1IDExMkM5NSAxMTIuNjA4IDk1LjQ5MjUgMTEzLjEgOTYuMSAxMTMuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTExMi4xIDExMy4xQzExMi43MDggMTEzLjEgMTEzLjIgMTEyLjYwOCAxMTMuMiAxMTJDMTEzLjIgMTExLjM5MyAxMTIuNzA4IDExMC45IDExMi4xIDExMC45QzExMS40OTIgMTEwLjkgMTExIDExMS4zOTMgMTExIDExMkMxMTEgMTEyLjYwOCAxMTEuNDkyIDExMy4xIDExMi4xIDExMy4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMjA4LjEgMTEzLjFDMjA4LjcwOCAxMTMuMSAyMDkuMiAxMTIuNjA4IDIwOS4yIDExMkMyMDkuMiAxMTEuMzkzIDIwOC43MDggMTEwLjkgMjA4LjEgMTEwLjlDMjA3LjQ5MiAxMTAuOSAyMDcgMTExLjM5MyAyMDcgMTEyQzIwNyAxMTIuNjA4IDIwNy40OTIgMTEzLjEgMjA4LjEgMTEzLjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0yMjQuMSAxMTMuMUMyMjQuNzA4IDExMy4xIDIyNS4yIDExMi42MDggMjI1LjIgMTEyQzIyNS4yIDExMS4zOTMgMjI0LjcwOCAxMTAuOSAyMjQuMSAxMTAuOUMyMjMuNDkyIDExMC45IDIyMyAxMTEuMzkzIDIyMyAxMTJDMjIzIDExMi42MDggMjIzLjQ5MiAxMTMuMSAyMjQuMSAxMTMuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTk2LjEgMTI5LjFDOTYuNzA3NSAxMjkuMSA5Ny4yIDEyOC42MDggOTcuMiAxMjhDOTcuMiAxMjcuMzkzIDk2LjcwNzUgMTI2LjkgOTYuMSAxMjYuOUM5NS40OTI1IDEyNi45IDk1IDEyNy4zOTMgOTUgMTI4Qzk1IDEyOC42MDggOTUuNDkyNSAxMjkuMSA5Ni4xIDEyOS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMTEyLjEgMTI5LjFDMTEyLjcwOCAxMjkuMSAxMTMuMiAxMjguNjA4IDExMy4yIDEyOEMxMTMuMiAxMjcuMzkzIDExMi43MDggMTI2LjkgMTEyLjEgMTI2LjlDMTExLjQ5MiAxMjYuOSAxMTEgMTI3LjM5MyAxMTEgMTI4QzExMSAxMjguNjA4IDExMS40OTIgMTI5LjEgMTEyLjEgMTI5LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xMjguMSAxMjkuMUMxMjguNzA4IDEyOS4xIDEyOS4yIDEyOC42MDggMTI5LjIgMTI4QzEyOS4yIDEyNy4zOTMgMTI4LjcwOCAxMjYuOSAxMjguMSAxMjYuOUMxMjcuNDkyIDEyNi45IDEyNyAxMjcuMzkzIDEyNyAxMjhDMTI3IDEyOC42MDggMTI3LjQ5MiAxMjkuMSAxMjguMSAxMjkuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTE0NC4xIDEyOS4xQzE0NC43MDggMTI5LjEgMTQ1LjIgMTI4LjYwOCAxNDUuMiAxMjhDMTQ1LjIgMTI3LjM5MyAxNDQuNzA4IDEyNi45IDE0NC4xIDEyNi45QzE0My40OTIgMTI2LjkgMTQzIDEyNy4zOTMgMTQzIDEyOEMxNDMgMTI4LjYwOCAxNDMuNDkyIDEyOS4xIDE0NC4xIDEyOS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMTYwLjEgMTI5LjFDMTYwLjcwOCAxMjkuMSAxNjEuMiAxMjguNjA4IDE2MS4yIDEyOEMxNjEuMiAxMjcuMzkzIDE2MC43MDggMTI2LjkgMTYwLjEgMTI2LjlDMTU5LjQ5MiAxMjYuOSAxNTkgMTI3LjM5MyAxNTkgMTI4QzE1OSAxMjguNjA4IDE1OS40OTIgMTI5LjEgMTYwLjEgMTI5LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xNzYuMSAxMjkuMUMxNzYuNzA4IDEyOS4xIDE3Ny4yIDEyOC42MDggMTc3LjIgMTI4QzE3Ny4yIDEyNy4zOTMgMTc2LjcwOCAxMjYuOSAxNzYuMSAxMjYuOUMxNzUuNDkyIDEyNi45IDE3NSAxMjcuMzkzIDE3NSAxMjhDMTc1IDEyOC42MDggMTc1LjQ5MiAxMjkuMSAxNzYuMSAxMjkuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTE5Mi4xIDEyOS4xQzE5Mi43MDggMTI5LjEgMTkzLjIgMTI4LjYwOCAxOTMuMiAxMjhDMTkzLjIgMTI3LjM5MyAxOTIuNzA4IDEyNi45IDE5Mi4xIDEyNi45QzE5MS40OTIgMTI2LjkgMTkxIDEyNy4zOTMgMTkxIDEyOEMxOTEgMTI4LjYwOCAxOTEuNDkyIDEyOS4xIDE5Mi4xIDEyOS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMjA4LjEgMTI5LjFDMjA4LjcwOCAxMjkuMSAyMDkuMiAxMjguNjA4IDIwOS4yIDEyOEMyMDkuMiAxMjcuMzkzIDIwOC43MDggMTI2LjkgMjA4LjEgMTI2LjlDMjA3LjQ5MiAxMjYuOSAyMDcgMTI3LjM5MyAyMDcgMTI4QzIwNyAxMjguNjA4IDIwNy40OTIgMTI5LjEgMjA4LjEgMTI5LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0yMjQuMSAxMjkuMUMyMjQuNzA4IDEyOS4xIDIyNS4yIDEyOC42MDggMjI1LjIgMTI4QzIyNS4yIDEyNy4zOTMgMjI0LjcwOCAxMjYuOSAyMjQuMSAxMjYuOUMyMjMuNDkyIDEyNi45IDIyMyAxMjcuMzkzIDIyMyAxMjhDMjIzIDEyOC42MDggMjIzLjQ5MiAxMjkuMSAyMjQuMSAxMjkuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTk2LjEgMTQ1LjFDOTYuNzA3NSAxNDUuMSA5Ny4yIDE0NC42MDggOTcuMiAxNDRDOTcuMiAxNDMuMzkzIDk2LjcwNzUgMTQyLjkgOTYuMSAxNDIuOUM5NS40OTI1IDE0Mi45IDk1IDE0My4zOTMgOTUgMTQ0Qzk1IDE0NC42MDggOTUuNDkyNSAxNDUuMSA5Ni4xIDE0NS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMTEyLjEgMTQ1LjFDMTEyLjcwOCAxNDUuMSAxMTMuMiAxNDQuNjA4IDExMy4yIDE0NEMxMTMuMiAxNDMuMzkzIDExMi43MDggMTQyLjkgMTEyLjEgMTQyLjlDMTExLjQ5MiAxNDIuOSAxMTEgMTQzLjM5MyAxMTEgMTQ0QzExMSAxNDQuNjA4IDExMS40OTIgMTQ1LjEgMTEyLjEgMTQ1LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xMjguMSAxNDUuMUMxMjguNzA4IDE0NS4xIDEyOS4yIDE0NC42MDggMTI5LjIgMTQ0QzEyOS4yIDE0My4zOTMgMTI4LjcwOCAxNDIuOSAxMjguMSAxNDIuOUMxMjcuNDkyIDE0Mi45IDEyNyAxNDMuMzkzIDEyNyAxNDRDMTI3IDE0NC42MDggMTI3LjQ5MiAxNDUuMSAxMjguMSAxNDUuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTE0NC4xIDE0NS4xQzE0NC43MDggMTQ1LjEgMTQ1LjIgMTQ0LjYwOCAxNDUuMiAxNDRDMTQ1LjIgMTQzLjM5MyAxNDQuNzA4IDE0Mi45IDE0NC4xIDE0Mi45QzE0My40OTIgMTQyLjkgMTQzIDE0My4zOTMgMTQzIDE0NEMxNDMgMTQ0LjYwOCAxNDMuNDkyIDE0NS4xIDE0NC4xIDE0NS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMTYwLjEgMTQ1LjFDMTYwLjcwOCAxNDUuMSAxNjEuMiAxNDQuNjA4IDE2MS4yIDE0NEMxNjEuMiAxNDMuMzkzIDE2MC43MDggMTQyLjkgMTYwLjEgMTQyLjlDMTU5LjQ5MiAxNDIuOSAxNTkgMTQzLjM5MyAxNTkgMTQ0QzE1OSAxNDQuNjA4IDE1OS40OTIgMTQ1LjEgMTYwLjEgMTQ1LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0xNzYuMSAxNDUuMUMxNzYuNzA4IDE0NS4xIDE3Ny4yIDE0NC42MDggMTc3LjIgMTQ0QzE3Ny4yIDE0My4zOTMgMTc2LjcwOCAxNDIuOSAxNzYuMSAxNDIuOUMxNzUuNDkyIDE0Mi45IDE3NSAxNDMuMzkzIDE3NSAxNDRDMTc1IDE0NC42MDggMTc1LjQ5MiAxNDUuMSAxNzYuMSAxNDUuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggb3BhY2l0eT0iMC42NSIgZD0iTTE5Mi4xIDE0NS4xQzE5Mi43MDggMTQ1LjEgMTkzLjIgMTQ0LjYwOCAxOTMuMiAxNDRDMTkzLjIgMTQzLjM5MyAxOTIuNzA4IDE0Mi45IDE5Mi4xIDE0Mi45QzE5MS40OTIgMTQyLjkgMTkxIDE0My4zOTMgMTkxIDE0NEMxOTEgMTQ0LjYwOCAxOTEuNDkyIDE0NS4xIDE5Mi4xIDE0NS4xWiIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBvcGFjaXR5PSIwLjY1IiBkPSJNMjA4LjEgMTQ1LjFDMjA4LjcwOCAxNDUuMSAyMDkuMiAxNDQuNjA4IDIwOS4yIDE0NEMyMDkuMiAxNDMuMzkzIDIwOC43MDggMTQyLjkgMjA4LjEgMTQyLjlDMjA3LjQ5MiAxNDIuOSAyMDcgMTQzLjM5MyAyMDcgMTQ0QzIwNyAxNDQuNjA4IDIwNy40OTIgMTQ1LjEgMjA4LjEgMTQ1LjFaIiBmaWxsPSIjNTQ4NEQxIi8+CjxwYXRoIG9wYWNpdHk9IjAuNjUiIGQ9Ik0yMjQuMSAxNDUuMUMyMjQuNzA4IDE0NS4xIDIyNS4yIDE0NC42MDggMjI1LjIgMTQ0QzIyNS4yIDE0My4zOTMgMjI0LjcwOCAxNDIuOSAyMjQuMSAxNDIuOUMyMjMuNDkyIDE0Mi45IDIyMyAxNDMuMzkzIDIyMyAxNDRDMjIzIDE0NC42MDggMjIzLjQ5MiAxNDUuMSAyMjQuMSAxNDUuMVoiIGZpbGw9IiM1NDg0RDEiLz4KPHBhdGggZD0iTTE2NC4xIDQ0QzE2Ni4zNSA0Ni4yNSAxNjYuMzUgNDkuNzUgMTY0LjEgNTJMMTU2LjEgNjBDMTUzLjg1IDYyLjI1IDE1My44NSA2NS43NSAxNTYuMSA2OEMxNTguMzUgNzAuMjUgMTYxLjg1IDcwLjI1IDE2NC4xIDY4QzE2Ni4zNSA2NS43NSAxNjYuMzUgNjIuMjUgMTY0LjEgNjBMMTU2LjEgNTJDMTUzLjg1IDQ5Ljc1IDE1My44NSA0Ni4yNSAxNTYuMSA0NEMxNTguMzUgNDEuNzUgMTYxLjg1IDQxLjc1IDE2NC4xIDQ0WiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iI0YxRjJGMCIvPgo8cGF0aCBkPSJNMTMyLjEgNDRMMTQwLjEgNTJMMTQ4LjEgNjBDMTUwLjM1IDYyLjI1IDE1MC4zNSA2NS43NSAxNDguMSA2OEwxNDAuMSA3NkwxMzIuMSA4NEMxMjkuODUgODYuMjUgMTI2LjM1IDg2LjI1IDEyNC4xIDg0QzEyMS44NSA4MS43NSAxMjEuODUgNzguMjUgMTI0LjEgNzZDMTI2LjM1IDczLjc1IDEyOS44NSA3My43NSAxMzIuMSA3NkwxNDAuMSA4NEwxNDguMSA5MkMxNTAuMzUgOTQuMjUgMTUwLjM1IDk3Ljc1IDE0OC4xIDEwMEwxNDAuMSAxMDhMMTMyLjEgMTE2QzEyOS44NSAxMTguMjUgMTI2LjM1IDExOC4yNSAxMjQuMSAxMTZDMTIxLjg1IDExMy43NSAxMjEuODUgMTEwLjI1IDEyNC4xIDEwOEwxMzIuMSAxMDBMMTQwLjEgOTJMMTQ4LjEgODRMMTU2LjEgNzZDMTU4LjM1IDczLjc1IDE2MS44NSA3My43NSAxNjQuMSA3NkwxNzIuMSA4NEwxODAuMSA5MkwxODguMSAxMDBMMTk2LjEgMTA4QzE5OC4zNSAxMTAuMjUgMTk4LjM1IDExMy43NSAxOTYuMSAxMTZDMTkzLjg1IDExOC4yNSAxOTAuMzUgMTE4LjI1IDE4OC4xIDExNkwxODAuMSAxMDhMMTcyLjEgMTAwQzE2OS44NSA5Ny43NSAxNjkuODUgOTQuMjUgMTcyLjEgOTJMMTgwLjEgODRMMTg4LjEgNzZDMTkwLjM1IDczLjc1IDE5My44NSA3My43NSAxOTYuMSA3NkMxOTguMzUgNzguMjUgMTk4LjM1IDgxLjc1IDE5Ni4xIDg0QzE5My44NSA4Ni4yNSAxOTAuMzUgODYuMjUgMTg4LjEgODRMMTgwLjEgNzZMMTcyLjEgNjhDMTY5Ljg1IDY1Ljc1IDE2OS44NSA2Mi4yNSAxNzIuMSA2MEwxODAuMSA1MkwxODguMSA0NEMxOTAuMzUgNDEuNzUgMTkzLjg1IDQxLjc1IDE5Ni4xIDQ0QzE5OC4zNSA0Ni4yNSAxOTguMzUgNDkuNzUgMTk2LjEgNTJMMTg4LjEgNjBMMTgwLjEgNjhMMTcyLjEgNzZMMTY0LjEgODRDMTYxLjg1IDg2LjI1IDE1OC4zNSA4Ni4yNSAxNTYuMSA4NEwxNDguMSA3NkwxNDAuMSA2OEwxMzIuMSA2MEwxMjQuMSA1MkMxMjEuODUgNDkuNzUgMTIxLjg1IDQ2LjI1IDEyNC4xIDQ0QzEyNi4zNSA0MS43NSAxMjkuODUgNDEuNzUgMTMyLjEgNDRaIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjRjFGMkYwIi8+CjxwYXRoIGQ9Ik0xMzIuMSA1MkwxMjQuMSA2MEMxMjEuODUgNjIuMjUgMTIxLjg1IDY1Ljc1IDEyNC4xIDY4QzEyNi4zNSA3MC4yNSAxMjkuODUgNzAuMjUgMTMyLjEgNjhMMTQwLjEgNjBMMTQ4LjEgNTJDMTUwLjM1IDQ5Ljc1IDE1MC4zNSA0Ni4yNSAxNDguMSA0NEMxNDUuODUgNDEuNzUgMTQyLjM1IDQxLjc1IDE0MC4xIDQ0TDEzMi4xIDUyWiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iI0YxRjJGMCIvPgo8cGF0aCBkPSJNMTY0LjEgOTJDMTY2LjM1IDk0LjI1IDE2Ni4zNSA5Ny43NSAxNjQuMSAxMDBMMTU2LjEgMTA4QzE1My44NSAxMTAuMjUgMTUzLjg1IDExMy43NSAxNTYuMSAxMTZDMTU4LjM1IDExOC4yNSAxNjEuODUgMTE4LjI1IDE2NC4xIDExNkMxNjYuMzUgMTEzLjc1IDE2Ni4zNSAxMTAuMjUgMTY0LjEgMTA4TDE1Ni4xIDEwMEMxNTMuODUgOTcuNzUgMTUzLjg1IDk0LjI1IDE1Ni4xIDkyQzE1OC4zNSA4OS43NSAxNjEuODUgODkuNzUgMTY0LjEgOTJaIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjRjFGMkYwIi8+CjxwYXRoIGQ9Ik0xODAuMSA0NEwxODguMSA1MkwxOTYuMSA2MEMxOTguMzUgNjIuMjUgMTk4LjM1IDY1Ljc1IDE5Ni4xIDY4QzE5My44NSA3MC4yNSAxOTAuMzUgNzAuMjUgMTg4LjEgNjhMMTgwLjEgNjBMMTcyLjEgNTJDMTY5Ljg1IDQ5Ljc1IDE2OS44NSA0Ni4yNSAxNzIuMSA0NEMxNzQuMzUgNDEuNzUgMTc3Ljg1IDQxLjc1IDE4MC4xIDQ0WiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iI0YxRjJGMCIvPgo8cGF0aCBkPSJNMTMyLjEgOTJMMTQwLjEgMTAwTDE0OC4xIDEwOEMxNTAuMzUgMTEwLjI1IDE1MC4zNSAxMTMuNzUgMTQ4LjEgMTE2QzE0NS44NSAxMTguMjUgMTQyLjM1IDExOC4yNSAxNDAuMSAxMTZMMTMyLjEgMTA4TDEyNC4xIDEwMEMxMjEuODUgOTcuNzUgMTIxLjg1IDk0LjI1IDEyNC4xIDkyQzEyNi4zNSA4OS43NSAxMjkuODUgODkuNzUgMTMyLjEgOTJaIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjRjFGMkYwIi8+CjxwYXRoIGQ9Ik0xODAuMSAxMDBMMTcyLjEgMTA4QzE2OS44NSAxMTAuMjUgMTY5Ljg1IDExMy43NSAxNzIuMSAxMTZDMTc0LjM1IDExOC4yNSAxNzcuODUgMTE4LjI1IDE4MC4xIDExNkwxODguMSAxMDhMMTk2LjEgMTAwQzE5OC4zNSA5Ny43NSAxOTguMzUgOTQuMjUgMTk2LjEgOTJDMTkzLjg1IDg5Ljc1IDE5MC4zNSA4OS43NSAxODguMSA5MkwxODAuMSAxMDBaIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSIjRjFGMkYwIi8+CjxwYXRoIGQ9Ik00My44MDg0IDY4LjMzMDNDNDUuNzM2IDY0LjYxOTcgNDcuOTA0NiA2NS4wODM1IDUwLjMxNDIgNjkuNzIxOEM1MS43NTk5IDY2LjAxMTIgNTMuNjg3NSA2Ni4yNDMxIDU2LjA5NzEgNzAuNDE3NUM1OC4wMjQ3IDY2LjI0MzEgNjAuMTkzMyA2Ni4wMTEyIDYyLjYwMjggNjkuNzIxOEM2NC41MzA1IDY2LjQ3NSA2Ni40NTgxIDY2LjAxMTIgNjguMzg1NyA2OC4zMzAzTTQwLjE5NDEgNjQuMTU1OUg3MkM2OS41OTA1IDcwLjY0OTQgNjQuMjg5NSA3My44OTYyIDU2LjA5NzEgNzMuODk2MkM0OC4zODY1IDczLjg5NjIgNDMuMDg1NSA3MC42NDk0IDQwLjE5NDEgNjQuMTU1OVoiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2U9IiNGMUYyRjAiLz4KPGVsbGlwc2UgY3g9IjQ2LjQwNjIiIGN5PSI1OC45OTM2IiByeD0iMC42OTU3NTUiIHJ5PSIwLjY4MTgxOSIgZmlsbD0iIzU0ODREMSIvPgo8ZWxsaXBzZSBjeD0iNTAuMjgyNCIgY3k9IjU4Ljk5MzYiIHJ4PSIwLjY5NTc1NSIgcnk9IjAuNjgxODE5IiBmaWxsPSIjNTQ4NEQxIi8+CjxlbGxpcHNlIGN4PSI1NC4xNTg5IiBjeT0iNTguOTkzNiIgcng9IjAuNjk1NzU1IiByeT0iMC42ODE4MTkiIGZpbGw9IiM1NDg0RDEiLz4KPGVsbGlwc2UgY3g9IjU4LjAzNTIiIGN5PSI1OC45OTM2IiByeD0iMC42OTU3NTUiIHJ5PSIwLjY4MTgxOSIgZmlsbD0iIzU0ODREMSIvPgo8ZWxsaXBzZSBjeD0iNjEuOTExNiIgY3k9IjU4Ljk5MzYiIHJ4PSIwLjY5NTc1NSIgcnk9IjAuNjgxODE5IiBmaWxsPSIjNTQ4NEQxIi8+CjxlbGxpcHNlIGN4PSI2NS43ODgiIGN5PSI1OC45OTM2IiByeD0iMC42OTU3NTUiIHJ5PSIwLjY4MTgxOSIgZmlsbD0iIzU0ODREMSIvPgo8ZWxsaXBzZSBjeD0iNDguMzQ0NCIgY3k9IjU2LjI2NjIiIHJ4PSIwLjY5NTc1NSIgcnk9IjAuNjgxODE5IiBmaWxsPSIjNTQ4NEQxIi8+CjxlbGxpcHNlIGN4PSI1Mi4yMjA4IiBjeT0iNTYuMjY2MiIgcng9IjAuNjk1NzU1IiByeT0iMC42ODE4MTkiIGZpbGw9IiM1NDg0RDEiLz4KPGVsbGlwc2UgY3g9IjU2LjA5NzEiIGN5PSI1Ni4yNjYyIiByeD0iMC42OTU3NTUiIHJ5PSIwLjY4MTgxOSIgZmlsbD0iIzU0ODREMSIvPgo8ZWxsaXBzZSBjeD0iNTkuOTczMyIgY3k9IjU2LjI2NjIiIHJ4PSIwLjY5NTc1NSIgcnk9IjAuNjgxODE5IiBmaWxsPSIjNTQ4NEQxIi8+CjxlbGxpcHNlIGN4PSI2My44NDk3IiBjeT0iNTYuMjY2MiIgcng9IjAuNjk1NzU1IiByeT0iMC42ODE4MTkiIGZpbGw9IiM1NDg0RDEiLz4KPGVsbGlwc2UgY3g9IjUwLjI4MjQiIGN5PSI1My41Mzg5IiByeD0iMC42OTU3NTUiIHJ5PSIwLjY4MTgxOSIgZmlsbD0iIzU0ODREMSIvPgo8ZWxsaXBzZSBjeD0iNTQuMTU4OSIgY3k9IjUzLjUzODkiIHJ4PSIwLjY5NTc1NSIgcnk9IjAuNjgxODE5IiBmaWxsPSIjNTQ4NEQxIi8+CjxlbGxpcHNlIGN4PSI1OC4wMzUyIiBjeT0iNTMuNTM4OSIgcng9IjAuNjk1NzU1IiByeT0iMC42ODE4MTkiIGZpbGw9IiM1NDg0RDEiLz4KPGVsbGlwc2UgY3g9IjYxLjkxMTYiIGN5PSI1My41Mzg5IiByeD0iMC42OTU3NTUiIHJ5PSIwLjY4MTgxOSIgZmlsbD0iIzU0ODREMSIvPgo8ZWxsaXBzZSBjeD0iNTIuMjIwOCIgY3k9IjUwLjgxMTciIHJ4PSIwLjY5NTc1NSIgcnk9IjAuNjgxODE5IiBmaWxsPSIjNTQ4NEQxIi8+CjxlbGxpcHNlIGN4PSI1Ni4wOTcxIiBjeT0iNTAuODExNyIgcng9IjAuNjk1NzU1IiByeT0iMC42ODE4MTkiIGZpbGw9IiM1NDg0RDEiLz4KPGVsbGlwc2UgY3g9IjU5Ljk3MzMiIGN5PSI1MC44MTE3IiByeD0iMC42OTU3NTUiIHJ5PSIwLjY4MTgxOSIgZmlsbD0iIzU0ODREMSIvPgo8ZWxsaXBzZSBjeD0iNTQuMTU4OSIgY3k9IjQ4LjA4NDUiIHJ4PSIwLjY5NTc1NSIgcnk9IjAuNjgxODE5IiBmaWxsPSIjNTQ4NEQxIi8+CjxlbGxpcHNlIGN4PSI1OC4wMzUyIiBjeT0iNDguMDg0NSIgcng9IjAuNjk1NzU1IiByeT0iMC42ODE4MTkiIGZpbGw9IiM1NDg0RDEiLz4KPGVsbGlwc2UgY3g9IjU2LjA5NzEiIGN5PSI0NS4zNTcyIiByeD0iMC42OTU3NTUiIHJ5PSIwLjY4MTgxOSIgZmlsbD0iIzU0ODREMSIvPgo8cGF0aCBkPSJNMjIuODkyOSAyNS44MDM2TDMxLjE1ODcgMjUuMDc1Mkw0NC42ODcgMjAuMjMwN0M0Ni4zNzgxIDE5Ljc2OTMgNDguMDY5MSAyMCA0OS43NjAyIDIwLjkyMjhMNTkuOTA2NCAyNS43NjczQzYxLjAzMzggMjYuMjI4NiA2MS41OTc0IDI3LjE1MTQgNjEuNTk3NCAyOC41MzU1TDY1LjgyNSAzNS40NTYzQzY2LjM4ODcgMzYuODQwNCA2NS44MjUgMzcuNTMyNSA2NC4xMzQgMzcuNTMyNUM2My4wMDY2IDM3LjUzMjUgNjIuMTYxMSAzNy4wNzExIDYxLjU5NzQgMzYuMTQ4M0w1Ni41MjQzIDMxLjMwMzhMNDkuNzYwMiAyOC41MzU1TDQ3LjIyMzYgMzAuNjExOEw1My45ODc4IDM0LjA3MjFDNTUuNjc4OCAzNS40NTYzIDU1Ljk2MDYgMzYuNjA5NyA1NC44MzMzIDM3LjUzMjVMNDMuODQxNSAzNi44NDA0TDMzLjY5NTMgMzQuNzY0MkwyMiAzNS40NTYzIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlPSIjRjFGMkYwIi8+CjxwYXRoIGQ9Ik00MC40MTU0IDEwMy4yNjlINDMuOTE0MVYxMzIuMTA1SDQ5LjgxMDlWMTMzLjQ3OUg0My45MTQxVjE0NS44NTJINDIuNTUyNFYxMzMuNDc5SDI0LjExNDNWMTMwLjQwNkw0MC40MTU0IDEwMy4yNjlaTTQyLjU1MjQgMTMyLjEwNVYxMDQuNjQySDQxLjE4MjVMMjUuNDc1OSAxMzAuNzlWMTMyLjEwNUg0Mi41NTI0WiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiM2MzhCRkYiLz4KPHBhdGggZD0iTTUzLjQ4MTkgMTAzLjI2OUg3NS41MDc2VjEwNC42MjhINTQuODYxN1YxMjkuMjRDNTUuMTcwMyAxMjguNjQ4IDU1LjUzODIgMTI4LjA2MiA1NS45NzMgMTI3LjUwMkM1Ny43MjI0IDEyNS4yNTMgNjAuNTM0OSAxMjMuNDc1IDY0LjgwMjMgMTIzLjQ3NUM3MC43MTQ3IDEyMy40NzUgNzUuNTA3NiAxMjguMTk3IDc1LjUwNzYgMTM0LjAyMVYxMzQuNjYzQzc1LjUwNzYgMTQwLjg0MyA3MC40MjI2IDE0NS44NTIgNjQuMTQ5OCAxNDUuODUySDU0LjE3MThWMTQ0LjQ5M0g2NC4xNDk4QzY5LjY2MDUgMTQ0LjQ5MyA3NC4xMjc4IDE0MC4wOTIgNzQuMTI3OCAxMzQuNjYzVjEzNC4wMjFDNzQuMTI3OCAxMjguOTQ3IDY5Ljk1MjYgMTI0LjgzNCA2NC44MDIzIDEyNC44MzRDNjAuOTg0NiAxMjQuODM0IDU4LjU2OTIgMTI2LjM5OSA1Ny4wNjgzIDEyOC4zMjlDNTUuNTQ0NCAxMzAuMjg4IDU0Ljk0MjUgMTMyLjY1NiA1NC44NjA4IDEzNC4yMTlMNTMuNDgxOSAxMzQuMTg0VjEwMy4yNjlaIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iIzYzOEJGRiIvPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDFfMTZfOTQ2MCkiPgo8cGF0aCBkPSJNMjU4LjIxOSA4My44NTI3QzI1OC45IDgzLjc4NDYgMjU5LjYzMiA4My42NTI3IDI2MC40MTUgODMuNDU2OUMyNjEuMTk4IDgzLjI2MTEgMjYxLjkyNiA4Mi45OTMgMjYyLjU5OCA4Mi42NTI0QzI2My4yNzEgODIuMzEyIDI2My44MjggODEuODkwNiAyNjQuMjcxIDgxLjM4ODRDMjY0LjcxNCA4MC44ODYyIDI2NC45MzUgODAuMjk0NiAyNjQuOTM1IDc5LjYxMzZDMjY0LjkzNSA3OS4wNjg4IDI2NC44NTQgNzguNjEzNCAyNjQuNjkyIDc4LjI0NzRDMjY0LjUzMSA3Ny44ODEzIDI2NC4zMzEgNzcuNTgzNCAyNjQuMDkyIDc3LjM1MzZDMjYzLjg1NCA3Ny4xMjM3IDI2My42MDcgNzYuOTU3NyAyNjMuMzUyIDc2Ljg1NTZDMjYzLjA5NiA3Ni43NTM1IDI2Mi44NjcgNzYuNzAyNCAyNjIuNjYyIDc2LjcwMjRDMjYyLjM3MyA3Ni43MDI0IDI2Mi4wNjIgNzYuNzQwNyAyNjEuNzMgNzYuODE3M0MyNjEuMzk4IDc2Ljg5MzkgMjYxLjA0MSA3Ny4wNzI2IDI2MC42NTggNzcuMzUzNkMyNjAuMjc1IDc3LjYzNDUgMjU5Ljg2NiA3OC4wNDczIDI1OS40MzIgNzguNTkyMUMyNTguOTk4IDc5LjEzNjkgMjU4LjUzNCA3OS44Nzc1IDI1OC4wNCA4MC44MTM4TDI1My4yNjUgNzguNTkyMUMyNTMuNTU0IDc3Ljk3OTIgMjUzLjk1NCA3Ny4zMTUzIDI1NC40NjUgNzYuNjAwMkMyNTQuOTc2IDc1Ljg4NTIgMjU1LjYwNiA3NS4yMjEyIDI1Ni4zNTUgNzQuNjA4NEMyNTcuMTA0IDczLjk5NTUgMjU3Ljk4OSA3My40ODQ3IDI1OS4wMSA3My4wNzYyQzI2MC4wMzIgNzIuNjY3NiAyNjEuMTk4IDcyLjQ2MzMgMjYyLjUwOSA3Mi40NjMzQzI2My41NDcgNzIuNDYzMyAyNjQuNTU2IDcyLjYxMjIgMjY1LjUzNSA3Mi45MTAyQzI2Ni41MTQgNzMuMjA4MSAyNjcuMzc4IDczLjY1OTIgMjY4LjEyNyA3NC4yNjM2QzI2OC44NzYgNzQuODY4IDI2OS40NzYgNzUuNjEyOCAyNjkuOTI3IDc2LjQ5ODFDMjcwLjM3OSA3Ny4zODM0IDI3MC42MDQgNzguNDEzMyAyNzAuNjA0IDc5LjU4ODFDMjcwLjYwNCA4MC41NzU1IDI3MC4zODcgODEuNDc3OCAyNjkuOTUzIDgyLjI5NUMyNjkuNTE5IDgzLjExMjEgMjY4LjkxIDgzLjg0NDIgMjY4LjEyNyA4NC40OTExQzI2OS4xNjYgODQuNzEyNCAyNzAuMDEzIDg0Ljk4OTEgMjcwLjY2OCA4NS4zMjExQzI3MS4zMjMgODUuNjUzIDI3MS44OTggODUuOTgwOCAyNzIuMzkyIDg2LjMwNDNDMjcyLjgxNyA4Ni41OTM2IDI3My4xOTIgODYuODIzNSAyNzMuNTE1IDg2Ljk5MzdDMjczLjgzOSA4Ny4xNjQgMjc0LjE0NSA4Ny4yNDkxIDI3NC40MzUgODcuMjQ5MUMyNzQuNzU4IDg3LjI0OTEgMjc1LjAyNiA4Ny4wMDIyIDI3NS4yMzkgODYuNTA4NUMyNzUuNDUyIDg2LjAxNDggMjc1LjY3MyA4NS40MDIgMjc1LjkwMyA4NC42Njk5QzI3Ni4xMzMgODMuOTM3OCAyNzYuNDE0IDgzLjEzNzcgMjc2Ljc0NiA4Mi4yNjk0QzI3Ny4wNzggODEuNDAxMiAyNzcuNTIgODAuNjAxIDI3OC4wNzQgNzkuODY5QzI3OC42MjcgNzkuMTM2OSAyNzkuMzI5IDc4LjUyNCAyODAuMTggNzguMDMwM0MyODEuMDMyIDc3LjUzNjYgMjgyLjEwNCA3Ny4yODk3IDI4My4zOTggNzcuMjg5N0MyODQuNTIyIDc3LjI4OTcgMjg1LjUzOSA3Ny40Mzg3IDI4Ni40NSA3Ny43MzY2QzI4Ny4zNjEgNzguMDM0NSAyODguMTY5IDc4LjQzODkgMjg4Ljg3NiA3OC45NDk2QzI4OS41ODIgNzkuNDYwNCAyOTAuMTk1IDgwLjA1NjIgMjkwLjcxNCA4MC43MzcyQzI5MS4yMzQgODEuNDE4MiAyOTEuNjY0IDgyLjEzMzIgMjkyLjAwNCA4Mi44ODIzQzI5Mi4zNDUgODMuNjMxNCAyOTIuNTk2IDg0LjM5NzUgMjkyLjc1NyA4NS4xODA2QzI5Mi45MTkgODUuOTYzNyAyOTMgODYuNzIxMyAyOTMgODcuNDUzNEMyOTMgODkuMDE5NiAyOTIuNzk2IDkwLjQxMTQgMjkyLjM4NyA5MS42Mjg3QzI5MS45NzkgOTIuODQ1OSAyOTEuNDI1IDkzLjg3MTYgMjkwLjcyNyA5NC43MDU5QzI5MC4wMjkgOTUuNTQwMSAyODkuMjI1IDk2LjE3NDIgMjg4LjMxNCA5Ni42MDg0QzI4Ny40MDMgOTcuMDQyNSAyODYuNDU0IDk3LjI1OTUgMjg1LjQ2NyA5Ny4yNTk1QzI4NC42MTUgOTcuMjU5NSAyODMuODI4IDk3LjE1MzEgMjgzLjEwNCA5Ni45NDAzQzI4Mi4zODEgOTYuNzI3NSAyODEuNzIxIDk2LjQzMzggMjgxLjEyNSA5Ni4wNTkzQzI4MC41MyA5NS42ODQ4IDI3OS45OTcgOTUuMjU5MiAyNzkuNTI5IDk0Ljc4MjVDMjc5LjA2MSA5NC4zMDU4IDI3OC42NTcgOTMuNzk1IDI3OC4zMTYgOTMuMjUwM0wyODEuMjI4IDg5LjcyNjJDMjgxLjQ0OSA5MC4wNjY3IDI4MS43MDggOTAuNDMyNyAyODIuMDA2IDkwLjgyNDJDMjgyLjMwNCA5MS4yMTU4IDI4Mi42MTUgOTEuNTczMyAyODIuOTM4IDkxLjg5NjhDMjgzLjI2MiA5Mi4yMjAzIDI4My41ODEgOTIuNDg4NCAyODMuODk2IDkyLjcwMTJDMjg0LjIxMSA5Mi45MTQgMjg0LjUwNSA5My4wMjA1IDI4NC43NzcgOTMuMDIwNUMyODUuMTUyIDkzLjAyMDUgMjg1LjQ5MiA5Mi44NzU3IDI4NS43OTkgOTIuNTg2M0MyODYuMTA1IDkyLjI5NjkgMjg2LjM3MyA5MS44OTY4IDI4Ni42MDMgOTEuMzg2MUMyODYuODMzIDkwLjg3NTMgMjg3LjAxMiA5MC4yNzEgMjg3LjEzOSA4OS41NzNDMjg3LjI2NyA4OC44NzUgMjg3LjMzMSA4OC4xMTc0IDI4Ny4zMzEgODcuMzAwMkMyODcuMzMxIDg2LjQ2NiAyODcuMjM3IDg1LjY5NTYgMjg3LjA1IDg0Ljk4OTFDMjg2Ljg2MyA4NC4yODI2IDI4Ni41OTUgODMuNjc0IDI4Ni4yNDUgODMuMTYzMkMyODUuODk2IDgyLjY1MjUgMjg1LjQ4NCA4Mi4yNTI0IDI4NS4wMDcgODEuOTYzQzI4NC41MyA4MS42NzM2IDI4NC4wMDMgODEuNTI4OCAyODMuNDI0IDgxLjUyODhDMjgyLjk4MSA4MS41Mjg4IDI4Mi42MDcgODEuNjY5MyAyODIuMyA4MS45NTAyQzI4MS45OTQgODIuMjMxMSAyODEuNzM0IDgyLjU5MjkgMjgxLjUyMSA4My4wMzU1QzI4MS4zMDggODMuNDc4MiAyODEuMTMgODMuOTc2MSAyODAuOTg1IDg0LjUyOTRDMjgwLjg0IDg1LjA4MjcgMjgwLjcxNyA4NS42MjMyIDI4MC42MTUgODYuMTUxQzI4MC40NzggODYuODE1IDI4MC4zMjEgODcuNDc0NyAyODAuMTQyIDg4LjEzMDFDMjc5Ljk2MyA4OC43ODU2IDI3OS42OTEgODkuMzY4NyAyNzkuMzI1IDg5Ljg3OTRDMjc4Ljk1OSA5MC4zOTAyIDI3OC40NjUgOTAuODAzIDI3Ny44NDQgOTEuMTE4QzI3Ny4yMjIgOTEuNDMyOSAyNzYuMzkzIDkxLjU5MDQgMjc1LjM1NCA5MS41OTA0QzI3NS4wMzEgOTEuNTkwNCAyNzQuNzUgOTEuNTczMyAyNzQuNTExIDkxLjUzOTNDMjc0LjI3MyA5MS41MDUyIDI3NC4wNTIgOTEuNDU0MiAyNzMuODQ3IDkxLjM4NjFDMjczLjg4MSA5MS42NzU1IDI3My45MTUgOTEuOTczNCAyNzMuOTUgOTIuMjc5OUMyNzMuOTg0IDkyLjU4NjMgMjc0LjAwMSA5Mi44OTI4IDI3NC4wMDEgOTMuMTk5MkMyNzQuMDAxIDk0LjI3MTcgMjczLjc5NiA5NS4zNCAyNzMuMzg4IDk2LjQwNDFDMjcyLjk3OSA5Ny40NjgxIDI3Mi4zNjIgOTguNDIxNSAyNzEuNTM2IDk5LjI2NDJDMjcwLjcxMSAxMDAuMTA3IDI2OS42NzYgMTAwLjc5MiAyNjguNDM0IDEwMS4zMkMyNjcuMTkxIDEwMS44NDggMjY1Ljc0NCAxMDIuMTEyIDI2NC4wOTIgMTAyLjExMkMyNjIuNjYyIDEwMi4xMTIgMjYxLjMzIDEwMS44OTkgMjYwLjA5NiAxMDEuNDczQzI1OC44NjEgMTAxLjA0OCAyNTcuNzI1IDEwMC40ODEgMjU2LjY4NyA5OS43NzQ5QzI1NS42NDggOTkuMDY4NCAyNTQuNzEyIDk4LjI1NTUgMjUzLjg3OCA5Ny4zMzYyQzI1My4wNDMgOTYuNDE2OCAyNTIuMzA3IDk1LjQ1OTIgMjUxLjY2OSA5NC40NjMzQzI1MS4wMyA5My40NjczIDI1MC40OSA5Mi40NjcxIDI1MC4wNDcgOTEuNDYyN0MyNDkuNjA0IDkwLjQ1ODIgMjQ5LjI1NSA4OS41MjE5IDI0OSA4OC42NTM3TDI1My41NzEgODUuODk1NkMyNTQuMjM1IDg3LjY0OTIgMjU0Ljk0NiA4OS4yNTggMjU1LjcwMyA5MC43MjIxQzI1Ni40NjEgOTIuMTg2MiAyNTcuMjc4IDkzLjQ1MDMgMjU4LjE1NSA5NC41MTQzQzI1OS4wMzIgOTUuNTc4NCAyNTkuOTY4IDk2LjQwNDEgMjYwLjk2NCA5Ni45OTE0QzI2MS45NiA5Ny41Nzg4IDI2My4wMTEgOTcuODcyNCAyNjQuMTE4IDk3Ljg3MjRDMjY0LjgzMyA5Ny44NzI0IDI2NS40NTQgOTcuNzIzNSAyNjUuOTgyIDk3LjQyNTVDMjY2LjUxIDk3LjEyNzYgMjY2Ljk0OCA5Ni43MzYgMjY3LjI5NyA5Ni4yNTA4QzI2Ny42NDYgOTUuNzY1NiAyNjcuOTA2IDk1LjIyMDggMjY4LjA3NiA5NC42MTY1QzI2OC4yNDYgOTQuMDEyMSAyNjguMzMxIDkzLjQwMzUgMjY4LjMzMSA5Mi43OTA2QzI2OC4zMzEgOTEuNzUyMSAyNjguMTUzIDkwLjg3NTMgMjY3Ljc5NSA5MC4xNjAzQzI2Ny40MzggODkuNDQ1MyAyNjYuOTc0IDg4Ljg3NDkgMjY2LjQwMyA4OC40NDkzQzI2NS44MzMgODguMDIzNyAyNjUuMTgyIDg3LjcxNzMgMjY0LjQ1IDg3LjUzQzI2My43MTggODcuMzQyNyAyNjIuOTg2IDg3LjI0OTEgMjYyLjI1NCA4Ny4yNDkxQzI2MS43MDkgODcuMjQ5MSAyNjAuNjg3IDg3LjM3NjggMjU5LjE4OSA4Ny42MzIxTDI1OC4yMTkgODMuODUyN1pNMjc1LjU4NCA3My44Njc4QzI3NC4zMDcgNzMuODY3OCAyNzMuMTMyIDczLjcyNzMgMjcyLjA2IDczLjQ0NjRDMjcwLjk4NyA3My4xNjU1IDI2OS45OTYgNzIuNzYxMiAyNjkuMDg1IDcyLjIzMzRDMjY4LjE3NCA3MS43MDU3IDI2Ny4zMjcgNzEuMDY3MyAyNjYuNTQ0IDcwLjMxODJDMjY1Ljc2MSA2OS41NjkxIDI2NS4wMTIgNjguNzI2NCAyNjQuMjk3IDY3Ljc5TDI2Ny43MTkgNjMuOTU5NUMyNjcuODM4IDY0LjE0NjggMjY4LjAyNSA2NC40MTQ5IDI2OC4yOCA2NC43NjM5QzI2OC41MzYgNjUuMTEyOSAyNjguODQyIDY1LjQ5NiAyNjkuMiA2NS45MTMxQzI2OS41NTcgNjYuMzMwMiAyNjkuOTcgNjYuNzYgMjcwLjQzOCA2Ny4yMDI3QzI3MC45MDYgNjcuNjQ1MyAyNzEuNDA5IDY4LjA0NTQgMjcxLjk0NSA2OC40MDI5QzI3Mi40ODEgNjguNzYwNCAyNzMuMDU2IDY5LjA1NDEgMjczLjY2OSA2OS4yODM5QzI3NC4yODEgNjkuNTEzOCAyNzQuOTIgNjkuNjI4NyAyNzUuNTg0IDY5LjYyODdDMjc2LjI0OCA2OS42Mjg3IDI3Ni44ODYgNjkuNTEzOCAyNzcuNDk5IDY5LjI4MzlDMjc4LjExMiA2OS4wNTQxIDI3OC42OTEgNjguNzYwNCAyNzkuMjM2IDY4LjQwMjlDMjc5Ljc4IDY4LjA0NTQgMjgwLjI4MyA2Ny42NDUzIDI4MC43NDIgNjcuMjAyN0MyODEuMjAyIDY2Ljc2IDI4MS42MTUgNjYuMzMwMiAyODEuOTgxIDY1LjkxMzFDMjgyLjM0NyA2NS40OTYgMjgyLjY1OCA2NS4xMTI5IDI4Mi45MTMgNjQuNzYzOUMyODMuMTY4IDY0LjQxNDkgMjgzLjM2NCA2NC4xNDY4IDI4My41IDYzLjk1OTVMMjg2LjkyMiA2Ny43OUMyODYuMjA3IDY4LjcyNjQgMjg1LjQ1OCA2OS41NjkxIDI4NC42NzUgNzAuMzE4MkMyODMuODkyIDcxLjA2NzMgMjgzLjA0MSA3MS43MDU3IDI4Mi4xMjEgNzIuMjMzNEMyODEuMjAyIDcyLjc2MTIgMjgwLjIwNiA3My4xNjU1IDI3OS4xMzMgNzMuNDQ2NEMyNzguMDYxIDczLjcyNzMgMjc2Ljg3OCA3My44Njc4IDI3NS41ODQgNzMuODY3OFpNMjcxLjUyNCA2My4zMjExQzI3MS41MjQgNjIuODYxNCAyNzEuNjMgNjIuNDMxNSAyNzEuODQzIDYyLjAzMTRDMjcyLjA1NiA2MS42MzE0IDI3Mi4zNDEgNjEuMjgyNCAyNzIuNjk4IDYwLjk4NDVDMjczLjA1NiA2MC42ODY1IDI3My40NzcgNjAuNDQ4MiAyNzMuOTYyIDYwLjI2OTRDMjc0LjQ0NyA2MC4wOTA3IDI3NC45NzEgNjAuMDAxMyAyNzUuNTMzIDYwLjAwMTNDMjc2LjA3OCA2MC4wMDEzIDI3Ni41OTcgNjAuMDkwNyAyNzcuMDkxIDYwLjI2OTRDMjc3LjU4NCA2MC40NDgyIDI3OC4wMTQgNjAuNjg2NSAyNzguMzggNjAuOTg0NUMyNzguNzQ2IDYxLjI4MjQgMjc5LjAzNiA2MS42MzE0IDI3OS4yNDggNjIuMDMxNEMyNzkuNDYxIDYyLjQzMTUgMjc5LjU2OCA2Mi44NjE0IDI3OS41NjggNjMuMzIxMUMyNzkuNTY4IDYzLjc2MzcgMjc5LjQ2MSA2NC4xODUxIDI3OS4yNDggNjQuNTg1MUMyNzkuMDM2IDY0Ljk4NTIgMjc4Ljc0NiA2NS4zMzQyIDI3OC4zOCA2NS42MzIyQzI3OC4wMTQgNjUuOTMwMSAyNzcuNTg0IDY2LjE2ODQgMjc3LjA5MSA2Ni4zNDcyQzI3Ni41OTcgNjYuNTI2IDI3Ni4wNzggNjYuNjE1MyAyNzUuNTMzIDY2LjYxNTNDMjc0Ljk3MSA2Ni42MTUzIDI3NC40NDcgNjYuNTI2IDI3My45NjIgNjYuMzQ3MkMyNzMuNDc3IDY2LjE2ODQgMjczLjA1NiA2NS45MzAxIDI3Mi42OTggNjUuNjMyMkMyNzIuMzQxIDY1LjMzNDIgMjcyLjA1NiA2NC45ODUyIDI3MS44NDMgNjQuNTg1MUMyNzEuNjMgNjQuMTg1MSAyNzEuNTI0IDYzLjc2MzcgMjcxLjUyNCA2My4zMjExWiIgZmlsbD0iI0ZGNDIzRiIvPgo8L2c+CjxyZWN0IHg9IjI0NCIgeT0iMjIiIHdpZHRoPSI1NC4wNjU4IiBoZWlnaHQ9IjE4LjAyMTkiIGZpbGw9IiMxOURCOEIiLz4KPGcgYXJpYS1sYWJlbD0iUEVBQ0UiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI1My43OSAyNS43NSkgc2NhbGUoMC41MjkyMyAwLjUyOTIzKSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjY1IiBzdHJva2UtbGluZWNhcD0ic3F1YXJlIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwLjAwIDApIiBkPSJNMC4wIDE5Ljg0Vi0wLjBIMy45N0M2LjcxIC0wLjAgOC45NCAyLjIyIDguOTQgNC45NkM4Ljk0IDcuNyA2LjcxIDkuOTIgMy45NyA5LjkySDAuMCIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzLjA0IDApIiBkPSJNOC45MyAxOS44NEgwLjBWLTAuMEg4LjkzTTAuMCA5LjkySDcuOTQiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNi4wNyAwKSIgZD0iTTAuMCAxOS44NCAwLjAgMTkuMzUgNS40NiAtMC4wSDYuNDVMMTEuOTEgMTkuMzVWMTkuODRNMS45OCAxMi45SDkuOTIiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0Mi4wOCAwKSIgZD0iTTkuOTIgMTQuODhDOS45MiAxNy42MiA3LjcgMTkuODQgNC45NiAxOS44NEMyLjIyIDE5Ljg0IDAuMCAxNy42MiAwLjAgMTQuODhWNC45NkMwLjAgMi4yMiAyLjIyIC0wLjAgNC45NiAtMC4wQzcuNyAtMC4wIDkuOTIgMi4yMiA5LjkyIDQuOTYiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1Ni4xMCAwKSIgZD0iTTguOTMgMTkuODRIMC4wVi0wLjBIOC45M00wLjAgOS45Mkg3Ljk0Ii8+PC9nPgo8ZyBhcmlhLWxhYmVsPSJIQVJNT05ZIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNC41NiA4NS4zNSkgc2NhbGUoMC41MTkxNSAwLjUxOTE1KSIgc3Ryb2tlPSIjMTlEQjhCIiBzdHJva2Utd2lkdGg9IjEuNjUiIHN0cm9rZS1saW5lY2FwPSJzcXVhcmUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAuMDAgMCkiIGQ9Ik0wLjAgLTAuMFYxOS44NE05LjkyIC0wLjBWMTkuODRNMC4wIDkuOTJIOS45MiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0LjAyIDApIiBkPSJNMC4wIDE5Ljg0IDAuMCAxOS4zNSA1LjQ2IC0wLjBINi40NUwxMS45MSAxOS4zNVYxOS44NE0xLjk4IDEyLjlIOS45MiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwLjAzIDApIiBkPSJNMC4wIDE5Ljg0Vi0wLjBIMy45N0M2LjcxIC0wLjAgOC45MyAyLjIyIDguOTMgNC45NkM4LjkzIDcuNyA2LjcxIDkuOTIgMy45NyA5LjkySDAuOTlMNy45NCAxOS4zNVYxOS44NCIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQzLjA2IDApIiBkPSJNMC4wIDE5Ljg0Vi0wLjBIMC45OUw1LjQ2IDExLjlINi40NUwxMC45MSAtMC4wSDExLjlWMTkuODQiLz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1OS4wNiAwKSIgZD0iTTAuMCA1LjQ1VjE0LjM5QzAuMCAxNy40IDIuNDQgMTkuODQgNS40NiAxOS44NEM4LjQ3IDE5Ljg0IDEwLjkyIDE3LjQgMTAuOTIgMTQuMzlWMTQuMzlWMTQuMzlWNS40NUMxMC45MiAyLjQ0IDguNDcgLTAuMCA1LjQ2IC0wLjBDMi40NCAtMC4wIDAuMCAyLjQ0IDAuMCA1LjQ1WiIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc0LjA4IDApIiBkPSJNMC4wIDE5Ljg0Vi0wLjBIMC45OUw4LjkzIDE5Ljg0SDkuOTJWLTAuMCIvPjxwYXRoIHRyYW5zZm9ybT0idHJhbnNsYXRlKDg4LjEwIDApIiBkPSJNMC4wIC0wLjBWMC45OUw0Ljk2IDEwLjkxTDkuOTIgMC45OVYtMC4wTTQuOTYgMTAuOTFWMTkuODQiLz48L2c+CjxwYXRoIGQ9Ik0yNjkgMTQwTDI2Ny41IDE0Mi45SDI3OUwyNzcuNSAxNDAiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0id2hpdGUiLz4KPHBhdGggZD0iTTI1OC44IDEzMUMyNjYgMTMyLjUgMjc3IDEzMi41IDI4MiAxMzAuNUwyODkuMiAxMjguNUwyODYgMTMzLjVDMjgzIDEzOCAyNzkgMTQwIDI3MyAxNDBDMjY2IDE0MCAyNjEgMTM3IDI1OC44IDEzMVoiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0id2hpdGUiLz4KPHBhdGggZD0iTTI1OC44IDEzMUMyNjYgMTM1IDI3OSAxMzUuNSAyODYgMTMzLjUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0id2hpdGUiLz4KPHBhdGggZD0iTTI4NS41IDEzMEwyODYgMTI3LjUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0id2hpdGUiLz4KPHBhdGggZD0iTTI4NSAxMTJDMjg0LjggMTE3IDI4OSAxMTkuNSAyODguNSAxMjNDMjg4LjIgMTI1LjIgMjg3IDEyNi4zIDI4NS4zIDEyNi4zQzI4Mi45IDEyNi4zIDI4MS41IDEyNC42IDI4MS44IDEyMi4yQzI4Mi4xIDExOC44IDI4NC4yIDExNi41IDI4NSAxMTJaIiBmaWxsPSIjRkYwMDAwIi8+CjwvZz4KPGRlZnM+CjxjbGlwUGF0aCBpZD0iY2xpcDBfMTZfOTQ2MCI+CjxyZWN0IHdpZHRoPSIzMjAiIGhlaWdodD0iMTYwIiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8Y2xpcFBhdGggaWQ9ImNsaXAxXzE2Xzk0NjAiPgo8cmVjdCB3aWR0aD0iNDQiIGhlaWdodD0iNDIuMTEyOSIgZmlsbD0id2hpdGUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0OSA2MCkiLz4KPC9jbGlwUGF0aD4KPC9kZWZzPgo8L3N2Zz4K':workshopScreens[r.engine];image.alt=r.engine+' reference screen';image.title=image.alt;panel.append(image)
@@ -3198,7 +4510,7 @@ $('sendAif').onclick=()=>run(async()=>{
   panel.append(links)
   const healthLine=node('small',health(r));healthLine.id='presetHealth'
   panel.append(node('hr',''),healthLine)
-  if(!mock){
+  if(!mock&&!diskPresets){
    const transfer=button('send to op-1',()=>{
     window.stopAudition?.()
     run(()=>sendPreset(r,()=>current===r))
@@ -3220,8 +4532,11 @@ $('sendAif').onclick=()=>run(async()=>{
  }
  filter.onchange=search.oninput=reset
  window.presetDemo=()=>{
+  folders.drum=folders.sampler=mock?'':'/icloud'
+  if(!mock&&['drum','sampler'].includes(presetKind))refreshChops()
+  ++seqRequest;demoSequences.length=0;seqFolder=seqKey='';$('seqDock').replaceChildren();$('seqDock').dirty=false
   scopes.splice(0,2,...(mock?['','']:realScopes))
-  picked.clear();missingOnly=false;presetSnapshot=null;source=0;demoSet.clear();filter.value='';search.value=''
+  picked.clear();missingOnly=false;drumSnapshot=null;presetSnapshot=null;diskPresets=null;source=0;demoSet.clear();filter.value='';search.value=''
   updateEngines()
   if(mock)for(const engine of installedEngines(inventory))for(const r of bank.filter(x=>x.engine===engine).slice(0,3))demoSet.add(r.id)
   reset()

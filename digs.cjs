@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
+const media=fs.readFileSync('media.js','utf8')
+const start=media.indexOf(' function digCopyName(')
+const copy=vm.runInNewContext(media.slice(media.indexOf(' function folderOf('),media.indexOf(' function encode('))+media.slice(start,media.indexOf(' async function copyDig('))+';digCopyName')
+const rows=[]
+for(let i=0;i<110;i++){
+ const name=copy('Léopard et moi · pad 3 · 4-bar hook.wav','files/test',rows)
+ assert.match(name,/^[a-z0-9_-]{1,8}\.wav$/)
+ assert(!rows.some(r=>r.name===name))
+ rows.push({name,path:'library/files/test/'+name})
+}
+assert.equal(copy('Léopard et moi.wav','clips',rows),'leoparde.wav')
+assert.equal(copy('春.wav','clips',rows),'dig.wav')
+console.log('DIG copy names, accents, collisions and folder isolation OK')
+const window={}
+vm.runInNewContext(fs.readFileSync('sample.js','utf8'),{window})
+const {digInfo,digLabel}=window
+const first=digInfo('Example - Title · pad 2 · 4-bar hook · 107 bpm · G#m.wav')
+assert.equal(digLabel(first),'Title')
+assert.deepEqual([first.artist,first.bpm,first.bars,first.key],['Example','107','4','G#m'])
+assert.equal(digInfo('Demo · 1-beat hook.wav').bars,'1 beat')
+assert.equal(digInfo('Voice · 2-bar loop · 123 bpm · D (vox).wav').key,'D')
+assert.equal(digInfo('field.wav').name,'field')
+assert.equal(digInfo('field.wav').bpm,'—')
+const grid=(bars,seconds)=>window.digGrid({name:'Artist - Clip · pad 1 · '+bars+' hook · 120 bpm · Cm.wav',lo:0,hi:Math.round(44100*seconds)})
+assert.equal(grid('1-beat',.5).count,4)
+assert.equal(grid('1-bar',2).count,4)
+assert.equal(grid('2-bar',4).count,8)
+assert.equal(grid('4-bar',8.01).count,16)
+assert.equal(grid('8-bar',15.94).count,16)
+assert.equal(grid('4-bar',7),null)
+assert.equal(window.digGrid({name:'plain.wav'}),null)

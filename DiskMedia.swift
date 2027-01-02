@@ -216,7 +216,32 @@ final class DiskMedia {
         let path=u.standardizedFileURL.path
         try ensure(path.hasPrefix(root.standardizedFileURL.path+"/") && u.resolvingSymlinksInPath().path==path,"unsafe disk path")
     }
-    func scan(_ root:URL)throws -> Obj {
+    // Raw DIG exports live outside the OP-1 mirror. Only derived files are synced.
+    private func saveDig(_ root:URL,_ name:String,_ bytes:Data)throws -> String {
+        let stem=(name as NSString).deletingPathExtension
+        try ensure(!stem.isEmpty && !name.hasPrefix(".") && !name.contains("/") && !name.utf8.contains(0) && name.lowercased().hasSuffix(".wav") && bytes.count<=64000000 && bytes.count>=44 && bytes.starts(with:Data("RIFF".utf8)) && bytes[8..<12]==Data("WAVE".utf8),"choose a wav up to 64 mb")
+        let temp=fm.temporaryDirectory.appendingPathComponent(UUID().uuidString+".wav")
+        try bytes.write(to:temp,options:.withoutOverwriting)
+        defer {try? fm.removeItem(at:temp)}
+        _=try DiskAudio(temp,"digs")
+        let dir=root.appendingPathComponent("DIG Chops")
+        try safe(dir,root)
+        try fm.createDirectory(at:dir,withIntermediateDirectories:true)
+        for n in 1...999 {
+            let file=n==1 ? name:stem+" "+String(n)+".wav"
+            let dest=dir.appendingPathComponent(file)
+            try safe(dest,root)
+            if fm.fileExists(atPath:dest.path){
+                if fm.contentsEqual(atPath:temp.path,andPath:dest.path){return file}
+                continue
+            }
+            try bytes.write(to:dest,options:.withoutOverwriting)
+            try ensure(try Data(contentsOf:dest)==bytes,"dig verification failed")
+            return file
+        }
+        throw Problem("choose a different wav name")
+    }
+    func scan(_ root:URL,libraryOnly:Bool=false,includeDigs:Bool=false)throws -> Obj {
         clear()
         var rows=[Obj](),skipped=0
         func add(_ url:URL,_ group:String)throws -> String {
@@ -226,10 +251,12 @@ final class DiskMedia {
             rows.append(["id":id,"name":url.lastPathComponent,"group":group,"path":String(url.standardizedFileURL.path.dropFirst(root.standardizedFileURL.path.count+1)),"frames":f.frames,"rate":f.rate,"bytes":f.size])
             return id
         }
+        if !libraryOnly {
         for n in 1...4 {tracks.append(try add(root.appendingPathComponent("tape/track_\(n).aif"),"tape"))}
         let db=root.appendingPathComponent("tape.db")
         if fm.fileExists(atPath:db.path){try safe(db,root)}
         index=try? TapeIndex(db,tracks.map{items[$0]!.frames})
+        }
         for group in types {
             let dir=root.appendingPathComponent("library/"+group)
             guard fm.fileExists(atPath:dir.path) else{continue}
@@ -249,6 +276,14 @@ final class DiskMedia {
                 do {_ = try add(u.standardizedFileURL,group)}catch{skipped+=1}
             }
         }
+        if includeDigs {
+            let dir=root.appendingPathComponent("DIG Chops")
+            if let urls=try? fm.contentsOfDirectory(at:dir,includingPropertiesForKeys:nil,options:.skipsHiddenFiles){
+                for u in urls where u.pathExtension.lowercased()=="wav" {
+                    do {_ = try add(u,"digs")}catch{skipped+=1}
+                }
+            }
+        }
         return ["rows":rows,"folders":folders.sorted(),"skipped":skipped,"indexed":index != nil,"clips":index?.clips ?? [],"markers":index?.markers ?? []]
     }
     private func archive(_ root:URL,_ files:[URL],_ title:String)throws -> URL {
@@ -266,9 +301,467 @@ final class DiskMedia {
         }
         return dir
     }
+    // Resolve only files enumerated on this mount. Never accept a device path from the web view.
+    private func synthFiles(_ root:URL,drum:Bool=false)throws -> [String:URL] {
+        var files=[String:URL]()
+        let keys:Set<URLResourceKey>=[.isDirectoryKey,.isSymbolicLinkKey,.isRegularFileKey,.fileSizeKey]
+        func children(_ dir:URL)throws->[URL] {
+            try safe(dir,root)
+            return try fm.contentsOfDirectory(at:dir,includingPropertiesForKeys:Array(keys),options:.skipsHiddenFiles)
+        }
+        for sub in (drum ? ["drum","presets/drum"] : ["synth","presets/synth"]) {
+            let base=root.appendingPathComponent(sub)
+            guard fm.fileExists(atPath:base.path) else{continue}
+            for folder in try children(base) {
+                let attrs=try folder.resourceValues(forKeys:keys)
+                guard attrs.isDirectory==true,attrs.isSymbolicLink==false else{continue}
+                for file in try children(folder) where ["aif","aiff","aifc"].contains(file.pathExtension.lowercased()) {
+                    let a=try file.resourceValues(forKeys:keys)
+                    guard a.isRegularFile==true,a.isSymbolicLink==false,let n=a.fileSize,n>0,n<=2097152 else{continue}
+                    let id=folder.lastPathComponent+"/"+file.lastPathComponent
+                    try ensure(files[id]==nil,"ambiguous preset path · "+id)
+                    files[id]=file
+                }
+            }
+        }
+        return files
+    }
+    private func copyPresets(_ files:[URL],_ root:URL,_ out:URL,_ current:()throws->Void)throws {
+        for file in files {
+            try current()
+            try safe(file,root)
+            let folder=out.appendingPathComponent(file.deletingLastPathComponent().lastPathComponent)
+            try fm.createDirectory(at:folder,withIntermediateDirectories:true)
+            let dest=folder.appendingPathComponent(file.lastPathComponent)
+            try safe(dest,out)
+            let bytes=try Data(contentsOf:file)
+            try ensure(bytes.count>=12 && bytes.prefix(4)==Data("FORM".utf8) &&
+                ["AIFC","AIFF"].contains(String(decoding:bytes[8..<12],as:UTF8.self)),"invalid preset · "+file.lastPathComponent)
+            try bytes.write(to:dest,options:.withoutOverwriting)
+            let check=try Data(contentsOf:dest)
+            try ensure(check==bytes,"preset backup verification failed")
+        }
+        try current()
+    }
+    private func editPreset(_ file:URL,_ root:URL,_ backup:URL,_ newName:String?,_ fingerprint:String,_ current:()throws->Void)throws {
+        try current()
+        try safe(file,root)
+        let folder=file.deletingLastPathComponent()
+        var target:URL?
+        if let name=newName {
+            try ensure(Self.valid(name,limit:32) && !name.contains(".") && !name.contains("\n"),"invalid preset name")
+            let dest=folder.appendingPathComponent(name).appendingPathExtension(file.pathExtension)
+            try safe(dest,root)
+            let names=try fm.contentsOfDirectory(atPath:folder.path)
+            try ensure(!names.contains{($0 as NSString).deletingPathExtension.lowercased()==name.lowercased()},"name already taken")
+            target=dest
+        }
+        try copyPresets([file],root,backup,current)
+        let saved=backup.appendingPathComponent(folder.lastPathComponent).appendingPathComponent(file.lastPathComponent)
+        let bytes=try Data(contentsOf:saved)
+        try ensure(Self.presetHash(bytes)==fingerprint,"preset changed · refresh and try again")
+        try current()
+        try safe(file,root)
+        try ensure(fm.contentsEqual(atPath:file.path,andPath:saved.path),"preset changed since backup")
+        if let dest=target {
+            try fm.moveItem(at:file,to:dest)
+            try ensure(fm.contentsEqual(atPath:dest.path,andPath:saved.path),"check renamed file · original backed up on mac")
+        }else{
+            try fm.removeItem(at:file)
+        }
+        try current()
+        try ensure(!fm.fileExists(atPath:file.path),"check disk · original backed up on mac")
+    }
+    private static func presetHash(_ bytes:Data)->String {
+        SHA256.hash(data:bytes).map{String(format:"%02x",$0)}.joined()
+    }
+    // Only sample-bearing synth patches belong in the sampler browser.
+    func isSampler(_ file:URL)throws -> Bool {
+        let stream=try FileHandle(forReadingFrom:file)
+        defer { try? stream.close() }
+        let header=try stream.read(upToCount:12) ?? Data()
+        guard header.count==12,header.starts(with:"FORM".utf8) else{return false}
+        for _ in 0..<128 {
+            guard let tag=try stream.read(upToCount:8),tag.count==8 else{return false}
+            let count=tag.suffix(4).reduce(0){$0*256+Int($1)}
+            guard count<=2097152 else{return false}
+            if tag.starts(with:"APPL".utf8),count>4,count<=65536,
+               let bytes=try stream.read(upToCount:count) {
+                if bytes.starts(with:"op-1".utf8) {
+                    var json=Data(bytes.dropFirst(4))
+                    while json.last==0 {json.removeLast()}
+                    let obj=(try? JSONSerialization.jsonObject(with:json)) as? Obj
+                    return (obj?["type"] as? String)?.lowercased()=="sampler"
+                }
+                if count%2==1 {_ = try stream.read(upToCount:1)}
+            } else {
+                try stream.seek(toOffset:stream.offset()+UInt64(count+count%2))
+            }
+        }
+        return false
+    }
+
+    private func devicePresets(_ req:Obj)throws->Any {
+        guard let v=drive(),v.id.pid==2 else{throw Problem("connect the original op-1 in disk mode, then click on device")}
+        let mount=String(v.key)
+        let drum=req["family"] as? String=="drum"
+        let files=try synthFiles(v.url,drum:drum)
+        if let id=req["preview"] as? String {
+            guard let file=files[id],req["mount"] as? String==mount else{throw Problem("disk changed · refresh")}
+            try safe(file,v.url)
+            let bytes=try Data(contentsOf:file)
+            try ensure(bytes.count<=2097152 && drive()?.key==v.key,"disk changed · refresh")
+            return bytes.base64EncodedString()
+        }
+        if drum || req["family"] as? String=="sampler" {
+            var sounds=[Obj]()
+            for id in files.keys.sorted(){
+                guard let f=files[id] else{continue}
+                if !drum {
+                    try safe(f,v.url)
+                    guard try isSampler(f) else{continue}
+                }
+                sounds.append(["file":id,"name":f.deletingPathExtension().lastPathComponent,"engine":f.deletingLastPathComponent().lastPathComponent])
+            }
+            try ensure(drive()?.key==v.key,"disk changed · refresh")
+            return ["mount":mount,"rows":sounds] as Obj
+        }
+        if let id=req["edit"] as? String {
+            guard let file=files[id],req["mount"] as? String==mount,drive()?.key==v.key else{throw Problem("disk changed · refresh on device")}
+            try safe(file,v.url)
+            guard let action=req["action"] as? String else{throw Problem("missing preset action")}
+            if action=="inspect"{return Self.presetHash(try Data(contentsOf:file))}
+            let name=req["name"] as? String
+            guard let hash=req["expected"] as? String,action=="delete" || (action=="rename" && name != nil) else{throw Problem("invalid preset action")}
+            let dir=try archive(v.url,[],"before preset "+action)
+            try editPreset(file,v.url,dir,action=="rename" ? name:nil,hash){
+                try ensure(self.drive()?.key==v.key,"disk changed · check preset before retrying")
+            }
+            return dir.lastPathComponent
+        }
+        if let id=req["reveal"] as? String {
+            guard let file=files[id],req["mount"] as? String==mount,drive()?.key==v.key else{throw Problem("refresh on device first")}
+            try safe(file,v.url)
+            DispatchQueue.main.async{NSWorkspace.shared.activateFileViewerSelecting([file])}
+            return true
+        }
+        if let ids=req["files"] as? [String] {
+            try ensure(req["mount"] as? String==mount && !ids.isEmpty && Set(ids).count==ids.count,"disk changed · refresh on device")
+            let urls=try ids.map{ id -> URL in
+                guard let file=files[id] else{throw Problem("preset changed · refresh on device")}
+                return file
+            }
+            let out=try archive(v.url,[],"synth presets")
+            try copyPresets(urls,v.url,out){try ensure(self.drive()?.key==v.key,"disk disconnected · backup incomplete")}
+            DispatchQueue.main.async{NSWorkspace.shared.activateFileViewerSelecting([out])}
+            return urls.count
+        }
+        let rows=try files.keys.sorted().map{ id -> Obj in
+            let file=files[id]!
+            let size=try file.resourceValues(forKeys:[.fileSizeKey]).fileSize ?? 0
+            return ["file":id,"name":file.deletingPathExtension().lastPathComponent,"engine":file.deletingLastPathComponent().lastPathComponent,"size":size]
+        }
+        try ensure(drive()?.key==v.key,"disk changed · refresh on device")
+        return ["mount":mount,"rows":rows] as Obj
+    }
+    static let cloud=DiskMedia()
+    private var mirror:URL?
+    // A marked zero-frame drum AIF references audio held internally by the OP-1.
+    // Never replace an archived waveform with the device's metadata-only export.
+    private static func kitInfo(_ url:URL)throws->(marked:Bool,audio:Bool,settings:NSDictionary?) {
+        let h=try FileHandle(forReadingFrom:url)
+        defer{try? h.close()}
+        var marked=false,audio=false,settings:NSDictionary?
+        let size=try h.seekToEnd()
+        try h.seek(toOffset:0)
+        guard let head=try h.read(upToCount:12),head.count==12,head.starts(with:"FORM".utf8) else{return (false,false,nil)}
+        for _ in 0..<128 {
+            guard let tag=try h.read(upToCount:8),tag.count==8 else{break}
+            let n=tag.suffix(4).reduce(0){$0*256+Int($1)}
+            let offset=try h.offset()
+            guard offset+UInt64(n)<=size else{break}
+            if tag.starts(with:"SSND".utf8){audio=n>8}
+            if tag.starts(with:"APPL".utf8),n<=65536,var chunk=try h.read(upToCount:n){
+                if chunk.starts(with:"kenlkit ".utf8){marked=true}
+                if chunk.starts(with:"op-1".utf8){
+                    while chunk.last==0 {chunk.removeLast()}
+                    settings=(try? JSONSerialization.jsonObject(with:Data(chunk.dropFirst(4)))) as? NSDictionary
+                }
+            }
+            try h.seek(toOffset:offset+UInt64(n+n%2))
+        }
+        return (marked,audio,settings)
+    }
+    private var matchedPresets=[String]()
+
+    // Three-way comparison. Only write to the Mac. Never propagate deletions.
+    private func compareLibrary(_ source:URL,_ target:URL,_ apply:Bool,_ current:()throws->Void)throws->[String] {
+        try safe(source.appendingPathComponent("library"),source)
+        let from=source.appendingPathComponent("library"),to=target.appendingPathComponent("library")
+        try safe(to,target)
+        let indexURL=to.appendingPathComponent(".qennel-index.json")
+        try safe(indexURL,target)
+        func digest(_ url:URL)throws->String {
+            let h=try FileHandle(forReadingFrom:url)
+            defer{try? h.close()}
+            var sha=SHA256()
+            while let chunk=try h.read(upToCount:524288),!chunk.isEmpty{sha.update(data:chunk)}
+            return Data(sha.finalize()).base64EncodedString()
+        }
+        let old=fm.fileExists(atPath:indexURL.path) ? try JSONDecoder().decode([String:String].self,from:Data(contentsOf:indexURL)) : [:]
+        var next=[String:String](),changes=[String](),failed=false
+        let history=target.appendingPathComponent("Library Versions/"+UUID().uuidString)
+        guard let entries=fm.enumerator(at:from,includingPropertiesForKeys:[.isSymbolicLinkKey,.isDirectoryKey,.isRegularFileKey],options:.skipsHiddenFiles,errorHandler:{_,_ in failed=true;return false}) else {throw Problem("cannot read library")}
+        for case let file as URL in entries {
+            let meta=try file.resourceValues(forKeys:[.isSymbolicLinkKey,.isDirectoryKey,.isRegularFileKey])
+            if meta.isSymbolicLink != false {entries.skipDescendants();continue}
+            let prefix=from.resolvingSymlinksInPath().path+"/"
+            let absolute=file.resolvingSymlinksInPath().path
+            try ensure(absolute.hasPrefix(prefix),"outside library")
+            let path=String(absolute.dropFirst(prefix.count))
+            let dest=to.appendingPathComponent(path)
+            try safe(file,source);try safe(dest,target)
+            if meta.isDirectory==true {
+                if apply {try fm.createDirectory(at:dest,withIntermediateDirectories:true)}
+                continue
+            }
+            guard meta.isRegularFile==true else{continue}
+            let hash=try digest(file),prior=old[path]
+            next[path]=hash
+            let local=fm.fileExists(atPath:dest.path) ? try digest(dest):nil
+            if local==hash {continue}
+            if prior==hash {changes.append("icloud edit · "+path);continue}
+            let conflict=local != prior
+            changes.append((conflict ? "conflict · ":prior==nil ? "new · ":"changed · ")+path)
+            if !apply {continue}
+            try current()
+            let archive=history.appendingPathComponent(path)
+            if conflict || local != nil {
+                try safe(archive,target)
+                try fm.createDirectory(at:archive.deletingLastPathComponent(),withIntermediateDirectories:true)
+                try fm.copyItem(at:conflict ? file:dest,to:archive)
+                try ensure(try digest(archive)==(conflict ? hash:local),"version verification failed")
+                if conflict {continue}
+            }
+            let bytes=try Data(contentsOf:file)
+            try ensure(Data(SHA256.hash(data:bytes)).base64EncodedString()==hash,"disk changed · retry")
+            try safe(dest,target)
+            if let local {try ensure(try digest(dest)==local,"icloud changed · retry")}
+            try bytes.write(to:dest,options:local==nil ? .withoutOverwriting:.atomic)
+            try ensure(try digest(dest)==hash,"backup verification failed")
+        }
+        try ensure(!failed,"incomplete disk scan")
+        try current()
+        for path in old.keys where next[path]==nil {changes.append("removed on op-1 · "+path)}
+        if apply {try JSONEncoder().encode(next).write(to:indexURL,options:.atomic)}
+        return changes.sorted()
+    }
+
+
+    // Conservative bounds from HK factory presets. Preserve selectors, records and packed fields.
+    static func parameterRanges(_ obj:Obj)->[[Int]] {
+        let bounds:[String:[[Int]]]=["fx/delay": [[4173, 10419], [10529, 28597], [4915, 13107], [13906, 23336]],
+            "fx/grid": [[3640, 9380], [5066, 12511], [16347, 22256], [17219, 22402]],
+            "fx/punch": [[6845, 10365], [5663, 25484], [11693, 19347], [21248, 28927]],
+            "fx/phone": [[10725, 18041], [3341, 3699], [3408, 5904], [12288, 15360]],
+            "fx/spring": [[5875, 14938], [11878, 15795], [6554, 13107], [11676, 18898]],
+            "fx/filter": [[3680, 13082], [4915, 14746], [4506, 13517], [22937, 27852]],
+            "fx/nitro": [[1830, 4774], [-4096, 12493], [6193, 16514], [11712, 13606]],
+            "fx/cwo": [[6758, 20274], [11622, 23244], [9830, 22937], [13107, 19660]],
+            "lfo/tremolo": [[7794, 24311], [13107, 16384], [1909, 7052], [13107, 19660]],
+            "lfo/value": [[2555, 7666], [6553, 26214], [4096, 7168], [6758, 11059]],
+            "lfo/element": [[1024, 1024], [16944, 22219], [1024, 1024], [1024, 5120]],
+            "lfo/random": [[16895, 29593], [16931, 21869], [2936, 3560], [15200, 17688]]]
+        guard let kind=obj["kind"] as? String,let type=obj["type"] as? String else{return []}
+        if kind=="lfo",type=="spell"{return [[],[],[0,7],[0,31],[0,7],[-100,100],[0,1023],[]]}
+        if kind=="fx",["bubbler","delayed","grip","infekt fx","plate","hall"].contains(type){
+            return [[64,14528],[0,24576],[0,22528],[8192,32767]]
+        }
+        return bounds[kind+"/"+type] ?? []
+    }
+    private func saveParameters(_ root:URL,_ req:Obj)throws->String {
+        guard let path=req["path"] as? String,let original=req["original"] as? String,let words=req["words"] as? [Int],words.count==8 else{throw Problem("invalid parameters")}
+        let parts=path.components(separatedBy:"/")
+        try ensure(parts.count==3 && ["fx","lfo"].contains(parts[0]) && !parts.contains(where:{$0.isEmpty || $0.hasPrefix(".")}) && path.lowercased().hasSuffix(".json"),"invalid preset path")
+        let url=root.appendingPathComponent(path)
+        try safe(url,root)
+        let meta=try url.resourceValues(forKeys:[.isRegularFileKey,.fileSizeKey])
+        try ensure(meta.isRegularFile==true && (meta.fileSize ?? 0)<=32768,"invalid preset file")
+        let before=try Data(contentsOf:url)
+        try ensure(before==Data(original.utf8),"preset changed · revert and reopen")
+        guard var obj=try JSONSerialization.jsonObject(with:before) as? Obj,obj["kind"] as? String==parts[0],let old=obj["words"] as? [Int],old.count==8 else{throw Problem("invalid preset")}
+        let bounds=Self.parameterRanges(obj)
+        for i in 0..<8 where old[i] != words[i] {
+            try ensure(i<bounds.count && bounds[i].count==2 && (bounds[i][0]...bounds[i][1]).contains(words[i]),"parameter outside supported range")
+            if i==6 {try ensure(((words[i]>>5)&15)<12,"invalid division")}
+        }
+        if words==old{return original}
+        obj["words"]=words
+        let data=try JSONSerialization.data(withJSONObject:obj,options:[.sortedKeys,.withoutEscapingSlashes])
+        _=try archive(root,[url],"Before preset edit")
+        guard try Data(contentsOf:url)==before else{throw Problem("preset changed · revert and reopen")}
+        try data.write(to:url,options:.atomic)
+        guard try Data(contentsOf:url)==data else{throw Problem("preset verification failed")}
+        return String(decoding:data,as:UTF8.self)
+    }
+
+    // Offer only paired AppleDouble metadata, never an actual instrument preset.
+    private func synthMetadata(_ root:URL)throws->[String:String] {
+        var result=[String:String]()
+        let synth=root.appendingPathComponent("synth")
+        try safe(synth,root)
+        for folder in try fm.contentsOfDirectory(at:synth,includingPropertiesForKeys:nil,options:.skipsHiddenFiles) {
+            guard (try? folder.resourceValues(forKeys:[.isDirectoryKey,.isSymbolicLinkKey])).map({$0.isDirectory==true && $0.isSymbolicLink != true})==true else{continue}
+            // Finder and URL enumeration can coalesce AppleDouble files with their companions.
+            for name in try fm.contentsOfDirectory(atPath:folder.path) where !name.hasPrefix(".") && name.lowercased().hasSuffix(".aif") {
+                let pair=folder.appendingPathComponent(name),file=folder.appendingPathComponent("._"+name)
+                guard let attrs=try? fm.attributesOfItem(atPath:file.path),attrs[.type] as? FileAttributeType == .typeRegular,
+                      (attrs[.size] as? NSNumber)?.intValue==4096 else{continue}
+                try safe(file,root);try safe(pair,root)
+                guard let data=try? Data(contentsOf:file),data.starts(with:[0,5,22,7,0,2,0,0]),
+                      let h=try? FileHandle(forReadingFrom:pair) else{continue}
+                defer{try? h.close()}
+                guard try h.read(upToCount:4)==Data("FORM".utf8) else{continue}
+                result["synth/"+folder.lastPathComponent+"/"+file.lastPathComponent]=Data(SHA256.hash(data:data)).base64EncodedString()
+            }
+        }
+        return result
+    }
+    private func cloudRequest(_ req:Obj,_ action:String)throws->Any {
+        let v=drive().flatMap{$0.id.pid==2 ? $0:nil}
+        let mount=v.map{String($0.key)} ?? ""
+        if action=="poll"{return ["mounted":mount]}
+        if action=="synthMetadata" {
+            guard let v,req["mounted"] as? String==mount else{throw Problem("disk changed")}
+            let files=try synthMetadata(v.url)
+            guard let path=req["path"] as? String else{return files}
+            guard let hash=files[path],hash==req["hash"] as? String else{throw Problem("metadata changed")}
+            let file=v.url.appendingPathComponent(path)
+            _=try archive(v.url,[file],"Before synth metadata cleanup")
+            guard drive()?.key==v.key,try synthMetadata(v.url)[path]==hash else{throw Problem("disk changed")}
+            try fm.removeItem(at:file)
+            return true
+        }
+        if action=="ejectOriginal" {
+            guard let v,req["mounted"] as? String==mount else{throw Problem("op-1 disk changed · check the connection")}
+            return try Self.shared.work.sync {
+                try ensure(self.drive()?.key==v.key,"op-1 disk changed · check the connection")
+                try NSWorkspace.shared.unmountAndEjectDevice(at:v.url)
+                Self.shared.clear()
+                return true
+            }
+        }
+        guard let root=mirror else{throw Problem("open icloud drive first")}
+        if action=="saveDig",let name=req["name"] as? String,let raw=req["bytes"] as? String,raw.count<=85333336,let bytes=Data(base64Encoded:raw){
+            return try saveDig(root,name,bytes)
+        }
+        if action=="saveParameters"{return try saveParameters(root,req)}
+        if action=="restoreMissing" {
+            guard let v,req["mounted"] as? String==mount,let ids=req["ids"] as? [String],!ids.isEmpty,ids.count<=512 else{throw Problem("refresh the disk inventory")}
+            return try reconcile(v.url,root,ids,restoreOnly:true){try ensure(self.drive()?.key==v.key,"disk changed · reconnect")}
+        }
+        if action=="autoFiles" {
+            guard let v,req["mounted"] as? String==mount else {throw Problem("disk changed · reconnect original op-1")}
+            let changes=try reconcile(v.url,root,nil,automatic:true,initial:req["initial"] as? Bool==true){try ensure(self.drive()?.key==v.key,"disk changed · reconnect")}
+            if req["inventory"] as? Bool==true{return ["changes":changes,"matched":matchedPresets] as Obj}
+            return changes
+        }
+        if action=="exportPresets" {
+            guard let paths=req["paths"] as? [String],!paths.isEmpty,paths.count<=2048 else{throw Problem("select up to 2048 presets")}
+            let out=try archive(root,[],"Preset selection")
+            for path in paths {
+                let parts=path.components(separatedBy:"/")
+                let src=root.appendingPathComponent(path),dst=out.appendingPathComponent(path)
+                let ext=src.pathExtension.lowercased()
+                let json=["fx","lfo","seq"].contains(parts[0]) && ext=="json"
+                try ensure(!parts.contains(where:{$0.isEmpty || $0.hasPrefix(".")}) && (json || ["wav","aif","aiff","aifc"].contains(ext)),"invalid preset")
+                try safe(src,root);try safe(dst,out)
+                let meta=try src.resourceValues(forKeys:[.isRegularFileKey,.fileSizeKey])
+                try ensure(meta.isRegularFile==true && (meta.fileSize ?? 0)<=134217728,"invalid preset size")
+                try fm.createDirectory(at:dst.deletingLastPathComponent(),withIntermediateDirectories:true)
+                let data=try Data(contentsOf:src)
+                try data.write(to:dst,options:.withoutOverwriting)
+                try ensure(try Data(contentsOf:dst)==data,"export verification failed")
+            }
+            DispatchQueue.main.async{NSWorkspace.shared.activateFileViewerSelecting([out])}
+            return paths.count
+        }
+        if action=="moveSound" {
+            guard let path=req["path"] as? String,let folder=req["folder"] as? String,Self.valid(folder,limit:24) else{throw Problem("check folder name")}
+            let parts=path.components(separatedBy:"/")
+            try ensure(parts.count==3 && ["drum","synth"].contains(parts[0]) && !parts.contains(where:{$0.hasPrefix(".") || $0.isEmpty}) && ["aif","aiff"].contains((path as NSString).pathExtension.lowercased()),"select a saved kit or sampler preset")
+            let src=root.appendingPathComponent(path),dest=root.appendingPathComponent(parts[0]+"/"+folder+"/"+parts[2])
+            try safe(src,root);try safe(dest,root)
+            try ensure(!fm.fileExists(atPath:dest.path),"name already taken")
+            if parts[0]=="synth"{try ensure(try isSampler(src),"choose a sampler preset")}
+            try fm.createDirectory(at:dest.deletingLastPathComponent(),withIntermediateDirectories:true)
+            try moveTracked(src,dest,root)
+            return true
+        }
+        if action=="sequenceCloud"{return ["files":try sequenceIndex(root)]}
+        let dir=root.appendingPathComponent("library")
+        try safe(dir,root)
+        if action=="scan" || action=="cloudBackup" {
+            for path in ["library"]+types.map({"library/"+$0}){
+                let u=root.appendingPathComponent(path)
+                try safe(u,root)
+                try fm.createDirectory(at:u,withIntermediateDirectories:true)
+            }
+            let backup=action=="cloudBackup"
+            if backup {try ensure(!mount.isEmpty && req["mounted"] as? String==mount,"disk changed · check again")}
+            var changes=[String](),warning=""
+            if let v,backup {
+                do {
+                    changes=try compareLibrary(v.url,root,backup){try ensure(self.drive()?.key==v.key,"disk changed")}
+                } catch {if backup {throw error};warning=error.localizedDescription}
+            }
+            if backup{return changes}
+            var snap=try scan(root,libraryOnly:true,includeDigs:true)
+            snap["mounted"]=mount;snap["changes"]=changes;snap["warning"]=warning
+            return snap
+        }
+        if action=="reveal"{DispatchQueue.main.async{NSWorkspace.shared.open(dir)};return true}
+        if action=="hashes"{return try readMedia(req,root,0)}
+        return try libraryAction(req,action,root,0){try self.safe(dir,root)}
+    }
+    // Only inspect the four Hundekraft sequence folders. The drive is read-only here.
+    private func sequenceIndex(_ root:URL)throws->[Obj] {
+        var rows=[Obj]()
+        for side in ["drum","synth"] {
+            for engine in ["finger","endless"] {
+                let folder="seq/"+side+"/"+engine
+                let dir=root.appendingPathComponent(folder)
+                guard fm.fileExists(atPath:dir.path) else{continue}
+                try safe(dir,root)
+                let keys:Set<URLResourceKey>=[.isSymbolicLinkKey,.isRegularFileKey,.fileSizeKey,.contentModificationDateKey]
+                for file in try fm.contentsOfDirectory(at:dir,includingPropertiesForKeys:Array(keys),options:.skipsHiddenFiles) where file.pathExtension.lowercased()=="json" {
+                    let m=try file.resourceValues(forKeys:keys)
+                    guard m.isSymbolicLink==false,m.isRegularFile==true else{continue}
+                    rows.append(["path":folder+"/"+file.lastPathComponent,"folder":folder,"name":file.lastPathComponent,"date":m.contentModificationDate?.timeIntervalSince1970 ?? 0,"size":m.fileSize ?? 0])
+                }
+            }
+        }
+        return rows
+    }
+    private func sequenceDisk(_ req:Obj)throws->Any {
+        guard let v=drive(),v.id.pid==2 else{ return ["files":[Obj](),"mounted":""] as Obj }
+        let rows=try sequenceIndex(v.url)
+        if let path=req["path"] as? String {
+            guard req["mounted"] as? String==String(v.key),let row=rows.first(where:{$0["path"] as? String==path}),
+                  let size=row["size"] as? Int,size<=32768 else {throw Problem("disk changed or invalid sequence")}
+            let url=v.url.appendingPathComponent(path)
+            try safe(url,v.url)
+            let data=try Data(contentsOf:url)
+            try ensure(data.count==size && drive()?.key==v.key,"disk changed · reload sequence")
+            return String(decoding:data,as:UTF8.self)
+        }
+        return ["files":rows,"mounted":String(v.key)] as Obj
+    }
     private func perform(_ req:Obj)throws -> Any {
         let action=req["diskMedia"] as? String ?? ""
         let store=Sessions(),sid=req["session"] as? String ?? ""
+        if action=="sequenceDisk"{return try sequenceDisk(req)}
+        if action=="devicePresets"{return try devicePresets(req)}
         if action=="sessions"{return store.list()}
         if action=="projectDetails"{return try store.projectDetails(sid)}
         if action=="projectPreview"{return try store.preview(sid,separate:req["separate"] as? Bool == true)}
@@ -313,6 +806,7 @@ final class DiskMedia {
             DispatchQueue.main.async{NSWorkspace.shared.activateFileViewerSelecting([file])}
             return true
         }
+        if self === Self.cloud {return try cloudRequest(req,action)}
         if let base=localDisk,action != "scan" && action != "poll" {
             try ensure(["pcm","peaks","export","clip","stems","hashes"].contains(action),"local backup is read only")
             return try readMedia(req,base,0)
@@ -342,6 +836,9 @@ final class DiskMedia {
             let dir=try archive(root,files,"tape")
             reveal(dir);return true
         }
+        return try libraryAction(req,action,root,v.key,current)
+    }
+    private func libraryAction(_ req:Obj,_ action:String,_ root:URL,_ mount:UInt64,_ current:()throws->Void)throws->Any {
         if action=="drop" || action=="folder" {
             guard let folder=req["folder"] as? String,folders.contains(folder),folder != "loops" else{throw Problem("choose a library folder")}
             let dir=root.appendingPathComponent("library/"+folder,isDirectory:true)
@@ -359,19 +856,26 @@ final class DiskMedia {
         }
         guard let id=req["id"] as? String,let f=items[id] else{throw Problem("select a file again")}
         try safe(f.url,root);try f.check()
-        if ["peaks","pcm","clip","export"].contains(action){return try readMedia(req,root,v.key)}
-        try ensure(types.contains(f.group) && ["rename","delete"].contains(action),"tape is read only")
+        if ["peaks","pcm","clip","export"].contains(action){return try readMedia(req,root,mount)}
+        try ensure(types.contains(f.group) && (["rename","delete"].contains(action) || (action=="moveAudio" && self === Self.cloud)),"tape is read only")
         let dir=try archive(root,[f.url],"before "+action)
         try current();try safe(f.url,root);try f.check()
         try ensure(fm.contentsEqual(atPath:f.url.path,andPath:dir.appendingPathComponent(f.url.lastPathComponent).path),"file changed since backup")
-        if action=="delete" {try fm.removeItem(at:f.url)}
+        if action=="moveAudio" {
+            guard let folder=req["folder"] as? String,folders.contains(folder),folder != "loops",f.group != "loops" else{throw Problem("choose an audio folder")}
+            let dest=root.appendingPathComponent("library/"+folder+"/"+f.url.lastPathComponent)
+            try safe(dest,root)
+            try ensure(!fm.fileExists(atPath:dest.path) && (folder != "clips" || Self.valid(f.url.deletingPathExtension().lastPathComponent,limit:14)),"name taken or too long for clips")
+            try moveTracked(f.url,dest,root)
+        }
+        else if action=="delete" {if self === Self.cloud {try moveTracked(f.url,nil,root)}else{try fm.removeItem(at:f.url)}}
         else {
             let name=req["name"] as? String ?? ""
             try ensure(Self.valid(name,limit:["clips","loops"].contains(f.group) ? 14:42),"use a short file name")
             let to=f.url.deletingLastPathComponent().appendingPathComponent(name).appendingPathExtension(f.url.pathExtension)
             try safe(to,root)
             try ensure(!fm.fileExists(atPath:to.path),"name already taken")
-            try fm.moveItem(at:f.url,to:to)
+            if self === Self.cloud {try moveTracked(f.url,to,root)}else{try fm.moveItem(at:f.url,to:to)}
         }
         items[id]=nil;return true
     }
@@ -450,9 +954,9 @@ final class DiskMedia {
             try output.write(from:buf);remaining-=Int(buf.frameLength)
         }
     }
-    func handle(_ req:Obj,_ reply:@escaping (Any?,String?)->Void){
+    func handle(_ req:Obj,cloudRoot:URL?=nil,_ reply:@escaping (Any?,String?)->Void){
         work.async {
-            do{let result=try self.perform(req);DispatchQueue.main.async{reply(result,nil)}}
+            do{if let cloudRoot {self.mirror=cloudRoot};let result=try self.perform(req);DispatchQueue.main.async{reply(result,nil)}}
             catch{DispatchQueue.main.async{reply(nil,error.localizedDescription)}}
         }
     }
@@ -465,6 +969,7 @@ extension DiskMedia {
         for path in ["tape","library/loops","library/files/sub"]{
             try fm.createDirectory(at:root.appendingPathComponent(path),withIntermediateDirectories:true)
         }
+        try DiskMedia().testSync(root)
         func be(_ n:UInt32)->Data {withUnsafeBytes(of:n.bigEndian){Data($0)}}
         let n:UInt32=8192
         var a=Data("FORM".utf8)+be(78+n*2)+Data("AIFCFVER".utf8)+be(4)+be(0xa2805140)
@@ -482,6 +987,65 @@ extension DiskMedia {
         sqlite3_exec(db,"create table clips(id,ch,start,stop);insert into clips values(3,0,0,2048);create table tape(loop,loop_in,loop_out,pos,track);insert into tape values(1,0,2048,0,0)",nil,nil,nil)
         sqlite3_close(db)
         let disk=DiskMedia(),snap=try disk.scan(root)
+        let seq=root.appendingPathComponent("seq/drum/finger")
+        try fm.createDirectory(at:seq,withIntermediateDirectories:true)
+        try Data("{}".utf8).write(to:seq.appendingPathComponent("kit.json"))
+        try fm.createSymbolicLink(at:seq.appendingPathComponent("alias.json"),withDestinationURL:file)
+        let indexed=try disk.sequenceIndex(root)
+        try ensure(indexed.count==1 && indexed.first?["path"] as? String=="seq/drum/finger/kit.json","disk sequence listing")
+        try fm.removeItem(at:root.appendingPathComponent("seq"))
+        let cloud=root.appendingPathComponent("cloud")
+        try fm.createDirectory(at:cloud.appendingPathComponent("library"),withIntermediateDirectories:true)
+        let firstCopy=try disk.compareLibrary(root,cloud,true){}
+        let cloudCopy=cloud.appendingPathComponent("library/loops/test.loop")
+        try ensure(firstCopy.count==1 && fm.contentsEqual(atPath:cloudCopy.path,andPath:root.appendingPathComponent("library/loops/test.loop").path),"library mirror "+String(describing:firstCopy)+" "+String(describing:fm.subpaths(atPath:cloud.path)))
+        let offline=DiskMedia()
+        let view=try offline.scan(cloud,libraryOnly:true)
+        try ensure((view["rows"] as? [Obj])?.count==1,"offline scan")
+        try Data([1]).write(to:cloudCopy)
+        try Data([2]).write(to:root.appendingPathComponent("library/loops/test.loop"))
+        let conflicts=try disk.compareLibrary(root,cloud,true){}
+        try ensure(conflicts.first?.hasPrefix("conflict")==true && (try? Data(contentsOf:cloudCopy))==Data([1]),"offline edit protected")
+        try loop.write(to:root.appendingPathComponent("library/loops/test.loop"))
+        try fm.removeItem(at:cloud)
+        let synth=root.appendingPathComponent("synth/speak"),out=root.appendingPathComponent("test-export")
+        try fm.createDirectory(at:synth,withIntermediateDirectories:true)
+        try a.write(to:synth.appendingPathComponent("clean voice.aif"))
+        try a.write(to:synth.appendingPathComponent("._clean voice.aif"))
+        try fm.createSymbolicLink(at:synth.appendingPathComponent("alias.aif"),withDestinationURL:file)
+        let kit=root.appendingPathComponent("drum/kits")
+        try fm.createDirectory(at:kit,withIntermediateDirectories:true)
+        try a.write(to:kit.appendingPathComponent("test.aif"))
+        let drumFiles=try disk.synthFiles(root,drum:true)
+        try ensure(drumFiles.count==1 && drumFiles["kits/test.aif"] != nil,"kit folders")
+        let sampler=kit.appendingPathComponent("test.aif")
+        let json=Data("op-1{\"type\":\"sampler\"}".utf8)
+        try (Data("FORM0000AIFCAPPL".utf8)+Data([0,0,0,UInt8(json.count)])+json).write(to:sampler)
+        let recognised=try disk.isSampler(sampler)
+        try ensure(recognised,"sampler patch")
+        let presets=try disk.synthFiles(root)
+        try ensure(presets.count==1 && presets["speak/clean voice.aif"] != nil,"preset inventory")
+        try disk.copyPresets(Array(presets.values),root,out){}
+        let savedPreset=try Data(contentsOf:out.appendingPathComponent("speak/clean voice.aif"))
+        try ensure(savedPreset==a,"preset backup")
+        var refused=false
+        do{try disk.copyPresets(Array(presets.values),root,out){}}catch{refused=true}
+        try ensure(refused,"preset overwrite protection")
+        let original=synth.appendingPathComponent("clean voice.aif"),renamed=synth.appendingPathComponent("new voice.aif")
+        let hash=Self.presetHash(a),temp=root.appendingPathComponent("edits")
+        for (i,name) in ["../escape","clean voice","new voice"].enumerated(){
+            var blocked=false
+            do{try disk.editPreset(original,root,temp.appendingPathComponent(String(i)),name,i==2 ? "stale":hash){}}catch{blocked=true}
+            try ensure(blocked && fm.fileExists(atPath:original.path),"unsafe preset rename")
+        }
+        try disk.editPreset(original,root,temp.appendingPathComponent("rename"),"new voice",hash){}
+        try ensure(fm.fileExists(atPath:renamed.path),"rename preset")
+        try disk.editPreset(renamed,root,temp.appendingPathComponent("delete"),nil,hash){}
+        let recovered=try Data(contentsOf:temp.appendingPathComponent("delete/speak/new voice.aif"))
+        try ensure(recovered==a && !fm.fileExists(atPath:renamed.path),"delete with verified backup")
+        try fm.removeItem(at:temp)
+        try fm.removeItem(at:root.appendingPathComponent("synth"))
+        try fm.removeItem(at:out)
         try ensure(snap["indexed"] as? Bool==true && disk.index?.clips==[[3,0,0,2048]] && disk.index?.markers.first==1,"tape.db")
         let f=disk.items[disk.tracks[0]]!
         try f.check()
@@ -513,6 +1077,17 @@ extension DiskMedia {
         try disk.exportClip(f,0,2048,wav)
         let audio=try DiskAudio(wav,"files")
         try ensure(audio.frames==2048,"clip export")
+        let digRoot=root.appendingPathComponent("digTest")
+        try fm.createDirectory(at:digRoot,withIntermediateDirectories:false)
+        let digBytes=try Data(contentsOf:wav)
+        for _ in 0..<2 {try ensure(try disk.saveDig(digRoot,"léopard.wav",digBytes)=="léopard.wav","dig reuse")}
+        var variant=digBytes
+        variant[variant.count-1] ^= 1
+        try ensure(try disk.saveDig(digRoot,"léopard.wav",variant)=="léopard 2.wav","dig collision")
+        try ensure((try? disk.saveDig(digRoot,"../escape.wav",digBytes))==nil,"dig traversal")
+        let digRows=try DiskMedia().scan(digRoot,libraryOnly:true,includeDigs:true)["rows"] as? [Obj]
+        try ensure(digRows?.count==2 && digRows?.first?["group"] as? String=="digs","shared digs")
+        try fm.removeItem(at:digRoot)
         try fm.removeItem(at:file)
         _=try disk.scan(root)
         try ensure(disk.folders.contains("files/sub"),"nested folder scan")
@@ -792,5 +1367,272 @@ extension DiskMedia {
             report.append(["name":f.url.lastPathComponent,"bytes":f.size,"exactMonoMatch":matches.contains(hash),"pcmHash":hash])
         }
         return ["files":report.sorted{($0["bytes"] as? Int ?? 0)>($1["bytes"] as? Int ?? 0)},"scope":"44.1 kHz library clips vs indexed regions, mono PCM only. Edits and other projects are not tracked. No match does not imply unused.","skipped":listing["skipped"] ?? 0]
+    }
+}
+
+extension DiskMedia {
+    private func moveTracked(_ src:URL,_ dest:URL?,_ root:URL)throws {
+        let journal=root.appendingPathComponent(".qennel-moves.json")
+        try safe(journal,root)
+        var moves=fm.fileExists(atPath:journal.path) ? try JSONDecoder().decode([String:String].self,from:Data(contentsOf:journal)) : [:]
+        func key(_ u:URL)->String {String(u.path.dropFirst(root.path.count+1)).precomposedStringWithCanonicalMapping.lowercased()}
+        let from=key(src),to=dest.map(key) ?? ""
+        for k in Array(moves.keys) where moves[k]==from {moves[k]=to}
+        moves[from]=to
+        moves.removeValue(forKey:to)
+        try JSONEncoder().encode(moves).write(to:journal,options:.atomic)
+        if let dest {try fm.moveItem(at:src,to:dest)}else{try fm.removeItem(at:src)}
+    }
+    // Only paths enumerated by this process are eligible. Never mirror deletes.
+    private func reconcile(_ disk:URL,_ cloud:URL,_ approved:[String]?,automatic:Bool=false,initial:Bool=false,restoreOnly:Bool=false,_ current:()throws->Void)throws->[Obj] {
+        let ledger=cloud.appendingPathComponent(".qennel-sync.json")
+        try safe(ledger,cloud)
+        let old=fm.fileExists(atPath:ledger.path) ? try JSONDecoder().decode([String:String].self,from:Data(contentsOf:ledger)) : [:]
+        let journal=cloud.appendingPathComponent(".qennel-moves.json")
+        try safe(journal,cloud)
+        var moves=fm.fileExists(atPath:journal.path) ? try JSONDecoder().decode([String:String].self,from:Data(contentsOf:journal)) : [:]
+        var next=old
+        func digest(_ f:URL)throws->String {
+            let h=try FileHandle(forReadingFrom:f)
+            defer{try? h.close()}
+            var sha=SHA256()
+            while let chunk=try h.read(upToCount:524288),!chunk.isEmpty{sha.update(data:chunk)}
+            return Data(sha.finalize()).base64EncodedString()
+        }
+        struct Entry {let path:String,hash:String,size:Int}
+        func collect(_ root:URL)throws->[String:Entry] {
+            var result=[String:Entry]()
+            for group in ["synth","drum","seq","fx","lfo","library"] {
+                let dir=root.appendingPathComponent(group)
+                guard fm.fileExists(atPath:dir.path) else{continue}
+                try safe(dir,root)
+                let keys:Set<URLResourceKey>=[.isSymbolicLinkKey,.isRegularFileKey,.fileSizeKey]
+                var failed=false
+                guard let iter=fm.enumerator(at:dir,includingPropertiesForKeys:Array(keys),options:[.skipsHiddenFiles,.skipsPackageDescendants],errorHandler:{_,_ in failed=true;return false}) else{throw Problem("cannot scan "+group)}
+                for case let u as URL in iter {
+                    let meta=try u.resourceValues(forKeys:keys)
+                    if meta.isSymbolicLink != false {iter.skipDescendants();continue}
+                    guard meta.isRegularFile==true else{continue}
+                    let prefix=root.resolvingSymlinksInPath().path+"/"
+                    let absolute=u.resolvingSymlinksInPath().path
+                    try ensure(absolute.hasPrefix(prefix),"outside sync folder")
+                    let path=String(absolute.dropFirst(prefix.count))
+                    let parts=path.lowercased().components(separatedBy:"/")
+                    let ext=u.pathExtension.lowercased()
+                    switch group {
+                    case "drum","synth":
+                        guard parts.count==3,["aif","aiff"].contains(ext) else{continue}
+                        if group=="synth",try !isSampler(u){continue}
+                    case "library":guard parts.count>=3,types.contains(parts[1]),["wav","aif","aiff","loop"].contains(ext) else{continue}
+                    case "seq":guard parts.count==4,["drum","synth"].contains(parts[1]),["finger","endless"].contains(parts[2]),ext=="json" else{continue}
+                    default:guard parts.count>=3,ext=="json" else{continue}
+                    }
+                    try safe(u,root)
+                    let key=path.precomposedStringWithCanonicalMapping.lowercased()
+                    try ensure(result[key]==nil,"ambiguous filename · "+path)
+                    result[key]=Entry(path:path,hash:try digest(u),size:meta.fileSize ?? 0)
+                }
+                try ensure(!failed,"incomplete scan · "+group)
+            }
+            return result
+        }
+        let a=try collect(disk),b=try collect(cloud)
+        var matched=Set<String>()
+        try current()
+        var rows=[Obj](),jobs=[String:(String,Entry,Entry?)]()
+        for key in Set(a.keys).union(b.keys).sorted() {
+            let left=a[key],right=b[key],base=old[key]
+            if right != nil {moves.removeValue(forKey:key)}
+            if automatic,let left,right==nil,moves[key] != nil {
+                if left.hash != base {rows.append(["way":"conflict","path":left.path])}
+                continue
+            }
+            let restorable=["fx/","lfo/","seq/"].contains(where:key.hasPrefix) && key.hasSuffix(".json") && left==nil && right?.hash==base && base != nil
+            if restoreOnly && !restorable {continue}
+            if automatic,left==nil,right?.hash==base {
+                if restorable,let right {rows.append(["way":"missing","path":right.path,"id":key+"|-|"+right.hash+"|device"])}
+                continue
+            }
+            if key.hasPrefix("drum/"),let left,left.hash != right?.hash {
+                let diskKit=try Self.kitInfo(disk.appendingPathComponent(left.path))
+                if diskKit.marked {
+                    if let right,let settings=diskKit.settings {
+                        let full=try Self.kitInfo(cloud.appendingPathComponent(right.path))
+                        if full.audio,settings==full.settings {
+                            matched.insert(key)
+                            rows.append(["way":"metadata","path":left.path])
+                            continue
+                        }
+                    }
+                    rows.append(["way":"conflict","path":left.path])
+                    continue
+                }
+            }
+            if let left,left.hash==right?.hash {next[key]=left.hash;matched.insert(key);continue}
+            let way:String
+            if left==nil {way="device"}
+            else if right==nil {way="cloud"}
+            else if left?.hash==base {way="device"}
+            else if right?.hash==base {way="cloud"}
+            else {way="conflict"}
+            let src=(way=="device" ? right:left)!,dst=way=="device" ? left:right
+            let id=[key,left?.hash ?? "-",right?.hash ?? "-",way].joined(separator:"|")
+            if way != "conflict" {jobs[id]=(way,src,dst)}
+            rows.append(["id":id,"path":src.path,"way":way,"size":src.size,"replace":dst != nil,"restore":base != nil && dst==nil])
+        }
+        if !automatic && approved==nil{return rows}
+        // First installation may find a disk already mounted. Import before the next write session.
+        let initialized=cloud.appendingPathComponent(".qennel-mirror-v1")
+        try safe(initialized,cloud)
+        let firstRead=initial && !fm.fileExists(atPath:initialized.path) && moves.isEmpty
+        if firstRead {
+            for i in rows.indices where rows[i]["way"] as? String=="device" {rows[i]["way"]="pending"}
+        }
+        let approved=approved ?? jobs.keys.filter{!firstRead || jobs[$0]?.0=="cloud"}.sorted()
+        try ensure(Set(approved).count==approved.count && approved.allSatisfy{jobs[$0] != nil},"files changed · scan again")
+        let history=cloud.appendingPathComponent(".versions/"+UUID().uuidString)
+        for id in approved {
+            let (way,src,dst)=jobs[id]!
+            let root=way=="device" ? disk:cloud,other=way=="device" ? cloud:disk
+            let input=other.appendingPathComponent(src.path),output=root.appendingPathComponent(dst?.path ?? src.path)
+            try current();try safe(input,other);try safe(output,root)
+            try ensure(src.size>0 && src.size<=128*1024*1024,"unsupported file size · "+src.path)
+            let data=try Data(contentsOf:input)
+            try ensure(Data(SHA256.hash(data:data)).base64EncodedString()==src.hash,"source changed · "+src.path)
+            if way=="device" {
+                if input.pathExtension.lowercased()=="json" {
+                    try ensure(try data.count<=32768 && (JSONSerialization.jsonObject(with:data)) is Obj,"invalid preset · "+src.path)
+                } else if !src.path.lowercased().hasPrefix("library/") {
+                    try ensure(data.starts(with:Data("FORM".utf8)) && ["AIFC","AIFF"].contains(String(decoding:data.dropFirst(8).prefix(4),as:UTF8.self)),"invalid aiff · "+src.path)
+                }
+            }
+            if let dst {
+                let archive=history.appendingPathComponent(dst.path)
+                try safe(archive,cloud)
+                try fm.createDirectory(at:archive.deletingLastPathComponent(),withIntermediateDirectories:true)
+                try fm.copyItem(at:output,to:archive)
+                try ensure(try digest(archive)==dst.hash,"destination changed · "+dst.path)
+            }
+            try current()
+            try fm.createDirectory(at:output.deletingLastPathComponent(),withIntermediateDirectories:true)
+            try safe(output,root)
+            if let dst {try ensure(try digest(output)==dst.hash,"destination changed · "+dst.path)}
+            try data.write(to:output,options:dst==nil ? .withoutOverwriting:.atomic)
+            try current()
+            try ensure(try digest(output)==src.hash,"verification failed · "+src.path)
+            matched.insert(src.path.precomposedStringWithCanonicalMapping.lowercased())
+            next[src.path.precomposedStringWithCanonicalMapping.lowercased()]=src.hash
+        }
+        try current()
+        if automatic {
+            for (k,to) in moves {
+                if b[k] != nil || a[k]==nil {moves.removeValue(forKey:k);continue}
+                guard let src=a[k],old[k]==src.hash else{continue}
+                if !to.isEmpty {
+                    guard let replacement=b[to],replacement.hash==next[to] else{rows.append(["way":"conflict","path":src.path]);continue}
+                    let target=disk.appendingPathComponent(a[to]?.path ?? replacement.path)
+                    try safe(target,disk)
+                    try ensure(try digest(target)==replacement.hash,"check moved copy")
+                }
+                let original=disk.appendingPathComponent(src.path),archive=history.appendingPathComponent(src.path)
+                try current();try safe(original,disk);try safe(archive,cloud)
+                try fm.createDirectory(at:archive.deletingLastPathComponent(),withIntermediateDirectories:true)
+                try fm.copyItem(at:original,to:archive)
+                try ensure(try digest(archive)==src.hash && digest(original)==src.hash,"original changed · kept both")
+                try current();try fm.removeItem(at:original)
+                next.removeValue(forKey:k);moves.removeValue(forKey:k)
+                rows.append(["way":"retired","path":src.path])
+            }
+            try current()
+        }
+        if automatic {matchedPresets=Array(matched)}
+        if restoreOnly {return rows}
+        if next != old || firstRead {try JSONEncoder().encode(next).write(to:ledger,options:.atomic)}
+        if automatic && !fm.fileExists(atPath:initialized.path) {try Data("1".utf8).write(to:initialized,options:.withoutOverwriting)}
+        if fm.fileExists(atPath:journal.path){try JSONEncoder().encode(moves).write(to:journal,options:.atomic)}
+        return rows
+    }
+}
+
+extension DiskMedia {
+    private func testSync(_ root:URL)throws {
+        let previousHome=ProcessInfo.processInfo.environment["QENNEL_HOME"]
+        setenv("QENNEL_HOME",root.appendingPathComponent("test-backups").path,1)
+        defer{if let previousHome{setenv("QENNEL_HOME",previousHome,1)}else{unsetenv("QENNEL_HOME")}}
+        let a=root.appendingPathComponent("test-disk"),b=root.appendingPathComponent("test-cloud")
+        defer{try? fm.removeItem(at:a);try? fm.removeItem(at:b)}
+        for d in [a,b] {try fm.createDirectory(at:d.appendingPathComponent("lfo/spell"),withIntermediateDirectories:true)}
+        let path="lfo/spell/example.json",f=a.appendingPathComponent(path),g=b.appendingPathComponent(path)
+        func plan()throws->[Obj]{try reconcile(a,b,nil){}}
+        func copy(_ row:Obj)throws{_=try reconcile(a,b,[row["id"] as! String]){}}
+        let folder=a.appendingPathComponent("synth/check")
+        try fm.createDirectory(at:folder,withIntermediateDirectories:true)
+        let sidecar=folder.appendingPathComponent("._voice.aif")
+        try Data("FORM".utf8).write(to:folder.appendingPathComponent("voice.aif"))
+        try (Data([0,5,22,7,0,2,0,0])+Data(count:4088)).write(to:sidecar)
+        let extras=try synthMetadata(a)
+        try ensure(extras.count==1 && extras["synth/check/._voice.aif"] != nil,"paired metadata")
+        try Data(count:4096).write(to:sidecar)
+        let other=try synthMetadata(a)
+        try ensure(other.isEmpty,"unrelated hidden file")
+        try fm.removeItem(at:folder)
+        let preset=#"{"kind":"lfo","type":"spell","name":"example","words":[0,0,0,16,0,80,192,-9215],"rec":[5]}"#
+        try Data(preset.utf8).write(to:g)
+        var parameterEdit:Obj=["path":path,"original":preset,"words":[0,0,0,16,0,0,192,-9215]]
+        let saved=try saveParameters(b,parameterEdit)
+        try ensure(saved.contains("[0,0,0,16,0,0,192,-9215]") && saved.contains(#""rec":[5]"#),"preserve lfo record")
+        try ensure((try? saveParameters(b,parameterEdit))==nil,"stale preset")
+        parameterEdit["original"]=saved;parameterEdit["words"]=[0,0,0,16,0,101,192,-9215]
+        try ensure((try? saveParameters(b,parameterEdit))==nil,"invalid depth")
+        try fm.removeItem(at:g)
+        let fx=b.appendingPathComponent("fx/spring/test.json")
+        try fm.createDirectory(at:fx.deletingLastPathComponent(),withIntermediateDirectories:true)
+        let spring=#"{"kind":"fx","type":"spring","name":"test","words":[5875,11878,6554,11676,0,0,0,0]}"#
+        try Data(spring.utf8).write(to:fx)
+        let fxSaved=try saveParameters(b,["path":"fx/spring/test.json","original":spring,"words":[6000,11878,6554,11676,0,0,0,0]])
+        try ensure(fxSaved.contains("[6000,"),"fx edit")
+        try fm.removeItem(at:fx)
+        print("FX, SPELL, preserved records, range and stale edits OK")
+        try Data("{}".utf8).write(to:f)
+        let first=try plan()
+        try ensure(first.first?["way"] as? String=="cloud","initial import")
+        try copy(first[0])
+        try ensure(try plan().isEmpty,"copy check")
+        try Data("{ }".utf8).write(to:g)
+        let edit=try plan()
+        try ensure(edit.first?["way"] as? String=="device","cloud edit")
+        try copy(edit[0])
+        try Data("{  }".utf8).write(to:g)
+        try Data("{   }".utf8).write(to:f)
+        try ensure(try plan().first?["way"] as? String=="conflict","block conflict")
+        do{try copy(edit[0]);throw CocoaError(.fileWriteUnknown)}catch is Problem{}
+        let moved=b.appendingPathComponent("lfo/spell/next.json")
+        try Data("{ }".utf8).write(to:f)
+        try moveTracked(g,moved,b)
+        _=try reconcile(a,b,nil,automatic:true){}
+        try ensure(!fm.fileExists(atPath:f.path) && fm.contentsEqual(atPath:a.appendingPathComponent("lfo/spell/next.json").path,andPath:moved.path),"verify moved copy")
+        try moveTracked(moved,nil,b)
+        _=try reconcile(a,b,nil,automatic:true){}
+        try ensure(!fm.fileExists(atPath:a.appendingPathComponent("lfo/spell/next.json").path),"confirmed deletion")
+        let conflict=a.appendingPathComponent("lfo/spell/third.json")
+        try Data("{}".utf8).write(to:conflict)
+        _=try reconcile(a,b,nil,automatic:true){}
+        try ensure(fm.contentsEqual(atPath:conflict.path,andPath:b.appendingPathComponent("lfo/spell/third.json").path),"new LFO not imported")
+        try fm.removeItem(at:conflict)
+        let absent=try reconcile(a,b,nil,automatic:true){}
+        let ids=absent.filter{$0["way"] as? String=="missing"}.compactMap{$0["id"] as? String}
+        try ensure(ids.count==1 && !fm.fileExists(atPath:conflict.path),"wait for explicit restore")
+        _=try reconcile(a,b,ids,restoreOnly:true){}
+        try ensure(fm.contentsEqual(atPath:conflict.path,andPath:b.appendingPathComponent("lfo/spell/third.json").path),"verify missing preset restore")
+        try ensure((try? reconcile(a,b,ids,restoreOnly:true){})==nil,"never overwrite a reappearing preset")
+        let kit="drum/test/kit.aif"
+        for root in [a,b]{try fm.createDirectory(at:root.appendingPathComponent("drum/test"),withIntermediateDirectories:true)}
+        let header=Data("FORM0000AIFCAPPL".utf8)+Data([0,0,0,6])+Data("op-1{}".utf8)
+        let marker=header+Data("APPL".utf8)+Data([0,0,0,10])+Data("kenlkit 1 ".utf8)
+        let full=header+Data("SSND".utf8)+Data([0,0,0,10])+Data(count:10)
+        try marker.write(to:a.appendingPathComponent(kit));try full.write(to:b.appendingPathComponent(kit))
+        _=try reconcile(a,b,nil,automatic:true){}
+        try ensure(matchedPresets.contains(kit) && (try? Data(contentsOf:b.appendingPathComponent(kit)))==full,"protect kit audio")
+        print("Bidirectional sync, stale plan, moves, deletion, LFO import and conflicts OK")
     }
 }

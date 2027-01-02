@@ -1,20 +1,33 @@
-# Qennel 2.5.1 · Developer Preview
+# Qennel 3.4.0 · Developer Preview · Build 142
 
 Plugins, presets, audio and screen capture for the original OP-1 running Hundekraft. Apple Silicon · macOS 13+
 
-[Download Qennel 2.5.1 for Apple Silicon](https://github.com/nicolasfpauly/Qennel/releases/download/v2.5.1/Qennel-2.5.1-macOS-arm64.zip) · [Screenshots and quick start](https://nicolasfpauly.github.io/Qennel/)
+[Download the packaged 2.5.1 release for Apple Silicon](https://github.com/nicolasfpauly/Qennel/releases/download/v2.5.1/Qennel-2.5.1-macOS-arm64.zip) · [Screenshots and quick start](https://nicolasfpauly.github.io/Qennel/)
 
 <img src="docs/plugins.png" width="640" alt="Qennel plugin manager">
 
 [Plugin field guide](https://nicolasfpauly.github.io/Qennel/knl/) · [Capture](#capture) · [Local MCP server](#local-mcp-server)
 
-**Build 91** adds [Audio](https://nicolasfpauly.github.io/Qennel/#audio). Choose **demo** to try it offline. On the original OP-1, press Shift + COM, then T3 for Disk.
+### Send sequences over USB MIDI
+
+Build 142 is available from source. Build with `sh build.sh` on an Apple Silicon Mac with Xcode Command Line Tools and Python 3. Open the app from `build/Qennel.zip`.
+
+1. Connect an original OP-1 in normal USB MIDI mode with a Hundekraft build that supports live sequencer presets.
+2. Go to **presets → seq**. Open an Endless or Finger pattern for synth or drum, or tick several saved sequences.
+3. Choose **send to op-1**. Review the names and any replacements, then confirm. Sending the editor pattern does not save a new iCloud copy.
+4. Qennel checks the transfer result and reads the device list again. **On OP-1** in MIDI mode means the side, sequencer and name match. To compare file contents, use Disk mode.
+
+[![Endless sequence editor in Qennel](docs/sequencers.png)](https://nicolasfpauly.github.io/Qennel/#sequences)
+
+### Tape and library
+
+Explore [Audio](https://nicolasfpauly.github.io/Qennel/#audio). Choose **demo** to try it offline. On the original OP-1, press Shift + COM, then T3 for Disk.
 
 - **Tape** plays the four tracks together. Mute or solo tracks, select a clip to preview it or drag it to Finder. Tape is read-only. Qennel loads waveforms progressively and caches peaks on your Mac.
 - **Library** lists sounds from library.knl, including nested Files folders. Choose a destination folder to import WAV or AIFF files. Eject the volume before leaving Disk mode.
 - Drag the dividers to resize the panels. Double-click a divider to reset it.
 
-[![Qennel Audio showing four tracks during playback in demo mode](docs/audio.png)](https://nicolasfpauly.github.io/Qennel/#audio)
+[![Qennel showing four tape tracks in demo mode](docs/audio.png)](https://nicolasfpauly.github.io/Qennel/#audio)
 
 **Storage** reads the Hundekraft inventory, including memory reporting on HK 3.4 beta 32. Refresh to check free flash, tape and album sizes, samples, undo and estimated recording capacity across tapes. It does not erase data or change the six-minute tape length.
 

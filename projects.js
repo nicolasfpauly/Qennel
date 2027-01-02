@@ -243,8 +243,8 @@
    if(turn!==visit)return
   }
   search.oninput=()=>{
-   const q=search.value.trim().toLowerCase()
-   for(const {btn,items} of buttons)btn.hidden=!items.some(x=>x.name.toLowerCase().includes(q))
+   const q=searchLabel(search.value.trim())
+   for(const {btn,items} of buttons)btn.hidden=!items.some(x=>searchLabel(x.name).includes(q))
    const found=buttons.find(x=>!x.btn.hidden)
    list.hidden=!found
    if(!found){stop();message.textContent='no matching projects';return}
