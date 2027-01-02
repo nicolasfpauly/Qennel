@@ -72,8 +72,10 @@ assert.match(css,/figure>picture>img\{[^}]*border-radius:2%\/4%/)
 console.log('Transfer installation and shared picture sizing OK')
 
 const chapter=id=>knls.split('<section id="'+id+'">')[1].split('</section>')[0]
+assert.match(knls, /cue\.knl<\/a>\s*<a href="#countin"><span>1\.7<\/span>/)
+assert.match(chapter('tape'), /<article id="cue">[\s\S]*?<\/article>\s*<article id="countin">/)
 for(const [name,version] of [['cue','0.1.6'],['countin','0.1.3']]){
- const article=chapter(name==='cue'?'tape':'ux-mods').split('<article id="'+name+'">')[1].split('</article>')[0]
+ const article=chapter('tape').split('<article id="'+name+'">')[1].split('</article>')[0]
  assert(article.includes('src="screens/'+name+'.svg"'))
  assert.equal(knls.split('<article id="'+name+'">').length,2)
  assert(article.includes('<span>'+version+'</span><span>hk 3.4 β35</span>'))

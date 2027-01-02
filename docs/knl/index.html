@@ -13,19 +13,19 @@
 .contents a{grid-template-columns:2.1em minmax(0,1fr);overflow-wrap:anywhere}
 article h3{overflow-wrap:anywhere}
 #expression-keyboard h3,#expression-drum h3,article[id^="library-"] h3{font-size:min(3.65vw,56px)}
-#ux-mods article:not(#countin),#dictate{display:block}
+#ux-mods article,#dictate{display:block}
 #ux-mods>.note{max-width:42em;margin:0 0 2em}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:1.3em 0}
 .compare h4{margin:0 0 .55em;font-size:.9em;color:var(--grey);font-weight:400}
 .compare p{line-height:1.75}
 .compare a{color:var(--blue)}
-#ux-mods article:not(#countin) figure{width:47%}
+#ux-mods article figure{width:47%}
 #ux-mods .save-notes,#ux-mods .universal{border-top:1px solid var(--line);padding-top:1.25em}
 @media(max-width:980px){#expression-keyboard h3,#expression-drum h3,article[id^="library-"] h3{font-size:4.4vw}}
 @media(max-width:700px){
  #expression-keyboard h3,#expression-drum h3,article[id^="library-"] h3{font-size:min(8vw,45px)}
  .compare{grid-template-columns:100%;gap:1.25em}
- #ux-mods article:not(#countin) figure{width:100%}
+ #ux-mods article figure{width:100%}
  .contents a{font-size:clamp(13px,3.72vw,16px);grid-template-columns:1.9em minmax(0,1fr)}
  .contents section:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -73,6 +73,7 @@ footer{flex-wrap:wrap;gap:1em}
 <a href="#library-sources"><span>1.4</span><div>library.knl/<wbr>sources</div></a>
 <a href="#transfer"><span>1.5</span>transfer.knl</a>
 <a href="#cue"><span>1.6</span>cue.knl</a>
+<a href="#countin"><span>1.7</span>countin.knl</a>
 </section>
 <section><h2><span>2.</span>sound</h2>
 <a href="#ploc"><span>2.1</span>ploc.knl</a>
@@ -98,7 +99,6 @@ footer{flex-wrap:wrap;gap:1em}
 <a href="#gestures"><span>5.3</span>gestures.knl</a>
 <a href="#scale"><span>5.4</span>scale.knl</a>
 <a href="#trigguard"><span>5.5</span>trigguard.knl</a>
-<a href="#countin"><span>5.6</span>countin.knl</a>
 </section>
 </div>
 <p class="note">built for the original op-1 with hk 3.4 β35. sdk checks passed. hardware testing is pending.</p>
@@ -177,6 +177,15 @@ footer{flex-wrap:wrap;gap:1em}
 <ol><li><span aria-hidden="true" class="step">1.</span><p><strong>assign a number.</strong> hold <img class="control" src="controls/tape.svg" alt="tape" title="tape"> and a sound key (1–8) together for 0.6 seconds. the current section lights up in white. to remove just the number, hold <img class="control" src="controls/tape.svg" alt="tape" title="tape"> and click <img class="control push" src="controls/push-orange.svg" alt="orange encoder" title="orange encoder"> at the marker.</p></li>
 <li><span aria-hidden="true" class="step">2.</span><p><strong>jump or loop.</strong> hold <img class="control" src="controls/tape.svg" alt="tape" title="tape"> and tap a sound key to jump. double-tap to loop up to the next numbered marker. hold <img class="control" src="controls/tape.svg" alt="tape" title="tape"> alone for one second to see all four tracks from the first clip to the last. an empty tape shows all six minutes. release to return.</p></li></ol>
 <div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/c00c012f94b72b91451cd72aa77dae71b9a40cb5/dist/cue.knl">download cue.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/cue">github ↗</a></div>
+</div></article>
+<article id="countin">
+<figure><img src="screens/countin.svg?v=motion2" width="320" height="160" alt="Four-beat count-in preview between the tape reels"><figcaption class="note">at 120 bpm, beats 1–4 appear between the reels and repeat each bar.</figcaption></figure>
+<div><div class="byline"><span>1.7</span><span>0.1.3</span><span>hk 3.4 β35</span></div>
+<h3>countin.knl</h3>
+<p class="intro">this mod adds count in to armed rec and a mic + rec shortcut to the factory plugin. press <img class="control" src="controls/stop.svg" alt="stop" title="stop"> to cancel either mode.</p>
+<ol><li><span aria-hidden="true" class="step">1.</span><p><strong>count in.</strong> in settings → tape, set armed rec to count in and choose 4, 8 or 16 beats under count-in. with tape stopped, press <img class="control" src="controls/shift.svg" alt="shift" title="shift"> + rec, release both, then press <img class="control" src="controls/play.svg" alt="play" title="play">. recording starts on the beat after the last click.</p></li>
+<li><span aria-hidden="true" class="step">2.</span><p><strong>start on sound.</strong> choose an input with shift + mic. on tape, stop playback, hold mic, press rec and release both. the ring pulses until the sound reaches settings → tape → threshold. start at −36 db. there’s no pre-roll.</p></li></ol>
+<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/c00c012f94b72b91451cd72aa77dae71b9a40cb5/dist/countin.knl">download countin.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/countin">github ↗</a></div>
 </div></article>
 </section>
 <section id="sound"><div class="chapter"><h2><span>2.</span>sound</h2><a href="#plugins">contents ↑</a></div>
@@ -376,15 +385,6 @@ footer{flex-wrap:wrap;gap:1em}
 <p>to edit a custom map, stop tape. in settings, hold <img class="control" src="controls/shift.svg" alt="shift" title="shift"> and press <img class="control push" src="controls/push-blue.svg" alt="blue encoder" title="blue encoder"> to open the map. press a key to toggle protection. in custom, blue selects a key and green toggles it. turn white for diagnostics or orange to exit. if the map does not open, use the protected keys menu.</p></div>
 <div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/c00c012f94b72b91451cd72aa77dae71b9a40cb5/dist/trigguard.knl">download trigguard.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods#trigger-guard">github ↗</a></div>
 </article>
-<article id="countin">
-<figure><img src="screens/countin.svg?v=motion2" width="320" height="160" alt="Four-beat count-in preview between the tape reels"><figcaption class="note">at 120 bpm, beats 1–4 appear between the reels and repeat each bar.</figcaption></figure>
-<div><div class="byline"><span>5.6</span><span>0.1.3</span><span>hk 3.4 β35</span></div>
-<h3>countin.knl</h3>
-<p class="intro">this mod adds count in to armed rec and a mic + rec shortcut to the factory plugin. press <img class="control" src="controls/stop.svg" alt="stop" title="stop"> to cancel either mode.</p>
-<ol><li><span aria-hidden="true" class="step">1.</span><p><strong>count in.</strong> in settings → tape, set armed rec to count in and choose 4, 8 or 16 beats under count-in. with tape stopped, press <img class="control" src="controls/shift.svg" alt="shift" title="shift"> + rec, release both, then press <img class="control" src="controls/play.svg" alt="play" title="play">. recording starts on the beat after the last click.</p></li>
-<li><span aria-hidden="true" class="step">2.</span><p><strong>start on sound.</strong> choose an input with shift + mic. on tape, stop playback, hold mic, press rec and release both. the ring pulses until the sound reaches settings → tape → threshold. start at −36 db. there’s no pre-roll.</p></li></ol>
-<div class="links"><a href="https://github.com/nicolasfpauly/hundekraft-mods/raw/c00c012f94b72b91451cd72aa77dae71b9a40cb5/dist/countin.knl">download countin.knl ↓</a><a href="https://github.com/nicolasfpauly/hundekraft-mods/tree/main/modules/countin">github ↗</a></div>
-</div></article>
 </section>
 <section id="qennel">
 <div class="chapter"><h2>qennel</h2><a href="#plugins">contents ↑</a></div>
